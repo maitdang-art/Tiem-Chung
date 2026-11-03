@@ -19,7 +19,8 @@ builder.Services
     .AddJwtAuthentication(builder.Configuration)
     .AddFrontendCors(builder.Configuration)
     .AddApplication()
-    .AddInfrastructure(builder.Configuration);
+    .AddInfrastructure(builder.Configuration)
+    .AddBackgroundJobs(builder.Configuration);
 
 var app = builder.Build();
 

@@ -3,8 +3,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Options;
+using TiemChung.Infrastructure.Ai;
 using TiemChung.Infrastructure.Data;
 using TiemChung.Infrastructure.Email;
+using TiemChung.Infrastructure.Payments;
 using TiemChung.Infrastructure.Security;
 using TiemChung.Infrastructure.Storage;
 
@@ -25,6 +27,10 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IEmailSender, EmailSender>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+
+        // Mỗi module tự đăng ký trong file riêng để tránh sửa chung một chỗ
+        services.AddThanhToan(config);
+        services.AddAi(config);
         return services;
     }
 }
