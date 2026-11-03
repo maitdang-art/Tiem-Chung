@@ -1,0 +1,18 @@
+using TiemChung.Application.Common.Models;
+using TiemChung.Application.Dtos.ThongBao;
+
+namespace TiemChung.Application.Services.Interfaces;
+
+public interface IThongBaoService
+{
+    /// <summary>Lưu thông báo và đẩy ngay tới trình duyệt người nhận (sự kiện SignalR "thongBaoMoi").</summary>
+    Task<Guid> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default);
+
+    /// <summary>Gửi cùng một thông báo cho nhiều người (mời tiêm TCMR…).</summary>
+    Task<int> TaoNhieuAsync(IEnumerable<TaoThongBaoRequest> requests, CancellationToken ct = default);
+
+    Task<BasePaginationResponse<ThongBaoResponse>> LayCuaToiAsync(ThongBaoQuery query, CancellationToken ct = default);
+    Task<int> DemChuaDocAsync(CancellationToken ct = default);
+    Task DanhDauDaDocAsync(Guid maThongBao, CancellationToken ct = default);
+    Task DanhDauTatCaDaDocAsync(CancellationToken ct = default);
+}

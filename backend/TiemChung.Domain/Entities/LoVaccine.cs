@@ -1,0 +1,23 @@
+namespace TiemChung.Domain.Entities;
+
+/// <summary>Bảng LoVaccine (sinh tự động từ ERD – không sửa tay).</summary>
+public partial class LoVaccine
+{
+    public Guid MaLo { get; set; }
+    public Guid MaVaccine { get; set; }
+    public Guid MaCoSo { get; set; }
+    public string SoLo { get; set; } = null!;
+    public DateOnly? NgaySanXuat { get; set; }
+    public DateOnly HanSuDung { get; set; }
+    public DateOnly NgayNhap { get; set; }
+    public string NguonCap { get; set; } = null!;
+    public int SoLuongNhap { get; set; }
+    public int SoLuongTon { get; set; }
+    public string? QuyCachDongGoi { get; set; }
+    public int SoLieuMoiLo { get; set; }
+
+    public Vaccine Vaccine { get; set; } = null!;
+    public CoSoYTe CoSo { get; set; } = null!;
+
+    public ICollection<LichSuTiem> DsLichSuTiem { get; set; } = new List<LichSuTiem>();
+}

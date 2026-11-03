@@ -1,0 +1,17 @@
+import { useBaseMutation } from '@/hooks/use-base-mutation'
+import { HO_SO_KEYS } from '@/hooks/use-ho-so'
+import hoSoService from '@/services/ho-so-service'
+import type { LuuHoSoRequest } from '@/types/ho-so'
+
+export function useHoSoMutations() {
+  const invalidateQueries = [HO_SO_KEYS.all]
+
+  const create = useBaseMutation({ mutationFn: (data: LuuHoSoRequest) => hoSoService.create(data), invalidateQueries })
+  const update = useBaseMutation({
+    mutationFn: ({ id, data }: { id: string; data: LuuHoSoRequest }) => hoSoService.update(id, data),
+    invalidateQueries,
+  })
+  const remove = useBaseMutation({ mutationFn: (id: string) => hoSoService.delete(id), invalidateQueries })
+
+  return { create, update, remove }
+}

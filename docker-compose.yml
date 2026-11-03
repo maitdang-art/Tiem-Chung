@@ -1,0 +1,29 @@
+# CSDL cho môi trường phát triển: docker compose up -d
+# pgAdmin (tùy chọn): docker compose --profile tools up -d
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: tiemchung-db
+    environment:
+      POSTGRES_DB: tiemchung
+      POSTGRES_USER: tiemchung
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tiemchung_dev}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    profiles: [tools]
+    image: dpage/pgadmin4:9
+    container_name: tiemchung-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@tiemchung.local
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-pgadmin_dev}
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

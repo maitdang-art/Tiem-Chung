@@ -1,0 +1,30 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TiemChung.Application.Common.Interfaces;
+using TiemChung.Application.Options;
+using TiemChung.Infrastructure.Data;
+using TiemChung.Infrastructure.Email;
+using TiemChung.Infrastructure.Security;
+using TiemChung.Infrastructure.Storage;
+
+namespace TiemChung.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddDbContext<AppDbContext>(o => o.UseNpgsql(config.GetConnectionString("Default")));
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.Configure<JwtOptions>(config.GetSection(JwtOptions.Section));
+        services.Configure<SmtpOptions>(config.GetSection(SmtpOptions.Section));
+        services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
+
+        services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IEmailSender, EmailSender>();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        return services;
+    }
+}

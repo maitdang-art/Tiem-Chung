@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+api-dev.log
+backend/TiemChung.Api/uploads/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Editor / OS
+.idea/
+.DS_Store
+Thumbs.db

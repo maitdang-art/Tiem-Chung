@@ -1,0 +1,97 @@
+using Microsoft.EntityFrameworkCore;
+using TiemChung.Domain.Constants;
+using TiemChung.Domain.Entities;
+using TiemChung.Infrastructure.Data;
+using Xunit;
+
+namespace TiemChung.Tests.Infrastructure;
+
+/// <summary>
+/// Lớp cha cho test tầng Service: mỗi lớp test dùng chung 1 CSDL đã seed (TestDatabase),
+/// mỗi test có DbContext + người dùng giả riêng. Test nên tự tạo dữ liệu mình sửa để không phụ thuộc thứ tự chạy.
+/// </summary>
+public abstract class ServiceTestBase : IClassFixture<TestDatabase>, IDisposable
+{
+    protected readonly AppDbContext Db;
+    protected readonly FakeCurrentUser CurrentUser = new();
+    protected readonly FakeRealtimeNotifier Realtime = new();
+    protected readonly FakeEmailSender Email = new();
+
+    protected ServiceTestBase(TestDatabase database)
+    {
+        Db = database.CreateContext();
+    }
+
+    public void Dispose()
+    {
+        Db.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    // ---------- Tra cứu dữ liệu mẫu (xem DataSeeder) ----------
+
+    protected TaiKhoan TimTaiKhoan(string soDienThoai) =>
+        Db.TaiKhoan.Include(x => x.VaiTro).AsNoTracking().First(x => x.SoDienThoai == soDienThoai);
+
+    protected TaiKhoan NguoiDanMau => TimTaiKhoan("0900000005");
+    protected TaiKhoan QuanTriMau => TimTaiKhoan("0900000001");
+    protected TaiKhoan LeTanMau => TimTaiKhoan("0900000002");
+    protected TaiKhoan BacSiMau => TimTaiKhoan("0900000003");
+    protected TaiKhoan DieuDuongMau => TimTaiKhoan("0900000004");
+
+    protected Vaccine TimVaccine(string tenBatDau) => Db.Vaccine.AsNoTracking().First(x => x.TenVaccine.StartsWith(tenBatDau));
+
+    protected HoSoBenhNhan TimHoSo(string hoTen) => Db.HoSoBenhNhan.AsNoTracking().First(x => x.HoTen == hoTen);
+
+    protected void DangNhapNguoiDan() => DangNhap(NguoiDanMau);
+
+    protected void DangNhap(TaiKhoan tk) => CurrentUser.DangNhap(tk.MaTaiKhoan, tk.VaiTro.TenVaiTro, tk.MaCoSo);
+
+    /// <summary>
+    /// Ghi nhanh một mũi đã tiêm (tạo kèm phiếu dịch vụ + chi tiết vì lichSuTiem bắt buộc trỏ tới chi tiết phiếu).
+    /// </summary>
+    protected async Task<LichSuTiem> GhiMuiDaTiemAsync(HoSoBenhNhan hoSo, Vaccine vaccine, DateOnly ngayTiem, int muiThu = 1)
+    {
+        var coSo = await Db.CoSoYTe.FirstAsync();
+        var khungGio = await Db.KhungGio.FirstAsync();
+        var phieu = new PhieuDangKy
+        {
+            MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = coSo.MaCoSo, MaKhungGio = khungGio.MaKhungGio,
+            SoDon = $"TEST-{Guid.NewGuid():N}"[..20], TongTien = vaccine.Gia, TrangThai = TrangThaiPhieu.HoanThanh,
+            TrangThaiThanhToan = TrangThaiThanhToanPhieu.DaThanhToan, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
+        };
+        var chiTiet = new ChiTietPhieuDangKy
+        {
+            Phieu = phieu, MaVaccine = vaccine.MaVaccine, MuiThu = muiThu, DonGia = vaccine.Gia, TrangThai = TrangThaiChiTiet.DaTiem,
+        };
+        var lichSu = new LichSuTiem
+        {
+            MaHoSo = hoSo.MaHoSo, ChiTiet = chiTiet, MaVaccine = vaccine.MaVaccine, MaCoSo = coSo.MaCoSo, MuiThu = muiThu,
+            NgayTiem = DateTime.SpecifyKind(ngayTiem.ToDateTime(new TimeOnly(9, 0)), DateTimeKind.Utc), TrangThai = TrangThaiLichSu.HoanTat,
+        };
+        Db.AddRange(phieu, chiTiet, lichSu);
+        await Db.SaveChangesAsync();
+        return lichSu;
+    }
+
+    /// <summary>Tạo nhanh một tài khoản người dân mới (có 1 hồ sơ bản thân) để test không đụng dữ liệu mẫu.</summary>
+    protected async Task<(TaiKhoan TaiKhoan, HoSoBenhNhan HoSo)> TaoNguoiDanMoiAsync(DateOnly? ngaySinhHoSo = null)
+    {
+        var vaiTro = await Db.VaiTro.FirstAsync(x => x.TenVaiTro == VaiTros.NguoiDan);
+        var sdt = "09" + Random.Shared.Next(10_000_000, 99_999_999);
+        var tk = new TaiKhoan
+        {
+            MaVaiTro = vaiTro.MaVaiTro, VaiTro = vaiTro, HoTen = "Người dân test", SoDienThoai = sdt, Email = $"{sdt}@test.local",
+            MatKhau = BCrypt.Net.BCrypt.HashPassword(TestDatabase.MatKhauMau), TrangThai = TrangThaiTaiKhoan.HoatDong,
+            NgayTao = DateTime.UtcNow,
+        };
+        var hoSo = new HoSoBenhNhan
+        {
+            TaiKhoan = tk, HoTen = "Hồ sơ test", NgaySinh = ngaySinhHoSo ?? new DateOnly(2000, 1, 1),
+            GioiTinh = GioiTinh.Nu, QuanHe = QuanHe.BanThan, NgayTao = DateTime.UtcNow,
+        };
+        Db.AddRange(tk, hoSo);
+        await Db.SaveChangesAsync();
+        return (tk, hoSo);
+    }
+}

@@ -1,0 +1,27 @@
+namespace TiemChung.Domain.Entities;
+
+/// <summary>Bảng DotTiemChung (sinh tự động từ ERD – không sửa tay).</summary>
+public partial class DotTiemChung
+{
+    public Guid MaDot { get; set; }
+    public Guid MaChuongTrinh { get; set; }
+    public Guid MaCoSo { get; set; }
+    public Guid MaNguoiTao { get; set; }
+    public string TenDot { get; set; } = null!;
+    public DateOnly NgayBatDau { get; set; }
+    public DateOnly NgayKetThuc { get; set; }
+    public TimeOnly GioBatDau { get; set; }
+    public TimeOnly GioKetThuc { get; set; }
+    public int? DoTuoiTuThang { get; set; }
+    public int? DoTuoiDenThang { get; set; }
+    public int SoLuongToiDa { get; set; }
+    public string TrangThai { get; set; } = null!;
+
+    public ChuongTrinhTiemChung ChuongTrinh { get; set; } = null!;
+    public CoSoYTe CoSo { get; set; } = null!;
+    public TaiKhoan NguoiTao { get; set; } = null!;
+
+    public ICollection<DotTiemVaccine> DsDotTiemVaccine { get; set; } = new List<DotTiemVaccine>();
+    public ICollection<PhieuDangKy> DsPhieuDangKy { get; set; } = new List<PhieuDangKy>();
+    public ICollection<ThongBao> DsThongBao { get; set; } = new List<ThongBao>();
+}

@@ -1,0 +1,26 @@
+namespace TiemChung.Application.Common.Exceptions;
+
+/// <summary>
+/// Lỗi nghiệp vụ có chủ đích. Middleware chuyển thành ApiErrorResponse với đúng mã HTTP;
+/// message được hiển thị thẳng cho người dùng nên viết tiếng Việt, rõ nghĩa.
+/// </summary>
+public class ApiException(string message, int statusCode, IReadOnlyDictionary<string, string[]>? errors = null)
+    : Exception(message)
+{
+    public int StatusCode { get; } = statusCode;
+    public IReadOnlyDictionary<string, string[]>? Errors { get; } = errors;
+}
+
+public class BadRequestException(string message, IReadOnlyDictionary<string, string[]>? errors = null)
+    : ApiException(message, 400, errors);
+
+public class UnauthorizedException(string message) : ApiException(message, 401);
+
+public class ForbiddenException(string message) : ApiException(message, 403);
+
+public class NotFoundException(string message) : ApiException(message, 404);
+
+/// <summary>Xung đột trạng thái: hết chỗ, đã tồn tại, phiếu không ở trạng thái cho phép…</summary>
+public class ConflictException(string message) : ApiException(message, 409);
+
+public class TooManyRequestsException(string message) : ApiException(message, 429);

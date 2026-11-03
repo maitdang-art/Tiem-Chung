@@ -1,0 +1,187 @@
+namespace TiemChung.Domain.Constants;
+
+// Các giá trị lưu trong cột VARCHAR trạng thái/loại (xem Phần 10 – mo_ta_co_so_du_lieu.md).
+// Dùng hằng thay vì gõ chuỗi để tránh sai chính tả.
+
+/// <summary>VaiTro.tenVaiTro – dùng làm role trong JWT.</summary>
+public static class VaiTros
+{
+    public const string NguoiDan = "NGUOI_DAN";
+    public const string LeTanThuNgan = "LE_TAN_THU_NGAN";
+    public const string BacSi = "BAC_SI";
+    public const string DieuDuong = "DIEU_DUONG";
+    public const string QuanTriVien = "QUAN_TRI_VIEN";
+
+    /// <summary>Chuỗi dùng cho [Authorize(Roles = ...)].</summary>
+    public const string NhanVien = LeTanThuNgan + "," + BacSi + "," + DieuDuong;
+    public const string NhanVienVaQuanTri = NhanVien + "," + QuanTriVien;
+}
+
+public static class TrangThaiTaiKhoan
+{
+    public const string ChuaKichHoat = "CHUA_KICH_HOAT";
+    public const string HoatDong = "HOAT_DONG";
+    public const string BiKhoa = "BI_KHOA";
+}
+
+public static class LoaiOtp
+{
+    public const int KichHoat = 1;
+    public const int QuenMatKhau = 2;
+}
+
+public static class QuanHe
+{
+    public const string BanThan = "BAN_THAN";
+    public const string Con = "CON";
+    public const string ChaMe = "CHA_ME";
+    public const string VoChong = "VO_CHONG";
+    public const string Khac = "KHAC";
+    public static readonly string[] TatCa = [BanThan, Con, ChaMe, VoChong, Khac];
+}
+
+public static class GioiTinh
+{
+    public const string Nam = "NAM";
+    public const string Nu = "NU";
+}
+
+public static class LoaiChuongTrinh
+{
+    public const string Tcmr = "TCMR";
+    public const string DichVu = "DICH_VU";
+}
+
+public static class TrangThaiDot
+{
+    public const string SapDienRa = "SAP_DIEN_RA";
+    public const string DangDienRa = "DANG_DIEN_RA";
+    public const string TamDung = "TAM_DUNG";
+    public const string DaKetThuc = "DA_KET_THUC";
+    public const string DaHuy = "DA_HUY";
+}
+
+public static class NguonCap
+{
+    public const string NhaNuocCap = "NHA_NUOC_CAP";
+    public const string Mua = "MUA";
+}
+
+public static class TrangThaiPhieu
+{
+    public const string ChoDuyet = "CHO_DUYET";
+    public const string DaDuyet = "DA_DUYET";
+    public const string TuChoi = "TU_CHOI";
+    public const string ChoKham = "CHO_KHAM";      // đã check-in
+    public const string ChoTiem = "CHO_TIEM";      // khám xong, có ít nhất 1 mũi được chỉ định
+    public const string TamHoan = "TAM_HOAN";      // khám xong, không mũi nào tiêm được
+    public const string HoanThanh = "HOAN_THANH";
+    public const string DaHuy = "DA_HUY";
+
+    /// <summary>Phiếu còn giữ chỗ (tính vào số lượng đã đặt của khung giờ/đợt).</summary>
+    public static readonly string[] ConHieuLuc = [ChoDuyet, DaDuyet, ChoKham, ChoTiem, HoanThanh];
+}
+
+public static class TrangThaiThanhToanPhieu
+{
+    public const string ChuaThanhToan = "CHUA_THANH_TOAN";
+    public const string DaThanhToan = "DA_THANH_TOAN";
+    public const string HoanTien = "HOAN_TIEN";
+    public const string MienPhi = "MIEN_PHI";
+}
+
+public static class TrangThaiChiTiet
+{
+    public const string ChoTiem = "CHO_TIEM";
+    public const string DuocChiDinh = "DUOC_CHI_DINH";
+    public const string TamHoan = "TAM_HOAN";
+    public const string ChongChiDinh = "CHONG_CHI_DINH";
+    public const string DaTiem = "DA_TIEM";
+    public const string DaHuy = "DA_HUY";
+}
+
+public static class PhuongThucThanhToan
+{
+    public const string VnPay = "VNPAY";
+    public const string TienMat = "TIEN_MAT";
+    public const string ChuyenKhoan = "CHUYEN_KHOAN";
+    public const string The = "THE";
+    public static readonly string[] TaiQuay = [TienMat, ChuyenKhoan, The];
+}
+
+public static class TrangThaiThanhToan
+{
+    public const string DangXuLy = "DANG_XU_LY";
+    public const string ThanhCong = "THANH_CONG";
+    public const string ThatBai = "THAT_BAI";
+    public const string DaHoanTien = "DA_HOAN_TIEN";
+}
+
+public static class KetLuanKham
+{
+    public const string DuDieuKien = "DU_DIEU_KIEN";
+    public const string TamHoan = "TAM_HOAN";
+    public const string ChongChiDinh = "CHONG_CHI_DINH";
+    public const string ChuyenBenhVien = "CHUYEN_BENH_VIEN";
+}
+
+public static class ViTriTiem
+{
+    public static readonly string[] TatCa = ["BAP_TAY_TRAI", "BAP_TAY_PHAI", "DUI_TRAI", "DUI_PHAI", "UONG"];
+}
+
+public static class TrangThaiLichSu
+{
+    public const string DaTiem = "DA_TIEM";
+    public const string HoanTat = "HOAN_TAT";   // đã theo dõi xong sau tiêm
+    public const string NhapTuSoCu = "NHAP_TU_SO_CU";
+}
+
+public static class MucDoPhanUng
+{
+    public const string ThongThuong = "THONG_THUONG";
+    public const string Nang = "NANG";
+}
+
+public static class LoaiThongBao
+{
+    public const string KetQuaDuyet = "KET_QUA_DUYET_DON";
+    public const string NhacLichTiem = "NHAC_LICH_TIEM";
+    public const string MoiTiemTcmr = "MOI_TIEM_TCMR";
+    public const string DanDoSauTiem = "DAN_DO_SAU_TIEM";
+    public const string PhieuMoi = "DON_MOI";
+    public const string YeuCauHoTroChat = "YEU_CAU_HO_TRO_CHAT";
+    public const string HeThong = "HE_THONG";
+}
+
+public static class KenhGui
+{
+    public const string Web = "WEB";
+    public const string Email = "EMAIL";
+}
+
+public static class CheDoChat
+{
+    public const string Ai = "AI";
+    public const string NhanVien = "NHAN_VIEN";
+}
+
+public static class TrangThaiChat
+{
+    public const string DangChatAi = "DANG_CHAT_AI";
+    public const string ChoNhanVien = "CHO_NHAN_VIEN";
+    public const string DangHoTro = "DANG_HO_TRO";
+    public const string DaDong = "DA_DONG";
+}
+
+public static class LoaiNguoiGui
+{
+    public const string NguoiDung = "NGUOI_DUNG";
+    public const string Ai = "AI";
+    public const string NhanVien = "NHAN_VIEN";
+}
+
+public static class LoaiTaiLieu
+{
+    public static readonly string[] TatCa = ["VAN_BAN_PHAP_LUAT", "HUONG_DAN_Y_KHOA", "THONG_TIN_VACCINE", "CAU_HOI_THUONG_GAP"];
+}
