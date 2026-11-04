@@ -6,29 +6,7 @@ import { THUE_SUAT_MAC_DINH } from '@/constants/tai-co-so'
 import { useHoaDon, useTiepNhanMutations } from '@/pages/staff/tiep-nhan/hooks/use-tiep-nhan'
 import type { HoaDon, PhieuTaiCoSo } from '@/types/tai-co-so'
 import { formatNgayGio, formatTien } from '@/utils/format'
-
-const KIEU_IN = `
-  body { font-family: 'Times New Roman', serif; padding: 24px; color: #000; }
-  h2 { text-align: center; margin: 0 0 4px; }
-  .giua { text-align: center; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-  th, td { border: 1px solid #000; padding: 6px; }
-  .so { text-align: right; }
-  .ky { display: flex; justify-content: space-between; margin-top: 32px; text-align: center; }
-`
-
-/** Mở cửa sổ mới chỉ chứa nội dung hóa đơn rồi gọi lệnh in của trình duyệt. */
-function inHoaDon(noiDung: HTMLElement | null, soHoaDon: string) {
-  const w = window.open('', '_blank', 'width=820,height=900')
-  if (!noiDung || !w) return
-  w.document.title = `Hóa đơn ${soHoaDon}`
-  const style = w.document.createElement('style')
-  style.textContent = KIEU_IN
-  w.document.head.appendChild(style)
-  w.document.body.innerHTML = noiDung.innerHTML
-  w.focus()
-  w.print()
-}
+import { inNoiDung } from '@/utils/print'
 
 function HoaDonIn({ hoaDon }: { hoaDon: HoaDon }) {
   const tien = (v: number) => `${v.toLocaleString('vi-VN')} đ`
@@ -138,7 +116,7 @@ export function HoaDonModal({ phieu, onClose }: Props) {
       destroyOnHidden
       footer={
         hoaDon ? (
-          <Button type="primary" icon={<PrinterOutlined />} onClick={() => inHoaDon(noiDungRef.current, hoaDon.soHoaDon)}>
+          <Button type="primary" icon={<PrinterOutlined />} onClick={() => inNoiDung(noiDungRef.current, `Hóa đơn ${hoaDon.soHoaDon}`)}>
             In hóa đơn
           </Button>
         ) : null

@@ -1,5 +1,6 @@
 import { Card, Descriptions, Flex, Spin, Tabs } from 'antd'
 import { StatusTag } from '@/components/commons/status-tag'
+import { GiayXacNhanButton } from '@/components/ho-so/giay-xac-nhan-button'
 import { LichDeXuatTable } from '@/components/ho-so/lich-de-xuat-table'
 import { SoTiemTable } from '@/components/ho-so/so-tiem-table'
 import { GIOI_TINH, QUAN_HE } from '@/constants/status'
@@ -17,7 +18,7 @@ export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
     <Spin spinning={hoSo.isLoading}>
       {h && (
         <Flex vertical gap={16}>
-          <Card title={`${h.hoTen} · ${formatTuoi(h.tuoiThang)}`}>
+          <Card title={`${h.hoTen} · ${formatTuoi(h.tuoiThang)}`} extra={<GiayXacNhanButton hoSo={h} soTiem={soTiem.data} />}>
             <Descriptions
               column={{ xs: 1, md: 2, xl: 3 }}
               items={[

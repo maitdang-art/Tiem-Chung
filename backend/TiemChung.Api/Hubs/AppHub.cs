@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Domain.Constants;
 
@@ -11,7 +12,7 @@ namespace TiemChung.Api.Hubs;
 /// client gọi ThamGiaCuocTroChuyen để nhận tin nhắn của một cuộc trò chuyện.
 /// </summary>
 [Authorize]
-public class AppHub(ICurrentUser currentUser) : Hub
+public class AppHub(ICurrentUser currentUser, IAppDbContext db) : Hub
 {
     public override async Task OnConnectedAsync()
     {
@@ -22,8 +23,15 @@ public class AppHub(ICurrentUser currentUser) : Hub
         await base.OnConnectedAsync();
     }
 
-    public Task ThamGiaCuocTroChuyen(Guid maCuocTroChuyen) =>
-        Groups.AddToGroupAsync(Context.ConnectionId, NhomRealtime.CuocTroChuyen(maCuocTroChuyen));
+    /// <summary>Chỉ nhân viên tư vấn / quản trị hoặc chính chủ cuộc trò chuyện được nghe tin nhắn của cuộc trò chuyện đó.</summary>
+    public async Task ThamGiaCuocTroChuyen(Guid maCuocTroChuyen)
+    {
+        var laNhanVienTuVan = currentUser.VaiTro is VaiTros.LeTanThuNgan or VaiTros.QuanTriVien;
+        if (!laNhanVienTuVan && !await db.CuocTroChuyen.AnyAsync(c =>
+                c.MaCuocTroChuyen == maCuocTroChuyen && c.MaTaiKhoan == currentUser.MaTaiKhoan))
+            throw new HubException("Không có quyền theo dõi cuộc trò chuyện này.");
+        await Groups.AddToGroupAsync(Context.ConnectionId, NhomRealtime.CuocTroChuyen(maCuocTroChuyen));
+    }
 
     public Task RoiCuocTroChuyen(Guid maCuocTroChuyen) =>
         Groups.RemoveFromGroupAsync(Context.ConnectionId, NhomRealtime.CuocTroChuyen(maCuocTroChuyen));

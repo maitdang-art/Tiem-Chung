@@ -58,4 +58,20 @@ public class ThongBaoServiceTests : ServiceTestBase
 
         await Assert.ThrowsAsync<NotFoundException>(() => _service.DanhDauDaDocAsync(ma));
     }
+
+    [Fact]
+    public async Task Tao_LoaiNhacLich_GuiThemEmail_LoaiHeThongThiKhong()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        var service = new ThongBaoService(Db, CurrentUser, Realtime, Email);
+
+        await service.TaoAsync(new TaoThongBaoRequest(tk.MaTaiKhoan, "Nhắc lịch", "Mai tiêm", LoaiThongBao.NhacLichTiem));
+        await service.TaoAsync(new TaoThongBaoRequest(tk.MaTaiKhoan, "Hệ thống", "Bảo trì", LoaiThongBao.HeThong));
+
+        // Email gửi chạy nền – chờ tối đa 2 giây
+        for (var i = 0; i < 20 && Email.DaGui.Count == 0; i++) await Task.Delay(100);
+        var thu = Assert.Single(Email.DaGui);
+        Assert.Equal(tk.Email, thu.Den);
+        Assert.Equal("Nhắc lịch", thu.TieuDe);
+    }
 }

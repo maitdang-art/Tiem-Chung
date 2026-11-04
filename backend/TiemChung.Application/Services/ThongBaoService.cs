@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TiemChung.Application.Common.Exceptions;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Common.Models;
@@ -9,9 +10,16 @@ using TiemChung.Domain.Entities;
 
 namespace TiemChung.Application.Services;
 
-public class ThongBaoService(IAppDbContext db, ICurrentUser currentUser, IRealtimeNotifier realtime) : IThongBaoService
+/// <param name="email">Không bắt buộc: có thì các loại thông báo quan trọng được gửi thêm qua email (chạy nền).</param>
+public class ThongBaoService(
+    IAppDbContext db, ICurrentUser currentUser, IRealtimeNotifier realtime,
+    IEmailSender? email = null, ILogger<ThongBaoService>? logger = null) : IThongBaoService
 {
     public const string SuKienThongBaoMoi = "thongBaoMoi";
+
+    /// <summary>Loại thông báo gửi thêm email (nhắc lịch, dặn dò sau tiêm, kết quả duyệt, mời tiêm TCMR).</summary>
+    private static readonly string[] LoaiGuiEmail =
+        [LoaiThongBao.NhacLichTiem, LoaiThongBao.DanDoSauTiem, LoaiThongBao.KetQuaDuyet, LoaiThongBao.MoiTiemTcmr];
 
     public async Task<Guid> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default)
     {
@@ -19,6 +27,7 @@ public class ThongBaoService(IAppDbContext db, ICurrentUser currentUser, IRealti
         db.ThongBao.Add(tb);
         await db.SaveChangesAsync(ct);
         await realtime.GuiChoTaiKhoanAsync(tb.MaNguoiNhan, SuKienThongBaoMoi, ToResponse(tb));
+        await GuiEmailAsync([tb], ct);
         return tb.MaThongBao;
     }
 
@@ -28,6 +37,7 @@ public class ThongBaoService(IAppDbContext db, ICurrentUser currentUser, IRealti
         db.ThongBao.AddRange(ds);
         await db.SaveChangesAsync(ct);
         foreach (var tb in ds) await realtime.GuiChoTaiKhoanAsync(tb.MaNguoiNhan, SuKienThongBaoMoi, ToResponse(tb));
+        await GuiEmailAsync(ds, ct);
         return ds.Count;
     }
 
@@ -71,6 +81,28 @@ public class ThongBaoService(IAppDbContext db, ICurrentUser currentUser, IRealti
         var ma = currentUser.Id;
         return db.ThongBao.Where(x => x.MaNguoiNhan == ma && !x.DaDoc)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.DaDoc, true), ct);
+    }
+
+    /// <summary>Gửi email chạy nền để request không phải chờ SMTP; lỗi gửi chỉ ghi log, không ảnh hưởng thông báo web.</summary>
+    private async Task GuiEmailAsync(List<ThongBao> ds, CancellationToken ct)
+    {
+        var canGui = ds.Where(t => LoaiGuiEmail.Contains(t.LoaiThongBao)).ToList();
+        if (email is null || canGui.Count == 0) return;
+
+        var nguoiNhan = canGui.Select(t => t.MaNguoiNhan).Distinct().ToList();
+        var dsEmail = await db.TaiKhoan.Where(t => nguoiNhan.Contains(t.MaTaiKhoan) && t.Email != null)
+            .ToDictionaryAsync(t => t.MaTaiKhoan, t => t.Email!, ct);
+        var thu = canGui.Where(t => dsEmail.ContainsKey(t.MaNguoiNhan))
+            .Select(t => (Den: dsEmail[t.MaNguoiNhan], t.TieuDe, t.NoiDung)).ToList();
+
+        _ = Task.Run(async () =>
+        {
+            foreach (var (den, tieuDe, noiDung) in thu)
+            {
+                try { await email.GuiAsync(den, tieuDe, noiDung); }
+                catch (Exception ex) { logger?.LogWarning(ex, "Không gửi được email thông báo tới {Email}", den); }
+            }
+        }, CancellationToken.None);
     }
 
     private static ThongBao ToEntity(TaoThongBaoRequest r) => new()

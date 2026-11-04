@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { GiaiThichLichButton } from '@/components/ai/giai-thich-lich-button'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
+import { GiayXacNhanButton } from '@/components/ho-so/giay-xac-nhan-button'
 import { LichDeXuatTable } from '@/components/ho-so/lich-de-xuat-table'
 import { SoTiemTable } from '@/components/ho-so/so-tiem-table'
 import { GIOI_TINH, QUAN_HE } from '@/constants/status'
@@ -32,6 +33,7 @@ export default function HoSoDetailPage() {
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(PATHS.HO_SO)}>
               Danh sách hồ sơ
             </Button>
+            <GiayXacNhanButton hoSo={h} soTiem={soTiem.data} />
             <GiaiThichLichButton maHoSo={h.maHoSo} />
           </>
         }

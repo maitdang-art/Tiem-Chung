@@ -30,6 +30,7 @@ export const PATHS = {
 
   // Quản trị
   QUAN_TRI: '/quan-tri',
+  QT_PHIEU: '/quan-tri/phieu-dang-ky',
   QT_VACCINE: '/quan-tri/vaccine',
   QT_DANH_MUC: '/quan-tri/danh-muc',
   QT_CO_SO: '/quan-tri/co-so',
