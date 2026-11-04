@@ -1,7 +1,8 @@
 import { CheckCircleTwoTone, UserOutlined } from '@ant-design/icons'
-import { App, Avatar, Button, Checkbox, Empty, Flex, List, Spin, Tag, Typography } from 'antd'
+import { App, Avatar, Button, Checkbox, Empty, Flex, Spin, Tag, Typography } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { ListRow } from '@/components/commons/list-row'
 import { StatusTag } from '@/components/commons/status-tag'
 import { TRANG_THAI_MUI_DE_XUAT, TRANG_THAI_PHIEU } from '@/constants/status'
 import { useDangKyTcmrMutations, useHoSoTrongDot } from '@/pages/dot-tiem/hooks/use-dot-tiem'
@@ -49,15 +50,14 @@ function HoSoItem({ maDot, hoSo }: { maDot: string; hoSo: HoSoTrongDot }) {
       : []
 
   return (
-    <List.Item actions={thaoTac}>
-      <List.Item.Meta
-        avatar={<Avatar icon={<UserOutlined />} />}
-        title={
-          <>
+    <ListRow actions={thaoTac}>
+      <Flex gap={12} align="flex-start">
+        <Avatar icon={<UserOutlined />} />
+        <Flex vertical gap={4} style={{ minWidth: 0 }}>
+          <Typography.Text strong>
             {hoSo.hoTen} <Typography.Text type="secondary">· {formatTuoi(hoSo.tuoiThang)} vào ngày tiêm</Typography.Text>
-          </>
-        }
-        description={
+          </Typography.Text>
+          {
           phieu ? (
             <Flex vertical gap={4}>
               <span>
@@ -84,10 +84,10 @@ function HoSoItem({ maDot, hoSo }: { maDot: string; hoSo: HoSoTrongDot }) {
                 ))}
               </Flex>
             </Checkbox.Group>
-          )
-        }
-      />
-    </List.Item>
+          )}
+        </Flex>
+      </Flex>
+    </ListRow>
   )
 }
 
@@ -102,5 +102,11 @@ export function HoSoTrongDotPanel({ maDot }: { maDot: string }) {
         <Link to={PATHS.HO_SO}>Thêm hồ sơ</Link>
       </Empty>
     )
-  return <List dataSource={data} rowKey="maHoSo" renderItem={(h) => <HoSoItem maDot={maDot} hoSo={h} />} />
+  return (
+    <div>
+      {data.map((h) => (
+        <HoSoItem key={h.maHoSo} maDot={maDot} hoSo={h} />
+      ))}
+    </div>
+  )
 }

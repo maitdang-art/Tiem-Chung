@@ -39,7 +39,7 @@ public class TaiLieuAiService(
         if (!DuoiHopLe.Contains(Path.GetExtension(tenTep).ToLowerInvariant()))
             throw new BadRequestException("Chỉ nhận tệp văn bản .txt hoặc .md.");
         var vanBan = await DocVanBanAsync(noiDung, ct);
-        return await LuuAsync(request.TenTaiLieu.Trim(), request.LoaiTaiLieu, tenTep, vanBan, ct);
+        return await LuuAsync(currentUser.Id, request.TenTaiLieu.Trim(), request.LoaiTaiLieu, tenTep, vanBan, ct);
     }
 
     public async Task DoiTrangThaiAsync(Guid maTaiLieu, bool trangThai, CancellationToken ct = default)
@@ -59,13 +59,15 @@ public class TaiLieuAiService(
         khoTriThuc.LamMoi();
     }
 
-    public async Task<int> NapTaiLieuMauAsync(CancellationToken ct = default)
+    public Task<int> NapTaiLieuMauAsync(CancellationToken ct = default) => NapTaiLieuMauAsync(currentUser.Id, ct);
+
+    public async Task<int> NapTaiLieuMauAsync(Guid maNguoiTao, CancellationToken ct = default)
     {
         var daCo = await db.TaiLieuAi.Select(t => t.TenTaiLieu).ToListAsync(ct);
         var soMoi = 0;
         foreach (var mau in khoTaiLieuMau.LayDanhSach().Where(m => !daCo.Contains(m.TenTaiLieu)))
         {
-            await LuuAsync(mau.TenTaiLieu, mau.LoaiTaiLieu, mau.TenTep, mau.NoiDung, ct);
+            await LuuAsync(maNguoiTao, mau.TenTaiLieu, mau.LoaiTaiLieu, mau.TenTep, mau.NoiDung, ct);
             soMoi++;
         }
         return soMoi;
@@ -76,12 +78,12 @@ public class TaiLieuAiService(
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<Guid> LuuAsync(string ten, string loai, string tenTep, string vanBan, CancellationToken ct)
+    private async Task<Guid> LuuAsync(Guid maNguoiTao, string ten, string loai, string tenTep, string vanBan, CancellationToken ct)
     {
         var duongDan = await fileStorage.LuuAsync(GioiHanChat.ThuMucTaiLieu, tenTep, new MemoryStream(Utf8ChatChe.GetBytes(vanBan)), ct);
         var taiLieu = new TaiLieuAi
         {
-            MaNguoiTao = currentUser.Id, TenTaiLieu = ten, LoaiTaiLieu = loai, DuongDanFile = duongDan,
+            MaNguoiTao = maNguoiTao, TenTaiLieu = ten, LoaiTaiLieu = loai, DuongDanFile = duongDan,
             TrangThai = true, NgayTao = DateTime.UtcNow,
         };
         db.TaiLieuAi.Add(taiLieu);

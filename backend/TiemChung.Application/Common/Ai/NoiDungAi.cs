@@ -85,7 +85,9 @@ public static class NoiDungAi
             foreach (var dong in nguCanh.HoSo) sb.AppendLine(dong);
             sb.AppendLine();
         }
-        if (nguCanh.Vaccine.Count > 0)
+        // Câu hỏi nhắc tới vaccine cụ thể thì thông tin vaccine là trọng tâm, tài liệu chỉ bổ sung 1 đoạn
+        var hoiVeVaccine = nguCanh.Vaccine.Count > 0;
+        if (hoiVeVaccine)
         {
             sb.AppendLine("**Vaccine liên quan:**");
             foreach (var dong in nguCanh.Vaccine.Take(3)) sb.AppendLine($"- {dong}");
@@ -94,7 +96,7 @@ public static class NoiDungAi
         if (nguCanh.TriThuc.Count > 0)
         {
             sb.AppendLine("**Thông tin từ tài liệu tham khảo:**");
-            foreach (var doan in nguCanh.TriThuc.Take(2)) sb.AppendLine($"- [{doan.Nguon}] {RutGon(doan.NoiDung, 600)}");
+            foreach (var doan in nguCanh.TriThuc.Take(hoiVeVaccine ? 1 : 2)) sb.AppendLine($"- [{doan.Nguon}] {RutGon(doan.NoiDung, 600)}");
             sb.AppendLine();
         }
         sb.Append(LoiNhacThamKhao);

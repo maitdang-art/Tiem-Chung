@@ -14,6 +14,8 @@ public static class VanBanTiengViet
         "la", "va", "cua", "co", "cho", "khi", "thi", "nhu", "the", "nao", "gi", "toi", "ban", "minh", "em", "anh", "chi",
         "duoc", "trong", "mot", "cac", "nhung", "voi", "de", "nay", "do", "o", "a", "nhe", "vay", "sao", "ha", "hay", "oi",
         "xin", "cam", "on", "u", "ma", "ra", "vao", "len", "di", "lai", "roi", "se", "dang", "muon",
+        // từ hỏi / từ đệm hay gặp trong câu hỏi nhưng không mang nội dung tìm kiếm
+        "bi", "phai", "lam", "khong", "can", "nen", "neu", "thoi", "hoi", "ai", "nhieu",
     ];
 
     private static readonly string[] CumGapNhanVien =

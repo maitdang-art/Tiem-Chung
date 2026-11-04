@@ -6,6 +6,8 @@ using TiemChung.Api.Common.Extensions;
 using TiemChung.Api.Common.Middlewares;
 using TiemChung.Api.Hubs;
 using TiemChung.Application;
+using TiemChung.Application.Services.Interfaces;
+using TiemChung.Domain.Constants;
 using TiemChung.Infrastructure;
 using TiemChung.Infrastructure.Data;
 using TiemChung.Infrastructure.Data.Seed;
@@ -36,6 +38,14 @@ if (app.Configuration.GetValue("Database:TuDongMigrate", app.Environment.IsDevel
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await DataSeeder.SeedAsync(db, app.Configuration);
+
+    // Kho tri thức AI còn trống thì nạp sẵn tài liệu mẫu để chatbot trả lời được ngay
+    if (!await db.TaiLieuAi.AnyAsync())
+    {
+        var maQuanTri = await db.TaiKhoan.Where(t => t.VaiTro.TenVaiTro == VaiTros.QuanTriVien)
+            .Select(t => t.MaTaiKhoan).FirstAsync();
+        await scope.ServiceProvider.GetRequiredService<ITaiLieuAiService>().NapTaiLieuMauAsync(maQuanTri);
+    }
 }
 
 app.UseMiddleware<ExceptionMiddleware>();

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Ai;
 using TiemChung.Application.Common.Interfaces;
@@ -30,7 +31,10 @@ public class KhoTriThucService(IAppDbContext db, IFileStorage fileStorage, BoNho
             })
             .ToListAsync(ct);
 
-        var dong = dsVaccine.Select(v =>
+        // Chỉ đưa vaccine mà câu hỏi thực sự nhắc tới (tên vaccine hoặc tên bệnh đầy đủ) – tránh lôi cả danh mục
+        // vào những câu hỏi chung như "sau tiêm bao lâu được về"
+        var cau = cauHoi.ToLowerInvariant();
+        var dong = dsVaccine.Where(v => DuocNhacToi(cau, v.TenVaccine, v.Benh)).Select(v =>
         {
             var loai = v.Tcmr ? "tiêm chủng mở rộng, miễn phí" : $"dịch vụ, giá tham khảo {v.Gia.ToString("N0", TiengViet)} đ/mũi";
             var phacDo = string.Join("; ", v.PhacDo.Select(p =>
@@ -44,6 +48,21 @@ public class KhoTriThucService(IAppDbContext db, IFileStorage fileStorage, BoNho
     }
 
     public void LamMoi() => boNho.LamMoi();
+
+    /// <summary>Từ đầu tên vaccine quá chung, không đủ để nhận ra vaccine cụ thể.</summary>
+    private static readonly HashSet<string> TuChung = ["vắc", "vaccine", "viêm", "uốn", "engerix-b"];
+
+    /// <summary>
+    /// Câu hỏi nhắc tới vaccine khi chứa tên thương mại (vd. "hexaxim", "rotateq") hoặc trọn tên một bệnh vaccine phòng.
+    /// So khớp có dấu để "sốt" không trùng "sốt xuất huyết", "dài" không trùng "dại".
+    /// </summary>
+    private static bool DuocNhacToi(string cauHoiThuong, string tenVaccine, List<string> dsBenh)
+    {
+        var tuDau = tenVaccine.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0].ToLowerInvariant();
+        if (tuDau.Length >= 3 && !TuChung.Contains(tuDau) && cauHoiThuong.Contains(tuDau)) return true;
+        return dsBenh.Any(b => Regex.IsMatch(
+            cauHoiThuong, $@"(^|[^\p{{L}}]){Regex.Escape(b.ToLowerInvariant())}($|[^\p{{L}}])"));
+    }
 
     private async Task<ChiMucTriThuc> TaoChiMucAsync(CancellationToken ct)
     {

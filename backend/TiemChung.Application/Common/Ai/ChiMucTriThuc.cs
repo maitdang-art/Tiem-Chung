@@ -39,8 +39,11 @@ public sealed class ChiMucTriThuc
             var cacDoan = catDoan ? CatDoan(noiDung) : [noiDung.Trim()];
             foreach (var d in cacDoan.Where(d => d.Length > 0))
             {
-                // Tên tài liệu cũng được tính từ khóa để câu hỏi nhắc tới tên tài liệu vẫn tìm ra
-                var tuKhoa = VanBanTiengViet.TachTuKhoa($"{nguon} {d}");
+                // Tên tài liệu cũng được tính từ khóa để câu hỏi nhắc tới tên tài liệu vẫn tìm ra.
+                // Dòng tiêu đề (với tài liệu hỏi–đáp chính là câu hỏi) được tính thêm một lần để nặng ký hơn thân đoạn.
+                var xuongDong = d.IndexOf('\n');
+                var tieuDe = catDoan && xuongDong > 0 ? d[..xuongDong] : "";
+                var tuKhoa = VanBanTiengViet.TachTuKhoa($"{nguon} {tieuDe} {d}");
                 if (tuKhoa.Count == 0) continue;
                 var tanSo = tuKhoa.GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
                 doan.Add(new Doan(nguon, d, tanSo, tuKhoa.Count));

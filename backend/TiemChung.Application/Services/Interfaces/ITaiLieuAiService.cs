@@ -19,6 +19,9 @@ public interface ITaiLieuAiService
     /// <summary>Nạp các tài liệu mẫu đóng gói sẵn (bỏ qua tài liệu đã có cùng tên). Trả về số tài liệu được thêm.</summary>
     Task<int> NapTaiLieuMauAsync(CancellationToken ct = default);
 
+    /// <summary>Nạp tài liệu mẫu nhân danh một tài khoản (dùng khi khởi tạo hệ thống, chưa có người đăng nhập).</summary>
+    Task<int> NapTaiLieuMauAsync(Guid maNguoiTao, CancellationToken ct = default);
+
     /// <summary>Thử truy vấn kho tri thức – xem AI sẽ nhận được những đoạn nào.</summary>
     Task<List<DoanTriThuc>> TimThuAsync(string cauHoi, CancellationToken ct = default);
 }

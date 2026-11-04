@@ -1,6 +1,7 @@
-import { Button, Card, Empty, Flex, List, Progress, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Flex, Progress, Tag, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { ListRow } from '@/components/commons/list-row'
 import { StatusTag } from '@/components/commons/status-tag'
 import { VI_TRI_TIEM } from '@/constants/status'
 import { SO_PHUT_THEO_DOI } from '@/constants/tai-co-so'
@@ -28,18 +29,17 @@ export function TheoDoiPanel() {
       {data?.length === 0 ? (
         <Empty description="Không có ai đang theo dõi" />
       ) : (
-        <List
-          dataSource={data}
-          renderItem={(t) => {
+        data?.map((t) => {
             const ms = conLai(t)
             const du = ms <= 0
             return (
-              <List.Item
-                actions={[
-                  <Button key="ket-thuc" type={du ? 'primary' : 'default'} onClick={() => setDangChon(t)}>
+              <ListRow
+                key={t.maTheoDoi}
+                actions={
+                  <Button type={du ? 'primary' : 'default'} onClick={() => setDangChon(t)}>
                     Kết thúc
-                  </Button>,
-                ]}
+                  </Button>
+                }
               >
                 <Flex vertical gap={4} style={{ width: '100%' }}>
                   <Flex gap={8} align="center" wrap>
@@ -57,10 +57,9 @@ export function TheoDoiPanel() {
                     size="small"
                   />
                 </Flex>
-              </List.Item>
+              </ListRow>
             )
-          }}
-        />
+        })
       )}
       <KetThucTheoDoiModal
         theoDoi={dangChon}

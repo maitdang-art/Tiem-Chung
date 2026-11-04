@@ -1,4 +1,5 @@
-import { Badge, Empty, Flex, List, Typography } from 'antd'
+import { Badge, Empty, Flex, Spin, Typography } from 'antd'
+import { ListRow } from '@/components/commons/list-row'
 import { StatusTag } from '@/components/commons/status-tag'
 import { TRANG_THAI_CHAT } from '@/constants/status'
 import type { CuocTroChuyen } from '@/types/chat-ai'
@@ -16,17 +17,13 @@ export function DanhSachYeuCau({ data, loading, dangChon, onChon }: Props) {
   if (!loading && data.length === 0) return <Empty description="Không có yêu cầu tư vấn" style={{ padding: 24 }} />
 
   return (
-    <List
-      loading={loading}
-      dataSource={data}
-      renderItem={(c) => (
-        <List.Item
+    <Spin spinning={loading}>
+      {data.map((c) => (
+        <ListRow
+          key={c.maCuocTroChuyen}
           onClick={() => onChon(c.maCuocTroChuyen)}
-          style={{
-            cursor: 'pointer',
-            paddingInline: 12,
-            background: c.maCuocTroChuyen === dangChon ? '#e6f4ff' : undefined,
-          }}
+          active={c.maCuocTroChuyen === dangChon}
+          style={{ paddingInline: 12 }}
         >
           <Flex vertical gap={2} style={{ width: '100%', minWidth: 0 }}>
             <Flex justify="space-between" align="center" gap={8}>
@@ -47,8 +44,8 @@ export function DanhSachYeuCau({ data, loading, dangChon, onChon }: Props) {
               </Typography.Text>
             </Flex>
           </Flex>
-        </List.Item>
-      )}
-    />
+        </ListRow>
+      ))}
+    </Spin>
   )
 }
