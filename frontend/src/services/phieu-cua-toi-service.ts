@@ -8,6 +8,7 @@ const phieuCuaToiService = {
   getAll: (params: PhieuCuaToiQuery) => http.get<PaginationResponse<PhieuTomTat>>(resource, { params: { ...params } }),
   getById: (id: string) => http.get<PhieuChiTiet>(`${resource}/${id}`),
   huy: (id: string, data: HuyPhieuRequest) => http.put<boolean>(`${resource}/${id}/huy`, data),
+  doiLich: (id: string, maKhungGio: string) => http.put<boolean>(`${resource}/${id}/doi-lich`, { maKhungGio }),
 }
 
 export default phieuCuaToiService

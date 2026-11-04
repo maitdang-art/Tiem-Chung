@@ -72,6 +72,8 @@ export interface PhieuChiTiet {
   khamSangLoc: KhamSangLocTomTat | null
   /** Người dân còn tự hủy được. */
   duocHuy: boolean
+  /** Còn tự đổi khung giờ hẹn được (phiếu dịch vụ chưa duyệt / được yêu cầu bổ sung). */
+  duocDoiLich: boolean
   /** Còn thanh toán trực tuyến được. */
   duocThanhToan: boolean
 }

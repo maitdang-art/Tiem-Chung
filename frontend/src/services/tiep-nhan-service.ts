@@ -10,6 +10,7 @@ const tiepNhanService = {
     http.get<Record<string, number>>(`${resource}/dem-theo-trang-thai`, { params }),
   duyet: (id: string) => http.post<boolean>(`${resource}/${id}/duyet`),
   tuChoi: (id: string, lyDo: string) => http.post<boolean>(`${resource}/${id}/tu-choi`, { lyDo }),
+  yeuCauBoSung: (id: string, lyDo: string) => http.post<boolean>(`${resource}/${id}/yeu-cau-bo-sung`, { lyDo }),
   checkIn: (id: string) => http.post<boolean>(`${resource}/${id}/check-in`),
 }
 

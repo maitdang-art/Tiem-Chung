@@ -1,4 +1,4 @@
-import { CheckOutlined, CloseOutlined, DollarOutlined, FileTextOutlined, LoginOutlined } from '@ant-design/icons'
+import { CheckOutlined, CloseOutlined, DollarOutlined, EditOutlined, FileTextOutlined, LoginOutlined } from '@ant-design/icons'
 import { App, Badge, Button, Card, DatePicker, Flex, Input, Table, Tabs, Typography, type TableColumnsType } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useState } from 'react'
@@ -16,9 +16,9 @@ import type { PhieuTaiCoSo } from '@/types/tai-co-so'
 import { formatTien, formatTuoi, toDateOnly } from '@/utils/format'
 
 /** Thứ tự tab trạng thái theo luồng xử lý. */
-const TAB_TRANG_THAI = ['CHO_DUYET', 'DA_DUYET', 'CHO_KHAM', 'CHO_TIEM', 'HOAN_THANH', 'TAM_HOAN', 'TU_CHOI', 'DA_HUY']
+const TAB_TRANG_THAI = ['CHO_DUYET', 'YEU_CAU_BO_SUNG', 'DA_DUYET', 'CHO_KHAM', 'CHO_TIEM', 'HOAN_THANH', 'TAM_HOAN', 'TU_CHOI', 'DA_HUY']
 
-type HopThoai = { loai: 'tu-choi' | 'thu-tien' | 'hoa-don'; phieu: PhieuTaiCoSo } | null
+type HopThoai = { loai: 'tu-choi' | 'bo-sung' | 'thu-tien' | 'hoa-don'; phieu: PhieuTaiCoSo } | null
 
 const choCheckIn = (p: PhieuTaiCoSo) => {
   const homNay = dayjs().format('YYYY-MM-DD')
@@ -79,7 +79,12 @@ export default function TiepNhanPage() {
           {p.coHoaDon ? 'Xem hóa đơn' : 'Lập hóa đơn'}
         </Button>
       )}
-      {['CHO_DUYET', 'DA_DUYET'].includes(p.trangThai) && (
+      {p.trangThai === 'CHO_DUYET' && p.loaiPhieu === 'DICH_VU' && (
+        <Button size="small" icon={<EditOutlined />} onClick={() => setHopThoai({ loai: 'bo-sung', phieu: p })}>
+          Yêu cầu bổ sung
+        </Button>
+      )}
+      {['CHO_DUYET', 'YEU_CAU_BO_SUNG', 'DA_DUYET'].includes(p.trangThai) && (
         <Button size="small" danger icon={<CloseOutlined />} onClick={() => setHopThoai({ loai: 'tu-choi', phieu: p })}>
           Từ chối
         </Button>
@@ -197,7 +202,11 @@ export default function TiepNhanPage() {
           scroll={{ x: 900 }}
         />
       </Card>
-      <TuChoiModal phieu={hopThoai?.loai === 'tu-choi' ? hopThoai.phieu : null} onClose={() => setHopThoai(null)} />
+      <TuChoiModal
+        loai={hopThoai?.loai === 'bo-sung' ? 'bo-sung' : 'tu-choi'}
+        phieu={hopThoai?.loai === 'tu-choi' || hopThoai?.loai === 'bo-sung' ? hopThoai.phieu : null}
+        onClose={() => setHopThoai(null)}
+      />
       <ThuTienModal phieu={hopThoai?.loai === 'thu-tien' ? hopThoai.phieu : null} onClose={() => setHopThoai(null)} />
       <HoaDonModal phieu={hopThoai?.loai === 'hoa-don' ? hopThoai.phieu : null} onClose={() => setHopThoai(null)} />
     </>

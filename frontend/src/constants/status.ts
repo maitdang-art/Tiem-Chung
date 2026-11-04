@@ -49,6 +49,7 @@ export const NGUON_CAP: StatusMap = {
 
 export const TRANG_THAI_PHIEU: StatusMap = {
   CHO_DUYET: { label: 'Chờ duyệt', color: 'gold' },
+  YEU_CAU_BO_SUNG: { label: 'Yêu cầu bổ sung', color: 'orange' },
   DA_DUYET: { label: 'Đã duyệt', color: 'blue' },
   TU_CHOI: { label: 'Từ chối', color: 'red' },
   CHO_KHAM: { label: 'Chờ khám', color: 'cyan' },

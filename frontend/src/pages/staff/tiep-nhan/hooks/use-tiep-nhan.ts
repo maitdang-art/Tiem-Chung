@@ -46,6 +46,10 @@ export function useTiepNhanMutations() {
     mutationFn: ({ id, lyDo }: { id: string; lyDo: string }) => tiepNhanService.tuChoi(id, lyDo),
     invalidateQueries,
   })
+  const yeuCauBoSung = useBaseMutation({
+    mutationFn: ({ id, lyDo }: { id: string; lyDo: string }) => tiepNhanService.yeuCauBoSung(id, lyDo),
+    invalidateQueries,
+  })
   const checkIn = useBaseMutation({ mutationFn: (id: string) => tiepNhanService.checkIn(id), invalidateQueries })
   const thuTien = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: ThuTienRequest }) => thuNganService.thuTien(id, data),
@@ -56,5 +60,5 @@ export function useTiepNhanMutations() {
     invalidateQueries,
   })
 
-  return { duyet, tuChoi, checkIn, thuTien, lapHoaDon }
+  return { duyet, tuChoi, yeuCauBoSung, checkIn, thuTien, lapHoaDon }
 }

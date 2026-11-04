@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined, CloseCircleOutlined, CreditCardOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CalendarOutlined, CloseCircleOutlined, CreditCardOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Descriptions, Flex, Result, Spin, Table, Tag, type TableColumnsType } from 'antd'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -15,6 +15,7 @@ import {
 } from '@/constants/status'
 import { usePhieuCuaToi } from '@/hooks/use-phieu-cua-toi'
 import { useThanhToanOnline } from '@/hooks/use-thanh-toan-online'
+import { DoiLichModal } from '@/pages/phieu-chi-tiet/components/doi-lich-modal'
 import { HuyPhieuModal } from '@/pages/phieu-chi-tiet/components/huy-phieu-modal'
 import { PATHS } from '@/routes/paths'
 import type { ChiTietPhieu, ThanhToanPhieu } from '@/types/phieu-cua-toi'
@@ -51,6 +52,7 @@ export default function PhieuChiTietPage() {
   const { data: p, isError } = usePhieuCuaToi(id)
   const thanhToan = useThanhToanOnline()
   const [moHuy, setMoHuy] = useState(false)
+  const [moDoiLich, setMoDoiLich] = useState(false)
 
   if (isError) return <Result status="404" title="Không tìm thấy phiếu đăng ký" />
   if (!p) return <Spin style={{ display: 'block', margin: '80px auto' }} />
@@ -71,6 +73,11 @@ export default function PhieuChiTietPage() {
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(PATHS.PHIEU_CUA_TOI)}>
               Danh sách phiếu
             </Button>
+            {p.duocDoiLich && (
+              <Button icon={<CalendarOutlined />} onClick={() => setMoDoiLich(true)}>
+                Đổi lịch hẹn
+              </Button>
+            )}
             {p.duocHuy && (
               <Button danger icon={<CloseCircleOutlined />} onClick={() => setMoHuy(true)}>
                 Hủy phiếu
@@ -88,7 +95,14 @@ export default function PhieuChiTietPage() {
         {p.duocThanhToan && (
           <Alert type="info" showIcon title="Bạn có thể thanh toán online ngay hoặc thanh toán tại quầy khi đến tiêm." />
         )}
-        {p.lyDo && <Alert type="warning" showIcon title={`Lý do: ${p.lyDo}`} />}
+        {p.lyDo && (
+          <Alert
+            type="warning"
+            showIcon
+            title={p.trangThai === 'YEU_CAU_BO_SUNG' ? `Cơ sở yêu cầu bổ sung: ${p.lyDo}` : `Lý do: ${p.lyDo}`}
+            description={p.trangThai === 'YEU_CAU_BO_SUNG' ? 'Bấm "Đổi lịch hẹn" để chọn khung giờ khác; phiếu sẽ được gửi duyệt lại.' : undefined}
+          />
+        )}
         <Card title="Thông tin lịch hẹn">
           <Descriptions
             column={{ xs: 1, md: 2 }}
@@ -129,6 +143,7 @@ export default function PhieuChiTietPage() {
           </Card>
         )}
       </Flex>
+      <DoiLichModal open={moDoiLich} maPhieu={p.maPhieu} onClose={() => setMoDoiLich(false)} />
       <HuyPhieuModal
         open={moHuy}
         maPhieu={p.maPhieu}
