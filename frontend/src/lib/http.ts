@@ -7,6 +7,8 @@ type Params = Record<string, string | number | boolean | null | undefined>
 interface RequestOptions {
   params?: Params
   signal?: AbortSignal
+  /** Header bổ sung (vd. X-Phien-Khach của chat khách vãng lai). */
+  headers?: Record<string, string>
 }
 
 const REFRESH_URL = '/api/auth/lam-moi-token'
@@ -54,7 +56,7 @@ async function toApiError(res: Response): Promise<ApiError> {
 async function request<T>(method: string, url: string, body?: unknown, options: RequestOptions = {}, retried = false): Promise<T> {
   const session = getSession()
   const isForm = body instanceof FormData
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { ...options.headers }
   if (!isForm && body !== undefined) headers['Content-Type'] = 'application/json'
   if (session) headers.Authorization = `Bearer ${session.accessToken}`
 
