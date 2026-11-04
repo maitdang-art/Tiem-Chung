@@ -1,0 +1,77 @@
+using Microsoft.EntityFrameworkCore;
+using TiemChung.Application.Common.Exceptions;
+using TiemChung.Application.Common.Interfaces;
+using TiemChung.Application.Dtos.Tcmr.Requests;
+using TiemChung.Application.Dtos.Tcmr.Responses;
+using TiemChung.Application.Services.Interfaces;
+using TiemChung.Domain.Constants;
+using TiemChung.Domain.Entities;
+
+namespace TiemChung.Application.Services;
+
+public class LichTcmrService(IAppDbContext db) : ILichTcmrService
+{
+    public Task<List<LichTcmrResponse>> LayDanhSachAsync(CancellationToken ct = default) =>
+        db.LichTiemChuongTrinh.Where(l => l.ChuongTrinh.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr)
+            .OrderBy(l => l.DoTuoiThang).ThenBy(l => l.Vaccine.TenVaccine).ThenBy(l => l.MuiThu)
+            .Select(l => new LichTcmrResponse(l.MaLichCt, l.MaVaccine, l.Vaccine.TenVaccine, l.MuiThu, l.DoTuoiThang, l.BatBuoc, l.GhiChu))
+            .ToListAsync(ct);
+
+    public async Task<Guid> TaoAsync(LuuLichTcmrRequest request, CancellationToken ct = default)
+    {
+        var maChuongTrinh = await KiemTraVaccineTcmrAsync(request.MaVaccine, ct);
+        await KiemTraTrungMuiAsync(request, null, ct);
+
+        var lich = new LichTiemChuongTrinh { MaChuongTrinh = maChuongTrinh };
+        GanDuLieu(lich, request);
+        db.LichTiemChuongTrinh.Add(lich);
+        await db.SaveChangesAsync(ct);
+        return lich.MaLichCt;
+    }
+
+    public async Task CapNhatAsync(Guid maLichCt, LuuLichTcmrRequest request, CancellationToken ct = default)
+    {
+        var lich = await TimAsync(maLichCt, ct);
+        await KiemTraVaccineTcmrAsync(request.MaVaccine, ct);
+        await KiemTraTrungMuiAsync(request, maLichCt, ct);
+
+        GanDuLieu(lich, request);
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task XoaAsync(Guid maLichCt, CancellationToken ct = default)
+    {
+        db.LichTiemChuongTrinh.Remove(await TimAsync(maLichCt, ct));
+        await db.SaveChangesAsync(ct);
+    }
+
+    // ---------------- Hỗ trợ ----------------
+
+    private async Task<LichTiemChuongTrinh> TimAsync(Guid maLichCt, CancellationToken ct) =>
+        await db.LichTiemChuongTrinh.FirstOrDefaultAsync(
+            l => l.MaLichCt == maLichCt && l.ChuongTrinh.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr, ct)
+        ?? throw new NotFoundException("Không tìm thấy mũi tiêm trong lịch TCMR.");
+
+    /// <summary>Vắc xin phải thuộc chương trình TCMR; trả mã chương trình đó.</summary>
+    private async Task<Guid> KiemTraVaccineTcmrAsync(Guid maVaccine, CancellationToken ct) =>
+        await db.Vaccine.Where(v => v.MaVaccine == maVaccine && v.ChuongTrinh.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr)
+            .Select(v => (Guid?)v.MaChuongTrinh).FirstOrDefaultAsync(ct)
+        ?? throw new BadRequestException("Vắc xin không thuộc chương trình tiêm chủng mở rộng.",
+            new Dictionary<string, string[]> { ["maVaccine"] = ["Chọn vắc xin thuộc chương trình TCMR."] });
+
+    private async Task KiemTraTrungMuiAsync(LuuLichTcmrRequest request, Guid? boQua, CancellationToken ct)
+    {
+        if (await db.LichTiemChuongTrinh.AnyAsync(
+                l => l.MaVaccine == request.MaVaccine && l.MuiThu == request.MuiThu && l.MaLichCt != boQua, ct))
+            throw new ConflictException($"Lịch TCMR đã có mũi {request.MuiThu} của vắc xin này.");
+    }
+
+    private static void GanDuLieu(LichTiemChuongTrinh l, LuuLichTcmrRequest r)
+    {
+        l.MaVaccine = r.MaVaccine;
+        l.MuiThu = r.MuiThu;
+        l.DoTuoiThang = r.DoTuoiThang;
+        l.BatBuoc = r.BatBuoc;
+        l.GhiChu = string.IsNullOrWhiteSpace(r.GhiChu) ? null : r.GhiChu.Trim();
+    }
+}
