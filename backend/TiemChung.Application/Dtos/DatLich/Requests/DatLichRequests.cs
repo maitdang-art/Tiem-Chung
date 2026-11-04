@@ -1,0 +1,33 @@
+using System.ComponentModel.DataAnnotations;
+using TiemChung.Application.Common.Models;
+
+namespace TiemChung.Application.Dtos.DatLich.Requests;
+
+/// <summary>Thêm một vaccine dịch vụ vào danh sách đăng ký tiêm (giỏ) của một hồ sơ.</summary>
+public record ThemVaoGioRequest(
+    [Required(ErrorMessage = "Chọn người tiêm.")] Guid MaHoSo,
+    [Required(ErrorMessage = "Chọn vaccine.")] Guid MaVaccine);
+
+/// <summary>Đặt lịch cho các vaccine (lấy từ giỏ) của một hồ sơ vào một khung giờ; cơ sở là cơ sở của khung giờ.</summary>
+public record DatLichRequest(
+    [Required(ErrorMessage = "Chọn người tiêm.")] Guid MaHoSo,
+    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vaccine.")] List<Guid> DsMaVaccine,
+    [Required(ErrorMessage = "Chọn khung giờ.")] Guid MaKhungGio);
+
+/// <summary>Khoảng ngày xem khung giờ; bỏ trống = từ ngày mai, 14 ngày.</summary>
+public class KhungGioTrongQuery
+{
+    public DateOnly? TuNgay { get; set; }
+    public DateOnly? DenNgay { get; set; }
+}
+
+public class PhieuCuaToiQuery : BaseQuery
+{
+    public string? TrangThai { get; set; }
+    public Guid? MaHoSo { get; set; }
+}
+
+public record HuyPhieuRequest([Required(ErrorMessage = "Nhập lý do hủy."), StringLength(500)] string LyDo);
+
+/// <summary>Toàn bộ tham số trên URL trang kết quả mà cổng thanh toán chuyển về (vnp_*).</summary>
+public record XacNhanThanhToanRequest([Required] Dictionary<string, string> ThamSo);

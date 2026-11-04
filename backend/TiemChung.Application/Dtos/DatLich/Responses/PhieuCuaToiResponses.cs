@@ -1,0 +1,38 @@
+namespace TiemChung.Application.Dtos.DatLich.Responses;
+
+/// <summary>
+/// Lịch hẹn của phiếu: phiếu dịch vụ theo khung giờ (TuNgay = DenNgay), phiếu TCMR theo đợt tiêm (có thể nhiều ngày).
+/// </summary>
+public record LichHenResponse(
+    DateOnly TuNgay, DateOnly DenNgay, TimeOnly GioBatDau, TimeOnly GioKetThuc, Guid? MaKhungGio, Guid? MaDot, string? TenDot);
+
+public record PhieuTomTatResponse(
+    Guid MaPhieu, string SoDon, Guid MaHoSo, string HoTenNguoiTiem, string TenCoSo, LichHenResponse LichHen,
+    List<string> DsTenVaccine, decimal TongTien, string TrangThai, string TrangThaiThanhToan, DateTime NgayTao);
+
+public record PhieuChiTietResponse(
+    Guid MaPhieu, string SoDon, NguoiTiemResponse NguoiTiem, CoSoTomTatResponse CoSo, LichHenResponse LichHen,
+    decimal TongTien, string TrangThai, string TrangThaiThanhToan, string? LyDo, DateTime NgayTao, DateTime NgayCapNhat,
+    List<ChiTietPhieuResponse> DsChiTiet, List<ThanhToanResponse> DsThanhToan, KhamSangLocTomTatResponse? KhamSangLoc)
+{
+    /// <summary>Người dân còn tự hủy được phiếu.</summary>
+    public bool DuocHuy { get; init; }
+
+    /// <summary>Còn thanh toán trực tuyến được.</summary>
+    public bool DuocThanhToan { get; init; }
+}
+
+public record NguoiTiemResponse(Guid MaHoSo, string HoTen, DateOnly NgaySinh, string GioiTinh);
+
+public record CoSoTomTatResponse(Guid MaCoSo, string TenCoSo, string DiaChi, string? SoDienThoai);
+
+public record ChiTietPhieuResponse(Guid MaChiTiet, Guid MaVaccine, string TenVaccine, int MuiThu, decimal DonGia, string TrangThai);
+
+public record ThanhToanResponse(
+    Guid MaThanhToan, string PhuongThuc, decimal SoTien, string? MaGiaoDich, string TrangThai, decimal? SoTienHoan,
+    DateTime NgayThanhToan);
+
+/// <summary>Kết quả khám sàng lọc gần nhất của phiếu.</summary>
+public record KhamSangLocTomTatResponse(
+    DateTime ThoiGianKham, string TenBacSi, decimal NhietDo, decimal? CanNang, string? HuyetAp, int? NhipTim,
+    string? KetQuaKham, string KetLuan);
