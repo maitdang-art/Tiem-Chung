@@ -1,5 +1,20 @@
-import { UnderConstruction } from '@/components/commons/under-construction'
+import { Card, Tabs } from 'antd'
+import { PageHeader } from '@/components/commons/page-header'
+import { HangTab } from '@/pages/admin/danh-muc/components/hang-tab'
+import { NhomBenhTab } from '@/pages/admin/danh-muc/components/nhom-benh-tab'
 
 export default function AdminDanhMucPage() {
-  return <UnderConstruction title="Hãng sản xuất & nhóm bệnh" />
+  return (
+    <>
+      <PageHeader title="Hãng sản xuất & nhóm bệnh" description="Danh mục dùng khi khai báo vaccine và làm bộ lọc tra cứu." />
+      <Card>
+        <Tabs
+          items={[
+            { key: 'nhom-benh', label: 'Nhóm bệnh', children: <NhomBenhTab /> },
+            { key: 'hang', label: 'Hãng sản xuất', children: <HangTab /> },
+          ]}
+        />
+      </Card>
+    </>
+  )
 }
