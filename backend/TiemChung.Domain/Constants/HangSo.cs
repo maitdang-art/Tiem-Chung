@@ -70,6 +70,8 @@ public static class NguonCap
 public static class TrangThaiPhieu
 {
     public const string ChoDuyet = "CHO_DUYET";
+    /// <summary>Lễ tân yêu cầu người dân bổ sung/đổi lịch hẹn; người dân cập nhật xong thì phiếu về CHO_DUYET.</summary>
+    public const string YeuCauBoSung = "YEU_CAU_BO_SUNG";
     public const string DaDuyet = "DA_DUYET";
     public const string TuChoi = "TU_CHOI";
     public const string ChoKham = "CHO_KHAM";      // đã check-in
@@ -79,7 +81,7 @@ public static class TrangThaiPhieu
     public const string DaHuy = "DA_HUY";
 
     /// <summary>Phiếu còn giữ chỗ (tính vào số lượng đã đặt của khung giờ/đợt).</summary>
-    public static readonly string[] ConHieuLuc = [ChoDuyet, DaDuyet, ChoKham, ChoTiem, HoanThanh];
+    public static readonly string[] ConHieuLuc = [ChoDuyet, YeuCauBoSung, DaDuyet, ChoKham, ChoTiem, HoanThanh];
 }
 
 public static class TrangThaiThanhToanPhieu

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Exceptions;
+using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Common.Utilities;
 using TiemChung.Application.Dtos.TaiCoSo.Requests;
 using TiemChung.Application.Services;
@@ -155,5 +156,29 @@ public class TiepNhanServiceTests : TaiCoSoTestBase
         DangNhap(LeTanMau);
 
         await Assert.ThrowsAsync<ConflictException>(() => _service.CheckInAsync(phieu.MaPhieu));
+    }
+
+    [Fact]
+    public async Task YeuCauBoSung_PhieuChoDuyet_ChuyenTrangThaiVaBaoNguoiDan()
+    {
+        var phieu = await TaoPhieuDichVuAsync([await TaoVaccineAsync()]);
+        DangNhap(LeTanMau);
+
+        await _service.YeuCauBoSungAsync(phieu.MaPhieu, new TuChoiPhieuRequest("Đổi sang buổi sáng"));
+
+        var sau = await DocPhieuAsync(phieu.MaPhieu);
+        Assert.Equal(TrangThaiPhieu.YeuCauBoSung, sau.TrangThai);
+        Assert.Equal("Đổi sang buổi sáng", sau.LyDo);
+        Assert.Contains(Realtime.DaGui, g => g.Nhom == NhomRealtime.TaiKhoan(phieu.MaTaiKhoan));
+    }
+
+    [Fact]
+    public async Task YeuCauBoSung_PhieuDaDuyet_BaoXungDot()
+    {
+        var phieu = await TaoPhieuDichVuAsync([await TaoVaccineAsync()], TrangThaiPhieu.DaDuyet);
+        DangNhap(LeTanMau);
+
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            _service.YeuCauBoSungAsync(phieu.MaPhieu, new TuChoiPhieuRequest("Thiếu thông tin")));
     }
 }

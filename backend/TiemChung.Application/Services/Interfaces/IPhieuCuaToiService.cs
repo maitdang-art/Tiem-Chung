@@ -16,4 +16,10 @@ public interface IPhieuCuaToiService
     /// Người dân hủy phiếu CHO_DUYET/DA_DUYET trước ngày hẹn: trả lại chỗ khung giờ; phiếu đã thanh toán thì ghi nhận hoàn tiền.
     /// </summary>
     Task HuyAsync(Guid maPhieu, HuyPhieuRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Đổi khung giờ hẹn của phiếu dịch vụ CHO_DUYET/YEU_CAU_BO_SUNG: giữ chỗ khung giờ mới, trả chỗ cũ,
+    /// kiểm tra lại Rule Engine theo ngày mới; phiếu về CHO_DUYET và báo lễ tân cơ sở mới.
+    /// </summary>
+    Task DoiLichHenAsync(Guid maPhieu, DoiLichHenRequest request, CancellationToken ct = default);
 }

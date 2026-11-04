@@ -55,7 +55,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
         var phieu = await db.PhieuDangKy
             .Include(p => p.HoSo).Include(p => p.DsChiTietPhieuDangKy).Include(p => p.DsThanhToan)
             .TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
-        if (phieu.TrangThai is not (TrangThaiPhieu.ChoDuyet or TrangThaiPhieu.DaDuyet))
+        if (phieu.TrangThai is not (TrangThaiPhieu.ChoDuyet or TrangThaiPhieu.YeuCauBoSung or TrangThaiPhieu.DaDuyet))
             throw new ConflictException("Chỉ từ chối được phiếu chờ duyệt hoặc đã duyệt nhưng chưa check-in.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -76,6 +76,24 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
             phieu.MaTaiKhoan, "Phiếu đăng ký bị từ chối",
             $"Phiếu {phieu.SoDon} tiêm cho {phieu.HoSo.HoTen} không được duyệt. Lý do: {phieu.LyDo.TrimEnd('.')}."
             + PhieuTaiCoSo.CauHoanTien(soTienHoan),
+            LoaiThongBao.KetQuaDuyet, phieu.MaPhieu), ct);
+    }
+
+    public async Task YeuCauBoSungAsync(Guid maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default)
+    {
+        var phieu = await db.PhieuDangKy.Include(p => p.HoSo).TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
+        if (phieu.TrangThai != TrangThaiPhieu.ChoDuyet || phieu.MaKhungGio is null)
+            throw new ConflictException("Chỉ yêu cầu bổ sung được với phiếu tiêm dịch vụ đang chờ duyệt.");
+
+        phieu.TrangThai = TrangThaiPhieu.YeuCauBoSung;
+        phieu.LyDo = request.LyDo.Trim();
+        phieu.MaNguoiDuyet = currentUser.Id;
+        phieu.NgayCapNhat = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        await thongBaoService.TaoAsync(new TaoThongBaoRequest(
+            phieu.MaTaiKhoan, "Phiếu đăng ký cần bổ sung thông tin",
+            $"Phiếu {phieu.SoDon} tiêm cho {phieu.HoSo.HoTen} cần bổ sung: {phieu.LyDo.TrimEnd('.')}. "
+            + "Vui lòng vào chi tiết phiếu để đổi lịch hẹn hoặc cập nhật hồ sơ.",
             LoaiThongBao.KetQuaDuyet, phieu.MaPhieu), ct);
     }
 

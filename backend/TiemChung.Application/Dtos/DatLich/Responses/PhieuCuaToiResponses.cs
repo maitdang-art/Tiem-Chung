@@ -18,6 +18,9 @@ public record PhieuChiTietResponse(
     /// <summary>Người dân còn tự hủy được phiếu.</summary>
     public bool DuocHuy { get; init; }
 
+    /// <summary>Người dân còn tự đổi khung giờ hẹn được (phiếu dịch vụ chưa duyệt / được yêu cầu bổ sung).</summary>
+    public bool DuocDoiLich { get; init; }
+
     /// <summary>Còn thanh toán trực tuyến được.</summary>
     public bool DuocThanhToan { get; init; }
 }

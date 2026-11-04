@@ -11,6 +11,10 @@ public interface IThongBaoService
     /// <summary>Gửi cùng một thông báo cho nhiều người (mời tiêm TCMR…).</summary>
     Task<int> TaoNhieuAsync(IEnumerable<TaoThongBaoRequest> requests, CancellationToken ct = default);
 
+    /// <summary>Báo cho mọi lễ tân đang hoạt động của một cơ sở (phiếu mới, người dân đổi lịch…).</summary>
+    Task<int> GuiChoLeTanCoSoAsync(Guid maCoSo, string tieuDe, string noiDung, string loaiThongBao, Guid? maPhieu,
+        CancellationToken ct = default);
+
     Task<BasePaginationResponse<ThongBaoResponse>> LayCuaToiAsync(ThongBaoQuery query, CancellationToken ct = default);
     Task<int> DemChuaDocAsync(CancellationToken ct = default);
     Task DanhDauDaDocAsync(Guid maThongBao, CancellationToken ct = default);

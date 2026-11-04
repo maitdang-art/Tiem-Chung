@@ -21,5 +21,7 @@ public interface ITiepNhanService
     Task TuChoiAsync(Guid maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default);
 
     /// <summary>Người tiêm đến cơ sở đúng ngày hẹn: DA_DUYET (hoặc CHO_DUYET – tự duyệt) → CHO_KHAM.</summary>
+    /// <summary>Phiếu dịch vụ chờ duyệt → YEU_CAU_BO_SUNG kèm nội dung cần bổ sung; người dân đổi lịch xong phiếu về chờ duyệt.</summary>
+    Task YeuCauBoSungAsync(Guid maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default);
     Task CheckInAsync(Guid maPhieu, CancellationToken ct = default);
 }

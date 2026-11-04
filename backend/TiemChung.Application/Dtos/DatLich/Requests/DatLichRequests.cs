@@ -31,3 +31,6 @@ public record HuyPhieuRequest([Required(ErrorMessage = "Nhập lý do hủy."), 
 
 /// <summary>Toàn bộ tham số trên URL trang kết quả mà cổng thanh toán chuyển về (vnp_*).</summary>
 public record XacNhanThanhToanRequest([Required] Dictionary<string, string> ThamSo);
+
+/// <summary>Người dân chọn khung giờ hẹn mới cho phiếu dịch vụ chưa được duyệt.</summary>
+public record DoiLichHenRequest([Required(ErrorMessage = "Chọn khung giờ mới.")] Guid MaKhungGio);

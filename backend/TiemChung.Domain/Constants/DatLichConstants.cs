@@ -12,14 +12,17 @@ public static class QuyDinhDatLich
     public const int SoNgayXemKhungGioToiDa = 60;
 
     /// <summary>Phiếu người dân còn tự hủy được (chưa check-in tại cơ sở).</summary>
-    public static readonly string[] PhieuDuocHuy = [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet];
+    public static readonly string[] PhieuDuocHuy = [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.YeuCauBoSung, TrangThaiPhieu.DaDuyet];
+
+    /// <summary>Phiếu dịch vụ người dân còn tự đổi khung giờ hẹn được (chưa được duyệt).</summary>
+    public static readonly string[] PhieuDuocDoiLich = [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.YeuCauBoSung];
 
     /// <summary>Phiếu dịch vụ còn được thanh toán trực tuyến.</summary>
     public static readonly string[] PhieuDuocThanhToanOnline = [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet];
 
     /// <summary>Phiếu đang chờ tiêm: vaccine trong phiếu này không được đặt thêm cho cùng hồ sơ.</summary>
     public static readonly string[] PhieuDangMo =
-        [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet, TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
+        [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.YeuCauBoSung, TrangThaiPhieu.DaDuyet, TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
 
     /// <summary>Mũi trong phiếu còn đang chờ tiêm.</summary>
     public static readonly string[] ChiTietDangCho = [TrangThaiChiTiet.ChoTiem, TrangThaiChiTiet.DuocChiDinh];

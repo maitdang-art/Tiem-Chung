@@ -10,7 +10,8 @@ using TiemChung.Domain.Entities;
 
 namespace TiemChung.Application.Services;
 
-public class DatLichService(IAppDbContext db, ICurrentUser currentUser, IHoSoService hoSoService, ILichTiemRuleEngine ruleEngine)
+public class DatLichService(
+    IAppDbContext db, ICurrentUser currentUser, IHoSoService hoSoService, ILichTiemRuleEngine ruleEngine, IThongBaoService thongBaoService)
     : IDatLichService
 {
     public async Task<List<CoSoDatLichResponse>> LayCoSoConChoAsync(CancellationToken ct = default)
@@ -107,6 +108,8 @@ public class DatLichService(IAppDbContext db, ICurrentUser currentUser, IHoSoSer
         await db.DanhSachDangKy.Where(x => x.MaHoSo == request.MaHoSo && dsMaVaccine.Contains(x.MaVaccine)).ExecuteDeleteAsync(ct);
         await tx.CommitAsync(ct);
 
+        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Có phiếu đăng ký tiêm mới",
+            $"Phiếu {phieu.SoDon} hẹn ngày {khungGio.Ngay:dd/MM/yyyy} đang chờ duyệt.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
         return new DatLichResponse(phieu.MaPhieu, phieu.SoDon, phieu.TongTien);
     }
 

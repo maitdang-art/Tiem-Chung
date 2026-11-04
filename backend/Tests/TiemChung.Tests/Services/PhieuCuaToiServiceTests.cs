@@ -10,7 +10,7 @@ namespace TiemChung.Tests.Services;
 
 public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(database)
 {
-    private PhieuCuaToiService Service => new(Db, CurrentUser);
+    private PhieuCuaToiService Service => new(Db, CurrentUser, RuleEngine, new ThongBaoService(Db, CurrentUser, Realtime));
 
     [Fact]
     public async Task LayDanhSach_ChiPhieuCuaMinh_LocTheoTrangThaiVaHoSo()
@@ -163,5 +163,48 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
         await Assert.ThrowsAsync<ConflictException>(() => Service.HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Bận")));
 
         Assert.Equal(1, (await DocKhungGioAsync(khungGio.MaKhungGio)).SoLuongDaDat);
+    }
+
+    [Fact]
+    public async Task DoiLichHen_PhieuYeuCauBoSung_ChuyenChoVeChoDuyet()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync(new DateOnly(1990, 1, 1));
+        var cu = await TaoKhungGioAsync(3);
+        var moi = await TaoKhungGioAsync(5);
+        var phieu = await TaoPhieuDichVuAsync(hoSo, cu, Vaxigrip, TrangThaiPhieu.YeuCauBoSung);
+        DangNhap(tk);
+
+        await Service.DoiLichHenAsync(phieu.MaPhieu, new DoiLichHenRequest(moi.MaKhungGio));
+
+        var sau = await DocPhieuAsync(phieu.MaPhieu);
+        Assert.Equal(TrangThaiPhieu.ChoDuyet, sau.TrangThai);
+        Assert.Equal(moi.MaKhungGio, sau.MaKhungGio);
+        Assert.Null(sau.LyDo);
+        Assert.Equal(0, (await DocKhungGioAsync(cu.MaKhungGio)).SoLuongDaDat);
+        Assert.Equal(1, (await DocKhungGioAsync(moi.MaKhungGio)).SoLuongDaDat);
+    }
+
+    [Fact]
+    public async Task DoiLichHen_PhieuDaDuyet_BaoXungDot()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync(new DateOnly(1990, 1, 1));
+        var phieu = await TaoPhieuDichVuAsync(hoSo, await TaoKhungGioAsync(3), Vaxigrip, TrangThaiPhieu.DaDuyet);
+        var moi = await TaoKhungGioAsync(5);
+        DangNhap(tk);
+
+        await Assert.ThrowsAsync<ConflictException>(() => Service.DoiLichHenAsync(phieu.MaPhieu, new DoiLichHenRequest(moi.MaKhungGio)));
+    }
+
+    [Fact]
+    public async Task DoiLichHen_KhungGioDay_BaoXungDotVaGiuNguyenPhieu()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync(new DateOnly(1990, 1, 1));
+        var cu = await TaoKhungGioAsync(3);
+        var phieu = await TaoPhieuDichVuAsync(hoSo, cu, Vaxigrip);
+        var day = await TaoKhungGioAsync(5, toiDa: 1, daDat: 1);
+        DangNhap(tk);
+
+        await Assert.ThrowsAsync<ConflictException>(() => Service.DoiLichHenAsync(phieu.MaPhieu, new DoiLichHenRequest(day.MaKhungGio)));
+        Assert.Equal(cu.MaKhungGio, (await DocPhieuAsync(phieu.MaPhieu)).MaKhungGio);
     }
 }

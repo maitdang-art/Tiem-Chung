@@ -12,7 +12,7 @@ namespace TiemChung.Tests.Services;
 
 public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(database)
 {
-    private DatLichService Service => new(Db, CurrentUser, HoSoService, RuleEngine);
+    private DatLichService Service => new(Db, CurrentUser, HoSoService, RuleEngine, new ThongBaoService(Db, CurrentUser, Realtime));
 
     [Fact]
     public async Task LayCoSoConCho_ChiCoSoCoKhungGioTrong()
@@ -119,7 +119,7 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
             var user = new FakeCurrentUser();
             user.DangNhap(tk.MaTaiKhoan, VaiTros.NguoiDan);
             var ruleEngine = new LichTiemRuleEngine(db);
-            var service = new DatLichService(db, user, new HoSoService(db, user, ruleEngine), ruleEngine);
+            var service = new DatLichService(db, user, new HoSoService(db, user, ruleEngine), ruleEngine, new ThongBaoService(db, user, new FakeRealtimeNotifier()));
             try
             {
                 await service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine], khungGio.MaKhungGio));
@@ -187,5 +187,19 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
 
         await Assert.ThrowsAsync<NotFoundException>(() => Service.DatLichAsync(
             new DatLichRequest(hoSoKhac.MaHoSo, [Vaxigrip.MaVaccine], khungGio.MaKhungGio)));
+    }
+
+    [Fact]
+    public async Task DatLich_HopLe_BaoChoLeTanCuaCoSo()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync();
+        DangNhap(tk);
+        await ThemVaoGioAsync(hoSo, Vaxigrip);
+        var khungGio = await TaoKhungGioAsync();
+
+        var kq = await Service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine], khungGio.MaKhungGio));
+
+        Assert.True(await Db.ThongBao.AnyAsync(t =>
+            t.MaNguoiNhan == LeTanMau.MaTaiKhoan && t.MaPhieu == kq.MaPhieu && t.LoaiThongBao == LoaiThongBao.PhieuMoi));
     }
 }

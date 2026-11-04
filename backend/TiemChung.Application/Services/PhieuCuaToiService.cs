@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Exceptions;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Common.Models;
+using TiemChung.Application.Common.Utilities;
 using TiemChung.Application.Dtos.DatLich.Requests;
 using TiemChung.Application.Dtos.DatLich.Responses;
 using TiemChung.Application.Services.Interfaces;
@@ -9,7 +10,9 @@ using TiemChung.Domain.Constants;
 
 namespace TiemChung.Application.Services;
 
-public class PhieuCuaToiService(IAppDbContext db, ICurrentUser currentUser) : IPhieuCuaToiService
+public class PhieuCuaToiService(
+    IAppDbContext db, ICurrentUser currentUser, ILichTiemRuleEngine ruleEngine, IThongBaoService thongBaoService)
+    : IPhieuCuaToiService
 {
     public Task<BasePaginationResponse<PhieuTomTatResponse>> LayDanhSachAsync(PhieuCuaToiQuery query, CancellationToken ct = default)
     {
@@ -71,6 +74,7 @@ public class PhieuCuaToiService(IAppDbContext db, ICurrentUser currentUser) : IP
         return phieu with
         {
             DuocHuy = DieuKienDatLich.DuocHuy(phieu.TrangThai, phieu.LichHen.TuNgay),
+            DuocDoiLich = phieu.LichHen.MaKhungGio != null && QuyDinhDatLich.PhieuDuocDoiLich.Contains(phieu.TrangThai),
             DuocThanhToan = DieuKienDatLich.DuocThanhToanOnline(
                 phieu.LichHen.MaKhungGio != null, phieu.TrangThai, phieu.TrangThaiThanhToan, phieu.TongTien),
         };
@@ -112,5 +116,51 @@ public class PhieuCuaToiService(IAppDbContext db, ICurrentUser currentUser) : IP
                 .SetProperty(t => t.TrangThai, TrangThaiThanhToan.DaHoanTien)
                 .SetProperty(t => t.SoTienHoan, t => (decimal?)t.SoTien), ct);
         await tx.CommitAsync(ct);
+    }
+
+    public async Task DoiLichHenAsync(Guid maPhieu, DoiLichHenRequest request, CancellationToken ct = default)
+    {
+        var ma = currentUser.Id;
+        var phieu = await db.PhieuDangKy.Include(p => p.DsChiTietPhieuDangKy)
+                        .FirstOrDefaultAsync(p => p.MaPhieu == maPhieu && p.MaTaiKhoan == ma, ct)
+                    ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký.");
+        if (phieu.MaKhungGio is not { } maKhungGioCu || !QuyDinhDatLich.PhieuDuocDoiLich.Contains(phieu.TrangThai))
+            throw new ConflictException("Chỉ đổi lịch được phiếu tiêm dịch vụ chưa được duyệt.");
+        if (maKhungGioCu == request.MaKhungGio) throw new BadRequestException("Vui lòng chọn khung giờ khác khung giờ hiện tại.");
+
+        var khungGio = await db.KhungGio.Where(k => k.MaKhungGio == request.MaKhungGio)
+                           .Select(k => new { k.MaCoSo, k.Ngay, CoSoHoatDong = k.CoSo.TrangThai })
+                           .FirstOrDefaultAsync(ct)
+                       ?? throw new NotFoundException("Không tìm thấy khung giờ.");
+        if (khungGio.Ngay <= GioVietNam.Today || !khungGio.CoSoHoatDong)
+            throw new BadRequestException("Chỉ đặt được khung giờ từ ngày mai trở đi tại cơ sở đang hoạt động.");
+
+        // Điều kiện tiêm phụ thuộc ngày hẹn nên kiểm tra lại theo ngày mới
+        var lyDo = new List<string>();
+        foreach (var c in phieu.DsChiTietPhieuDangKy.Where(c => c.TrangThai != TrangThaiChiTiet.DaHuy))
+        {
+            var kiemTra = await ruleEngine.KiemTraAsync(phieu.MaHoSo, c.MaVaccine, khungGio.Ngay, ct);
+            if (!kiemTra.DuocTiem) lyDo.AddRange(kiemTra.LyDo);
+        }
+        if (lyDo.Count > 0) throw new BadRequestException(string.Join(" ", lyDo));
+
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var giuCho = await db.KhungGio
+            .Where(k => k.MaKhungGio == request.MaKhungGio && k.SoLuongDaDat < k.SoLuongToiDa)
+            .ExecuteUpdateAsync(s => s.SetProperty(k => k.SoLuongDaDat, k => k.SoLuongDaDat + 1), ct);
+        if (giuCho == 0) throw new ConflictException("Khung giờ vừa hết chỗ, vui lòng chọn khung giờ khác.");
+        await db.KhungGio.Where(k => k.MaKhungGio == maKhungGioCu && k.SoLuongDaDat > 0)
+            .ExecuteUpdateAsync(s => s.SetProperty(k => k.SoLuongDaDat, k => k.SoLuongDaDat - 1), ct);
+
+        phieu.MaKhungGio = request.MaKhungGio;
+        phieu.MaCoSo = khungGio.MaCoSo;
+        phieu.TrangThai = TrangThaiPhieu.ChoDuyet;
+        phieu.LyDo = null;
+        phieu.NgayCapNhat = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+
+        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Người dân đã cập nhật lịch hẹn",
+            $"Phiếu {phieu.SoDon} đổi sang ngày {khungGio.Ngay:dd/MM/yyyy}, đang chờ duyệt lại.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
     }
 }

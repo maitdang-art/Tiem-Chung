@@ -41,6 +41,13 @@ public class TiepNhanController(ITiepNhanService tiepNhanService) : ControllerBa
         return ApiResponse<bool>.Ok(true, "Đã từ chối phiếu");
     }
 
+    [HttpPost("{id:guid}/yeu-cau-bo-sung")]
+    public async Task<ApiResponse<bool>> YeuCauBoSung(Guid id, TuChoiPhieuRequest request, CancellationToken ct)
+    {
+        await tiepNhanService.YeuCauBoSungAsync(id, request, ct);
+        return ApiResponse<bool>.Ok(true, "Đã gửi yêu cầu bổ sung cho người dân");
+    }
+
     [HttpPost("{id:guid}/check-in")]
     public async Task<ApiResponse<bool>> CheckIn(Guid id, CancellationToken ct)
     {

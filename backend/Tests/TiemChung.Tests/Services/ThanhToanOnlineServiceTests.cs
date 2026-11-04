@@ -155,7 +155,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     public async Task XacNhan_PhieuDaHuyTrongLucThanhToan_GhiNhanHoanTien()
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
-        await new PhieuCuaToiService(Db, CurrentUser).HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Đổi lịch"));
+        await new PhieuCuaToiService(Db, CurrentUser, new LichTiemRuleEngine(Db), new ThongBaoService(Db, CurrentUser, Realtime)).HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Đổi lịch"));
 
         var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien));
 

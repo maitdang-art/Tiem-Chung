@@ -31,6 +31,16 @@ public class ThongBaoService(IAppDbContext db, ICurrentUser currentUser, IRealti
         return ds.Count;
     }
 
+    public async Task<int> GuiChoLeTanCoSoAsync(Guid maCoSo, string tieuDe, string noiDung, string loaiThongBao, Guid? maPhieu,
+        CancellationToken ct = default)
+    {
+        var dsLeTan = await db.TaiKhoan
+            .Where(t => t.MaCoSo == maCoSo && t.VaiTro.TenVaiTro == VaiTros.LeTanThuNgan && t.TrangThai == TrangThaiTaiKhoan.HoatDong)
+            .Select(t => t.MaTaiKhoan).ToListAsync(ct);
+        return dsLeTan.Count == 0 ? 0
+            : await TaoNhieuAsync(dsLeTan.Select(ma => new TaoThongBaoRequest(ma, tieuDe, noiDung, loaiThongBao, maPhieu)), ct);
+    }
+
     public Task<BasePaginationResponse<ThongBaoResponse>> LayCuaToiAsync(ThongBaoQuery query, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
