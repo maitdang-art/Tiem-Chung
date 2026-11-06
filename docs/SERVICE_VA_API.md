@@ -1,0 +1,680 @@
+# Service và API của hệ thống tiêm chủng Đà Nẵng
+
+Tài liệu liệt kê **từng service (tầng nghiệp vụ)**: chức năng, quy tắc nghiệp vụ quan trọng, và **các API** gọi tới service đó.
+Danh sách được trích trực tiếp từ code (`TiemChung.Application/Services`, `TiemChung.Api/Controllers/Api`).
+
+**Cách đọc**
+
+- Mọi API trả về khung `{ statusCode, success, message, data }`; lỗi trả `{ success: false, message, statusCode, errors? }`.
+- Cột **Quyền**: *Công khai* = không cần đăng nhập; *Đăng nhập* = vai trò nào cũng được; còn lại là vai trò cụ thể
+  (Người dân, Lễ tân, Bác sĩ, Điều dưỡng, Quản trị). Phân quyền kiểm tra bằng JWT (`[Authorize(Roles = …)]`).
+- Mã lỗi nghiệp vụ: 400 dữ liệu sai · 401 chưa đăng nhập · 403 không có quyền · 404 không tìm thấy (cũng dùng khi truy cập
+  dữ liệu của người khác, để không lộ dữ liệu đó có tồn tại) · 409 xung đột trạng thái (hết chỗ, đã tồn tại…) · 429 gọi quá nhanh.
+- Tài liệu API tương tác (thử gọi trực tiếp): `http://localhost:5111/scalar` khi chạy backend ở môi trường Development.
+
+## Mục lục
+
+1. [Xác thực & tài khoản](#1-xác-thực--tài-khoản) – AuthService
+2. [Hồ sơ người tiêm & Rule Engine](#2-hồ-sơ-người-tiêm--rule-engine) – HoSoService, LichTiemRuleEngine, TraCuuHoSoService
+3. [Danh mục & quản trị hệ thống](#3-danh-mục--quản-trị-hệ-thống) – VaccineService, DanhMucService, CoSoService, QuanLyKhungGioService, QuanLyKhoService, QuanLyTaiKhoanService, ThongKeService, QuanLyPhieuService
+4. [Đặt lịch dịch vụ & thanh toán](#4-đặt-lịch-dịch-vụ--thanh-toán) – GioTiemService, VaccineQuanTamService, DatLichService, PhieuCuaToiService, ThanhToanOnlineService
+5. [Quy trình tại cơ sở](#5-quy-trình-tại-cơ-sở) – TiepNhanService, ThuNganService, KhamSangLocService, TiemChungService
+6. [Tiêm chủng mở rộng (TCMR)](#6-tiêm-chủng-mở-rộng-tcmr) – ChuongTrinhService, LichTcmrService, DotTiemService, MoiTiemService, DieuKienTcmrService, DangKyTcmrService
+7. [Thông báo & nhắc lịch](#7-thông-báo--nhắc-lịch) – ThongBaoService, NhacLichService
+8. [Chat & AI](#8-chat--ai) – TroChuyenService, HoTroTuVanService, TroLyAiService, KhoTriThucService, GiaiThichLichService, TaiLieuAiService, CauHinhAiService
+9. [Dịch vụ hạ tầng (Infrastructure)](#9-dịch-vụ-hạ-tầng-infrastructure)
+10. [Sự kiện thời gian thực (SignalR)](#10-sự-kiện-thời-gian-thực-signalr)
+11. [Vòng đời trạng thái phiếu](#11-vòng-đời-trạng-thái-phiếu)
+
+---
+
+## 1. Xác thực & tài khoản
+
+### AuthService
+Đăng ký, đăng nhập, phiên làm việc (JWT + refresh token), OTP, mật khẩu, thông tin cá nhân.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `DangNhapAsync` | Đăng nhập bằng **SĐT, email hoặc CCCD** + mật khẩu (so bằng BCrypt). Tài khoản bị khóa → 403; chưa kích hoạt OTP → 403 kèm hướng dẫn. Trả access token (15 phút) + refresh token (7 ngày). |
+| `LamMoiTokenAsync` | Đổi refresh token lấy access token mới. **Xoay vòng**: token cũ bị hủy ngay. Kiểm tra cả hạn tuyệt đối và hạn không hoạt động (120 phút). |
+| `DangXuatAsync` | Xóa refresh token của thiết bị hiện tại. |
+| `DangKyAsync` | Tạo tài khoản **người dân** trạng thái CHUA_KICH_HOAT, chống trùng SĐT/email (409), gửi **OTP 6 số** qua email (hiệu lực 5 phút). |
+| `GuiLaiOtpKichHoatAsync` | Gửi lại OTP; giới hạn **60 giây/lần** (429). |
+| `XacThucOtpAsync` | Đúng OTP → tài khoản HOAT_DONG và đăng nhập luôn. OTP chỉ dùng 1 lần. |
+| `QuenMatKhauAsync` / `DatLaiMatKhauAsync` | Gửi OTP đặt lại mật khẩu → đặt mật khẩu mới, **đăng xuất mọi thiết bị**. |
+| `DoiMatKhauAsync` | Đổi mật khẩu khi biết mật khẩu cũ, đăng xuất mọi thiết bị. |
+| `LayThongTinAsync` / `CapNhatThongTinAsync` | Xem / sửa họ tên, email, CCCD của chính mình. |
+
+> Refresh token chỉ lưu **bản băm SHA-256** trong CSDL – lộ CSDL cũng không dùng được token.
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `POST /api/auth/dang-nhap` | Công khai | Đăng nhập |
+| `POST /api/auth/lam-moi-token` | Công khai | Làm mới token |
+| `POST /api/auth/dang-xuat` | Công khai | Đăng xuất |
+| `POST /api/auth/dang-ky` | Công khai | Đăng ký người dân |
+| `POST /api/auth/gui-lai-otp` | Công khai | Gửi lại OTP kích hoạt |
+| `POST /api/auth/xac-thuc-otp` | Công khai | Kích hoạt tài khoản |
+| `POST /api/auth/quen-mat-khau` | Công khai | Gửi OTP quên mật khẩu |
+| `POST /api/auth/dat-lai-mat-khau` | Công khai | Đặt lại mật khẩu bằng OTP |
+| `GET /api/auth/toi` | Đăng nhập | Thông tin tài khoản đang đăng nhập |
+| `PUT /api/auth/toi` | Đăng nhập | Cập nhật thông tin cá nhân |
+| `PUT /api/auth/doi-mat-khau` | Đăng nhập | Đổi mật khẩu |
+
+---
+
+## 2. Hồ sơ người tiêm & Rule Engine
+
+### HoSoService
+Hồ sơ **người được tiêm** của tài khoản (bản thân, con, cha mẹ…). Một tài khoản quản lý nhiều hồ sơ.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayCuaToiAsync` | Danh sách hồ sơ của tôi, hồ sơ "bản thân" đứng đầu, kèm **tuổi tính theo tháng**. |
+| `LayAsync` | Chi tiết một hồ sơ. |
+| `TaoAsync` / `CapNhatAsync` | Kiểm tra ngày sinh không ở tương lai; mỗi tài khoản chỉ **một hồ sơ "bản thân"** (409). |
+| `XoaAsync` | Chỉ xóa được hồ sơ **chưa có phiếu và chưa có lịch sử tiêm** (409); xóa kèm giỏ của hồ sơ. |
+| `SoTiemAsync` | **Sổ tiêm chủng điện tử**: các mũi đã tiêm (vaccine, mũi, số lô, cơ sở, vị trí, ngày hẹn mũi tiếp). |
+| `LichDeXuatAsync` | Lịch tiêm đề xuất = lịch TCMR + mũi tiếp theo của vaccine dịch vụ đang tiêm dở (gọi Rule Engine). |
+| `KiemTraQuyenAsync` | Người dân chỉ xem được hồ sơ của mình (hồ sơ người khác → 404); nhân viên/quản trị xem được mọi hồ sơ. Các module khác gọi hàm này để kiểm tra quyền. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/ho-so` | Đăng nhập | Hồ sơ của tôi |
+| `GET /api/ho-so/{id}` | Đăng nhập | Chi tiết hồ sơ |
+| `POST /api/ho-so` | Đăng nhập | Thêm hồ sơ |
+| `PUT /api/ho-so/{id}` | Đăng nhập | Sửa hồ sơ |
+| `DELETE /api/ho-so/{id}` | Đăng nhập | Xóa hồ sơ |
+| `GET /api/ho-so/{id}/so-tiem` | Đăng nhập | Sổ tiêm chủng |
+| `GET /api/ho-so/{id}/lich-de-xuat` | Đăng nhập | Lịch tiêm đề xuất (Rule Engine) |
+
+### LichTiemRuleEngine (không có API riêng – các service khác dùng)
+**Bộ luật lịch tiêm**: áp quy tắc cố định (lịch TCMR quốc gia, phác đồ từng vaccine, độ tuổi) lên dữ liệu thật
+(ngày sinh, lịch sử tiêm). Mọi quyết định "được tiêm / chưa được tiêm / tiêm mũi mấy / hẹn ngày nào" đều đi qua đây;
+AI chỉ **giải thích** kết quả của Rule Engine.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LichTcmrAsync` | Với từng dòng của lịch TCMR quốc gia, xếp trạng thái: **Đã tiêm** / **Đến hạn** (đủ tuổi và đủ khoảng cách mũi trước) / **Quá hạn** (đến hạn hơn 30 ngày chưa tiêm) / **Chưa đến hạn**; kèm ngày dự kiến. |
+| `MuiTiepTheoDichVuAsync` | Với vaccine dịch vụ đang tiêm dở phác đồ: mũi kế tiếp, ngày sớm nhất được tiêm, trạng thái. |
+| `KiemTraAsync` | Kiểm tra trước khi cho vào giỏ / đặt lịch / khám: **chưa đủ tuổi** (kèm ngày sớm nhất), **quá tuổi bắt đầu**, **chưa đủ khoảng cách mũi**, **đã tiêm đủ phác đồ**, vaccine ngừng cung cấp. Trả về mũi thứ mấy. |
+| `TinhNgayHenMuiTiepAsync` | Sau khi tiêm: ngày hẹn mũi tiếp = ngày tiêm + khoảng cách phác đồ (không sớm hơn tuổi tối thiểu); `null` nếu hết phác đồ. |
+
+> ⚠️ **Lỗi đã biết, chưa sửa**: `LichTcmrAsync` đang tính một mũi cho mọi dòng lịch có cùng bệnh (vd. tiêm 5 trong 1 bị tính luôn
+> là đã tiêm "Viêm gan B sơ sinh" và "DPT nhắc lại"). Hướng sửa: vaccine TCMR chỉ tính cho đúng loạt mũi của nó; vaccine dịch vụ
+> chỉ thay thế khi phòng đủ bệnh và tiêm đúng độ tuổi của loạt; mũi sơ sinh không có thay thế.
+
+### TraCuuHoSoService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TimKiemAsync` | Nhân viên tìm hồ sơ (mọi cơ sở) theo họ tên người tiêm, SĐT chủ tài khoản hoặc CCCD. **Từ khóa rỗng trả rỗng** – không cho liệt kê toàn bộ dữ liệu người dân. Xem chi tiết dùng lại các API `/api/ho-so/{id}`. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tra-cuu-ho-so?filter=` | Lễ tân, Bác sĩ, Điều dưỡng | Tìm hồ sơ |
+
+---
+
+## 3. Danh mục & quản trị hệ thống
+
+### VaccineService
+Danh mục vaccine: tra cứu công khai và quản trị.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TimKiemAsync` | Tìm theo tên vaccine/tên bệnh, lọc theo nhóm bệnh, chương trình (TCMR/dịch vụ), **tuổi người tiêm (tháng)**; chỉ vaccine đang cung cấp; phân trang. |
+| `LayChiTietAsync` | Chi tiết công khai: hãng, xuất xứ, bệnh phòng, độ tuổi, **phác đồ từng mũi**, chống chỉ định, giá. Vaccine đã ngừng → 404. |
+| `LayDanhSachQuanTriAsync` / `LayChiTietQuanTriAsync` | Như trên nhưng gồm cả vaccine đã ngừng. |
+| `TaoAsync` / `CapNhatAsync` | Lưu vaccine + **nhóm bệnh** + **phác đồ** (thay toàn bộ); số mũi = số dòng phác đồ. |
+| `DoiTrangThaiAsync` | Ngừng / mở lại cung cấp. |
+| `XoaAsync` | Chỉ xóa được vaccine **chưa từng được dùng** (phiếu, lô, lịch sử…); còn lại 409 – phải "ngừng" thay vì xóa. |
+| `CapNhatHinhAnhAsync` | Tải ảnh jpg/png/webp ≤ 2 MB, xóa ảnh cũ. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/vaccine` | Công khai | Tìm kiếm vaccine |
+| `GET /api/vaccine/{id}` | Công khai | Chi tiết vaccine |
+| `GET /api/quan-tri/vaccine` | Quản trị | Danh sách quản trị |
+| `GET /api/quan-tri/vaccine/{id}` | Quản trị | Chi tiết quản trị |
+| `POST /api/quan-tri/vaccine` | Quản trị | Thêm vaccine |
+| `PUT /api/quan-tri/vaccine/{id}` | Quản trị | Sửa vaccine |
+| `PUT /api/quan-tri/vaccine/{id}/trang-thai` | Quản trị | Ngừng / mở cung cấp |
+| `DELETE /api/quan-tri/vaccine/{id}` | Quản trị | Xóa vaccine |
+| `POST /api/quan-tri/vaccine/{id}/hinh-anh` | Quản trị | Tải ảnh (multipart) |
+
+### DanhMucService
+Nhóm bệnh, hãng sản xuất, chương trình tiêm chủng.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayNhomBenhAsync` / `LayHangSanXuatAsync` / `LayChuongTrinhAsync` | Danh mục dùng cho bộ lọc và form. |
+| `TaoHang/CapNhatHang/XoaHangAsync` | Trùng tên → 409; còn vaccine thuộc hãng thì không xóa (409). |
+| `TaoNhomBenh/CapNhatNhomBenh/XoaNhomBenhAsync` | Trùng tên → 409; nhóm bệnh đang gắn vaccine thì không xóa (409). |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/danh-muc/nhom-benh` | Công khai | Nhóm bệnh |
+| `GET /api/danh-muc/hang-san-xuat` | Công khai | Hãng sản xuất |
+| `GET /api/danh-muc/chuong-trinh` | Công khai | Chương trình đang áp dụng |
+| `POST /api/quan-tri/hang-san-xuat` | Quản trị | Thêm hãng |
+| `PUT /api/quan-tri/hang-san-xuat/{id}` | Quản trị | Sửa hãng |
+| `DELETE /api/quan-tri/hang-san-xuat/{id}` | Quản trị | Xóa hãng |
+| `POST /api/quan-tri/nhom-benh` | Quản trị | Thêm nhóm bệnh |
+| `PUT /api/quan-tri/nhom-benh/{id}` | Quản trị | Sửa nhóm bệnh |
+| `DELETE /api/quan-tri/nhom-benh/{id}` | Quản trị | Xóa nhóm bệnh |
+
+### CoSoService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDangHoatDongAsync` | Cơ sở đang hoạt động (công khai). |
+| `LayTatCaAsync` | Mọi cơ sở, kể cả đã ngừng (quản trị). |
+| `TaoAsync` / `CapNhatAsync` / `DoiTrangThaiAsync` | Thêm, sửa, ngừng/mở cơ sở. |
+| `XoaAsync` | Chỉ xóa cơ sở chưa có dữ liệu (nhân viên, khung giờ, kho, phiếu…), còn lại 409. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/co-so` | Công khai | Cơ sở đang hoạt động |
+| `GET /api/quan-tri/co-so` | Quản trị | Tất cả cơ sở |
+| `POST /api/quan-tri/co-so` | Quản trị | Thêm cơ sở |
+| `PUT /api/quan-tri/co-so/{id}` | Quản trị | Sửa cơ sở |
+| `PUT /api/quan-tri/co-so/{id}/trang-thai` | Quản trị | Ngừng / mở |
+| `DELETE /api/quan-tri/co-so/{id}` | Quản trị | Xóa cơ sở |
+
+### QuanLyKhungGioService
+Khung giờ tiêm **dịch vụ** của từng cơ sở (TCMR dùng đợt tiêm, không dùng khung giờ).
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Khung giờ của một cơ sở trong khoảng ngày (mặc định 7, tối đa 62 ngày), kèm số đã đặt. |
+| `TaoAsync` | Tạo một khung; **chồng giờ** với khung có sẵn → 409. |
+| `SinhHangLoatAsync` | Sinh hàng loạt theo khoảng ngày + danh sách giờ bắt đầu + thời lượng + sức chứa (+ thứ trong tuần); bỏ qua khung trùng hoặc đã qua. |
+| `CapNhatAsync` | Đổi sức chứa – không nhỏ hơn số người đã đặt. |
+| `XoaAsync` | Chỉ xóa khung chưa ai đặt. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/khung-gio` | Quản trị | Danh sách khung giờ |
+| `POST /api/quan-tri/khung-gio` | Quản trị | Thêm một khung |
+| `POST /api/quan-tri/khung-gio/sinh-hang-loat` | Quản trị | Sinh hàng loạt |
+| `PUT /api/quan-tri/khung-gio/{id}` | Quản trị | Đổi sức chứa |
+| `DELETE /api/quan-tri/khung-gio/{id}` | Quản trị | Xóa khung |
+
+### QuanLyKhoService
+Kho vaccine **theo lô** tại từng cơ sở (ghi số lô thực tế khi tiêm để truy vết).
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Lọc theo cơ sở, vaccine, từ khóa, **sắp hết hạn (≤ 30 ngày)**, hết hàng; hạn gần nhất trước. |
+| `NhapLoAsync` | Nhập lô: số lô, NSX, HSD, nguồn (Nhà nước cấp / Mua), quy cách, số liều; chống trùng số lô. |
+| `CapNhatAsync` | Sửa lô; tồn không vượt số nhập. |
+| `XoaAsync` | Chỉ xóa lô nhập nhầm (chưa xuất liều nào). |
+| `LayCanhBaoAsync` | Số lô sắp hết hạn, đã hết hạn còn hàng, hết hàng; vaccine tồn thấp (≤ 20 liều). |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/kho-vaccine` | Quản trị | Danh sách lô |
+| `GET /api/quan-tri/kho-vaccine/canh-bao` | Quản trị | Cảnh báo kho |
+| `POST /api/quan-tri/kho-vaccine` | Quản trị | Nhập lô |
+| `PUT /api/quan-tri/kho-vaccine/{id}` | Quản trị | Sửa lô |
+| `DELETE /api/quan-tri/kho-vaccine/{id}` | Quản trị | Xóa lô nhập nhầm |
+
+### QuanLyTaiKhoanService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` / `LayAsync` | Tìm kiếm, lọc theo vai trò, trạng thái, cơ sở. |
+| `TaoAsync` | Tạo tài khoản nhân viên/quản trị (đã kích hoạt); **nhân viên bắt buộc gắn cơ sở**. |
+| `CapNhatAsync` | Sửa thông tin, **phân quyền**; đổi vai trò/cơ sở thì buộc đăng nhập lại. Không chuyển qua lại giữa người dân và nhân viên. |
+| `KhoaAsync` / `MoKhoaAsync` | Khóa thì **hủy mọi phiên đăng nhập**; quản trị không tự khóa chính mình. |
+| `DatLaiMatKhauAsync` | Đặt mật khẩu mới, hủy mọi phiên. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/tai-khoan` | Quản trị | Danh sách tài khoản |
+| `GET /api/quan-tri/tai-khoan/{id}` | Quản trị | Chi tiết |
+| `POST /api/quan-tri/tai-khoan` | Quản trị | Tạo tài khoản |
+| `PUT /api/quan-tri/tai-khoan/{id}` | Quản trị | Sửa / phân quyền |
+| `PUT /api/quan-tri/tai-khoan/{id}/khoa` | Quản trị | Khóa |
+| `PUT /api/quan-tri/tai-khoan/{id}/mo-khoa` | Quản trị | Mở khóa |
+| `PUT /api/quan-tri/tai-khoan/{id}/dat-lai-mat-khau` | Quản trị | Đặt lại mật khẩu |
+
+### ThongKeService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayThongKeAsync` | Trong khoảng ngày (mặc định 30, tối đa 366) và theo cơ sở: **tổng mũi đã tiêm**, số người được tiêm, **phiếu theo trạng thái**, **doanh thu** (thu thành công – hoàn tiền), **mũi tiêm theo ngày** (biểu đồ), **top 10 vaccine**, tỷ lệ **TCMR / dịch vụ**, **phản ứng sau tiêm** theo mức độ, cảnh báo kho. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/thong-ke?tuNgay&denNgay&maCoSo` | Quản trị | Số liệu thống kê |
+
+### QuanLyPhieuService
+Quản trị viên theo dõi **mọi phiếu ở mọi cơ sở** (đơn hàng, thanh toán, hoàn tiền).
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Lọc theo cơ sở, trạng thái, trạng thái thanh toán, loại (dịch vụ/TCMR), khoảng ngày hẹn, từ khóa; kèm số tiền đã thu, đã hoàn. |
+| `LayChiTietAsync` | Phiếu + các mũi + **toàn bộ giao dịch thanh toán/hoàn tiền**. |
+| `HuyAsync` | Hủy phiếu chưa kết thúc: hủy mũi chưa tiêm, trả chỗ khung giờ, **ghi nhận hoàn phần tiền chưa tiêm**, báo người dân. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/phieu` | Quản trị | Danh sách phiếu |
+| `GET /api/quan-tri/phieu/{id}` | Quản trị | Chi tiết phiếu |
+| `PUT /api/quan-tri/phieu/{id}/huy` | Quản trị | Hủy phiếu |
+
+---
+
+## 4. Đặt lịch dịch vụ & thanh toán
+
+### GioTiemService – "Danh sách đăng ký tiêm" (giỏ)
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayCuaToiAsync` | Giỏ nhóm theo hồ sơ, mỗi vaccine kèm **kết quả Rule Engine** ("Đủ điều kiện", "Tiêm được từ dd/MM"…). |
+| `DemAsync` | Số vaccine trong giỏ (badge trên header). |
+| `ThemAsync` | Chỉ nhận **vaccine dịch vụ**; Rule Engine phải cho phép (chỉ vướng thời gian trong 60 ngày tới thì vẫn nhận, ghi chú ngày sớm nhất); **không nhận 2 vaccine phòng trùng bệnh** trong giỏ của cùng hồ sơ hoặc trùng với phiếu đang mở. |
+| `XoaAsync` | Bỏ một vaccine khỏi giỏ. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/gio-tiem` | Người dân | Giỏ của tôi |
+| `GET /api/gio-tiem/so-luong` | Người dân | Đếm số vaccine |
+| `POST /api/gio-tiem` | Người dân | Thêm `{maHoSo, maVaccine}` |
+| `DELETE /api/gio-tiem/{maHoSo}/{maVaccine}` | Người dân | Bỏ khỏi giỏ |
+
+### VaccineQuanTamService
+| Hàm | Chức năng |
+|---|---|
+| `LayCuaToiAsync` | Vaccine tôi đánh dấu quan tâm. |
+| `DoiTrangThaiAsync` | Bật/tắt quan tâm (nút trái tim), trả về trạng thái mới. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/vaccine-quan-tam` | Người dân | Danh sách quan tâm |
+| `POST /api/vaccine-quan-tam/{maVaccine}` | Người dân | Bật/tắt quan tâm |
+
+### DatLichService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayCoSoConChoAsync` | Cơ sở đang hoạt động còn khung giờ trống từ ngày mai. |
+| `LayKhungGioAsync` | Khung giờ của cơ sở (mặc định 14, tối đa 60 ngày), kể cả khung đã đầy (`conLai = 0`). |
+| `DatLichAsync` | Tạo **phiếu CHO_DUYET** từ vaccine trong giỏ của **một hồ sơ** + một khung giờ: Rule Engine **kiểm tra lại theo đúng ngày hẹn**; đơn giá chốt tại thời điểm đặt; **giữ chỗ bằng một câu UPDATE có điều kiện** (nhiều người cùng đặt chỗ cuối thì chỉ một người được); xóa vaccine đã đặt khỏi giỏ; **báo lễ tân của cơ sở** có phiếu mới. Tất cả trong một transaction. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/dat-lich/co-so` | Người dân | Cơ sở còn chỗ |
+| `GET /api/dat-lich/co-so/{maCoSo}/khung-gio` | Người dân | Khung giờ của cơ sở |
+| `POST /api/dat-lich` | Người dân | Đặt lịch `{maHoSo, dsMaVaccine, maKhungGio}` |
+
+### PhieuCuaToiService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Phiếu của tôi (cả dịch vụ và TCMR), lọc theo trạng thái, hồ sơ, từ khóa. |
+| `LayChiTietAsync` | Người tiêm, cơ sở, lịch hẹn (khung giờ hoặc đợt), các mũi, giao dịch, **kết quả khám sàng lọc**; kèm cờ `duocHuy`, `duocDoiLich`, `duocThanhToan` để giao diện bật/tắt nút. |
+| `HuyAsync` | Hủy phiếu CHO_DUYET / YEU_CAU_BO_SUNG / DA_DUYET **trước ngày hẹn**: trả chỗ khung giờ, hủy các mũi; đã thanh toán online thì **ghi nhận hoàn tiền**. Phiếu người khác → 404. |
+| `DoiLichHenAsync` | Phiếu dịch vụ CHO_DUYET / **YEU_CAU_BO_SUNG** đổi sang khung giờ khác: kiểm tra lại Rule Engine theo ngày mới, giữ chỗ khung mới, trả chỗ khung cũ; phiếu về CHO_DUYET; báo lễ tân. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/phieu-cua-toi` | Người dân | Danh sách phiếu |
+| `GET /api/phieu-cua-toi/{id}` | Người dân | Chi tiết phiếu |
+| `PUT /api/phieu-cua-toi/{id}/doi-lich` | Người dân | Đổi khung giờ hẹn |
+| `PUT /api/phieu-cua-toi/{id}/huy` | Người dân | Hủy phiếu |
+
+### ThanhToanOnlineService
+Thanh toán trực tuyến phiếu dịch vụ qua cổng **VNPay** (chưa cấu hình khóa VNPay thì dùng **cổng giả lập** để chạy thử).
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TaoAsync` | Phiếu của tôi, chưa thanh toán, còn CHO_DUYET/DA_DUYET → tạo giao dịch DANG_XU_LY và trả **URL sang cổng thanh toán** (ký HMAC-SHA512). |
+| `XacNhanAsync` | Trang kết quả gửi lại tham số cổng trả về: **kiểm tra chữ ký** rồi ghi THANH_CONG/THAT_BAI; thành công → phiếu DA_THANH_TOAN. **Gọi lại nhiều lần không ghi trùng**. Thanh toán về sau khi phiếu đã hủy → ghi nhận cần hoàn tiền. |
+| `XuLyIpnAsync` | VNPay gọi máy chủ báo kết quả (IPN); trả đúng mã `RspCode` theo chuẩn VNPay. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `POST /api/thanh-toan-online/{maPhieu}` | Người dân | Tạo URL thanh toán |
+| `POST /api/thanh-toan-online/xac-nhan` | Công khai | Xác nhận kết quả từ trang trả về |
+| `GET /api/thanh-toan-online/vnpay-ipn` | Công khai | IPN của VNPay |
+
+---
+
+## 5. Quy trình tại cơ sở
+
+Theo **Nghị định 104/2016/NĐ-CP**: tiếp nhận → khám sàng lọc → tiêm → theo dõi ≥ 30 phút. Nhân viên **chỉ thấy phiếu của cơ sở mình**
+(phiếu cơ sở khác → 404; tài khoản chưa gán cơ sở → 403). Phiếu dịch vụ và phiếu TCMR đi chung một quy trình.
+
+Hàm hỗ trợ dùng chung `PhieuTaiCoSo` (không phải service): tìm phiếu theo cơ sở, lọc theo từ khóa, khoảng ngày được check-in,
+và **tính hoàn tiền** (đã thu − tổng tiền các mũi thực sự đã tiêm).
+
+### TiepNhanService – Lễ tân
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `DanhSachAsync` | Phiếu của cơ sở theo ngày hẹn, trạng thái, từ khóa (số đơn, SĐT, tên); xếp theo giờ hẹn. |
+| `DemTheoTrangThaiAsync` | Số phiếu mỗi trạng thái (hiện trên các tab). |
+| `LayAsync` | Chi tiết một phiếu. |
+| `DuyetAsync` | CHO_DUYET → DA_DUYET, báo người đặt. |
+| `TuChoiAsync` | CHO_DUYET / YEU_CAU_BO_SUNG / DA_DUYET → TU_CHOI kèm lý do: hủy mũi, trả chỗ khung giờ, ghi nhận hoàn tiền, báo người đặt. |
+| `YeuCauBoSungAsync` | Phiếu dịch vụ CHO_DUYET → **YEU_CAU_BO_SUNG** kèm nội dung cần bổ sung, báo người đặt (người dân đổi lịch xong thì phiếu về chờ duyệt). |
+| `CheckInAsync` | Chỉ **đúng ngày hẹn** (hoặc trong thời gian đợt TCMR): DA_DUYET (hoặc CHO_DUYET – tự duyệt) → **CHO_KHAM**. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tiep-nhan?ngay&trangThai&filter` | Lễ tân | Hàng phiếu của cơ sở |
+| `GET /api/tiep-nhan/dem-theo-trang-thai` | Lễ tân | Đếm theo trạng thái |
+| `GET /api/tiep-nhan/{id}` | Lễ tân | Chi tiết phiếu |
+| `POST /api/tiep-nhan/{id}/duyet` | Lễ tân | Duyệt |
+| `POST /api/tiep-nhan/{id}/tu-choi` | Lễ tân | Từ chối `{lyDo}` |
+| `POST /api/tiep-nhan/{id}/yeu-cau-bo-sung` | Lễ tân | Yêu cầu bổ sung `{lyDo}` |
+| `POST /api/tiep-nhan/{id}/check-in` | Lễ tân | Check-in |
+
+### ThuNganService – Thu ngân
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `ThuTienAsync` | Thu tại quầy (tiền mặt / chuyển khoản / thẻ) cho phiếu dịch vụ chưa thanh toán; chỉ thu tiền các mũi còn được tiêm. |
+| `LapHoaDonAsync` | **Mỗi phiếu một hóa đơn**, chỉ cho phiếu dịch vụ HOAN_THANH, tính từ các mũi DA_TIEM. Giá đã gồm VAT nên **tách thuế**: tiền trước thuế = tổng / (1 + thuế suất), thuế suất mặc định 5%. |
+| `LayHoaDonAsync` | Xem / in hóa đơn. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `POST /api/thu-ngan/{maPhieu}/thu-tien` | Lễ tân | Thu tiền tại quầy |
+| `POST /api/thu-ngan/{maPhieu}/hoa-don` | Lễ tân | Lập hóa đơn `{thueSuat}` |
+| `GET /api/thu-ngan/{maPhieu}/hoa-don` | Lễ tân | Xem hóa đơn |
+
+### KhamSangLocService – Bác sĩ
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `HangChoAsync` | Phiếu đã check-in chờ khám, đến trước khám trước. |
+| `LayAsync` | Thông tin để khám: hồ sơ (tiền sử bệnh, dị ứng), **sổ tiêm**, và **kết quả Rule Engine cho từng mũi** + chống chỉ định của vaccine. |
+| `KhamAsync` | Lưu sinh hiệu (nhiệt độ, cân nặng, huyết áp, nhịp tim), kết luận, cam kết tiêm, và **quyết định từng mũi** (chỉ định / tạm hoãn / chống chỉ định). Quy tắc: kết luận "đủ điều kiện" phải có cam kết + ≥ 1 mũi chỉ định; **nhiệt độ ≥ 37,5 °C chặn chỉ định** trừ khi bác sĩ ghi lý do bỏ qua; mũi Rule Engine không cho phép thì không được chỉ định. Kết quả: phiếu → **CHO_TIEM**, hoặc **TAM_HOAN** (ghi nhận hoàn tiền + báo người dân). |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/kham-sang-loc` | Bác sĩ | Hàng chờ khám |
+| `GET /api/kham-sang-loc/{maPhieu}` | Bác sĩ | Thông tin để khám |
+| `POST /api/kham-sang-loc/{maPhieu}` | Bác sĩ | Lưu kết quả khám |
+
+### TiemChungService – Điều dưỡng
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `HangChoAsync` | Phiếu CHO_TIEM còn mũi chờ tiêm. |
+| `LayAsync` | Phiếu + tóm tắt khám + tiền sử/dị ứng + cờ "được tiêm" (phiếu dịch vụ **phải thanh toán trước**) + **danh sách lô dùng được** cho từng mũi. |
+| `TiemAsync` | Trong một transaction: chọn lô (mặc định **hết hạn sớm nhất trước**, đúng vaccine, đúng cơ sở, còn hàng, chưa hết hạn, **lô Nhà nước cấp cho TCMR / lô mua cho dịch vụ**), **trừ tồn kho** (hết hàng → lỗi), ghi **lịch sử tiêm** (vị trí, số lô, **ngày hẹn mũi tiếp** từ Rule Engine), bắt đầu **theo dõi sau tiêm**. Dịch vụ chưa thanh toán → 409. |
+| `HuyMuiAsync` | Mũi đã chỉ định nhưng không tiêm (người tiêm từ chối, về sớm) → DA_HUY. |
+| `DangTheoDoiAsync` | Người đang theo dõi + giờ dự kiến kết thúc (đếm ngược trên giao diện). |
+| `KetThucTheoDoiAsync` | **Không cho kết thúc trước 30 phút** trừ khi có phản ứng nặng (phải ghi xử trí). Lịch sử tiêm → HOAN_TAT. Khi mọi mũi đã có kết cục và mọi lượt theo dõi xong: phiếu → **HOAN_THANH**, hoàn tiền mũi không tiêm, gửi **dặn dò theo dõi 24 giờ tại nhà + ngày hẹn mũi tiếp**. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tiem-chung` | Điều dưỡng | Hàng chờ tiêm |
+| `GET /api/tiem-chung/{maPhieu}` | Điều dưỡng | Chi tiết + lô gợi ý |
+| `POST /api/tiem-chung/chi-tiet/{maChiTiet}/tiem` | Điều dưỡng | Tiêm một mũi `{maLo?, viTriTiem}` |
+| `POST /api/tiem-chung/chi-tiet/{maChiTiet}/huy` | Điều dưỡng | Không tiêm mũi này |
+| `GET /api/tiem-chung/theo-doi` | Điều dưỡng | Đang theo dõi sau tiêm |
+| `POST /api/tiem-chung/theo-doi/{maTheoDoi}/ket-thuc` | Điều dưỡng | Kết thúc theo dõi |
+
+---
+
+## 6. Tiêm chủng mở rộng (TCMR)
+
+Theo **Nghị định 13/2024/NĐ-CP**: vắc xin TCMR miễn phí cho trẻ em và phụ nữ có thai, tổ chức **theo đợt, lịch cố định** tại trạm y tế.
+Phiếu TCMR: gắn **đợt** (không có khung giờ), **0 đồng**, MIEN_PHI, tạo thẳng ở trạng thái **DA_DUYET**. Sau khi check-in, phiếu TCMR đi đúng
+quy trình của mục 5.
+
+Hàm hỗ trợ dùng chung `DotTiemQuyTac`: quy tắc chuyển trạng thái đợt, đếm chỗ còn lại.
+
+### ChuongTrinhService
+| Hàm | Chức năng |
+|---|---|
+| `LayDanhSachAsync` / `CapNhatAsync` | Xem / sửa thông tin chương trình (TCMR, dịch vụ). |
+| `LayVaccineTcmrAsync` | Vaccine thuộc TCMR (lựa chọn khi lập lịch và tạo đợt). |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/chuong-trinh` | Quản trị | Danh sách chương trình |
+| `PUT /api/quan-tri/chuong-trinh/{id}` | Quản trị | Sửa chương trình |
+| `GET /api/quan-tri/chuong-trinh/tcmr/vaccine` | Quản trị | Vaccine TCMR |
+
+### LichTcmrService – lịch TCMR quốc gia
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Toàn bộ lịch (vaccine – mũi – tháng tuổi), sắp theo tuổi. |
+| `TaoAsync` / `CapNhatAsync` / `XoaAsync` | Vaccine phải thuộc TCMR; trùng vaccine + mũi → 409. Đây là căn cứ để Rule Engine tính mũi đến hạn. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tcmr/lich` | Công khai | Lịch TCMR quốc gia |
+| `GET /api/quan-tri/lich-tcmr` | Quản trị | Lịch TCMR |
+| `POST /api/quan-tri/lich-tcmr` | Quản trị | Thêm mũi |
+| `PUT /api/quan-tri/lich-tcmr/{id}` | Quản trị | Sửa mũi |
+| `DELETE /api/quan-tri/lich-tcmr/{id}` | Quản trị | Xóa mũi |
+
+### DotTiemService – đợt tiêm
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` / `LayAsync` / `LayCoSoAsync` | Danh sách đợt (lọc trạng thái, cơ sở), chi tiết, cơ sở để chọn. |
+| `TaoAsync` / `CapNhatAsync` | Cơ sở, ngày, giờ, độ tuổi, sức chứa, **vaccine + số liều cấp**. Đã có người đăng ký thì khóa cơ sở/ngày, không giảm sức chứa dưới số đã đăng ký, không bỏ vaccine đã có người đăng ký. |
+| `XoaAsync` | Chỉ xóa đợt chưa có đăng ký và chưa gửi lời mời; còn lại phải hủy đợt. |
+| `DoiTrangThaiAsync` | SAP_DIEN_RA → DANG_DIEN_RA → DA_KET_THUC; **TAM_DUNG** (vd. có phản ứng nặng phải dừng buổi tiêm) và **DA_HUY** bắt buộc lý do. Không mở đợt trước ngày bắt đầu. Hủy đợt → hủy mọi phiếu chưa xong; hủy/tạm dừng/tiếp tục đều **báo người đã đăng ký**. |
+| `LayDangKyAsync` | Danh sách người đã đăng ký của đợt. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/dot-tiem` | Quản trị | Danh sách đợt |
+| `GET /api/quan-tri/dot-tiem/co-so` | Quản trị | Cơ sở để chọn |
+| `GET /api/quan-tri/dot-tiem/{id}` | Quản trị | Chi tiết đợt |
+| `POST /api/quan-tri/dot-tiem` | Quản trị | Tạo đợt |
+| `PUT /api/quan-tri/dot-tiem/{id}` | Quản trị | Sửa đợt |
+| `DELETE /api/quan-tri/dot-tiem/{id}` | Quản trị | Xóa đợt |
+| `PUT /api/quan-tri/dot-tiem/{id}/trang-thai` | Quản trị | Đổi trạng thái `{trangThai, lyDo}` |
+| `GET /api/quan-tri/dot-tiem/{id}/dang-ky` | Quản trị | Người đã đăng ký |
+
+### MoiTiemService – mời tiêm
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `XemTruocAsync` | Tìm hồ sơ **trong độ tuổi của đợt** có **mũi đến hạn/quá hạn** (theo Rule Engine) mà vaccine có trong đợt; đánh dấu ai đã mời, ai đã đăng ký. |
+| `GuiAsync` | Gửi thông báo **MOI_TIEM_TCMR** (kèm email): **1 thông báo/tài khoản/đợt**, liệt kê các hồ sơ và mũi; bỏ qua tài khoản đã mời và hồ sơ đã đăng ký. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/dot-tiem/{id}/moi-tiem` | Quản trị | Xem trước danh sách mời |
+| `POST /api/quan-tri/dot-tiem/{id}/moi-tiem` | Quản trị | Gửi lời mời |
+
+### DieuKienTcmrService (không có API riêng)
+| Hàm | Chức năng |
+|---|---|
+| `MuiCoTheTiemAsync` | Một hồ sơ được tiêm những mũi nào trong một đợt: mũi đến hạn/quá hạn theo lịch TCMR (xét tại ngày của đợt), vaccine có trong đợt, qua được kiểm tra tuổi/khoảng cách. Dùng chung cho **mời tiêm** và **đăng ký**. |
+
+### DangKyTcmrService – người dân đăng ký đợt
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDotDangMoAsync` | Đợt sắp/đang diễn ra kèm **số chỗ còn lại** (công khai). |
+| `LayHoSoTrongDotAsync` | Từng hồ sơ của tôi với đợt: mũi được tiêm, phiếu đã đăng ký, hoặc lý do không đủ điều kiện. |
+| `DangKyAsync` | Tạo phiếu TCMR. Từ chối khi: đợt đóng, ngoài độ tuổi, đã đăng ký, **hết chỗ**, mũi chưa đến hạn, vaccine hết liều cấp. Đăng ký đồng thời được tuần tự hóa bằng **khóa dòng của đợt** trong transaction. |
+| `HuyAsync` | Hủy phiếu TCMR của tôi trước ngày diễn ra đợt. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tcmr/dot` | Công khai | Đợt đang mở |
+| `GET /api/tcmr/dot/{id}/ho-so` | Người dân | Hồ sơ của tôi với đợt |
+| `POST /api/tcmr/dot/{id}/dang-ky` | Người dân | Đăng ký `{maHoSo, maVaccine[]}` |
+| `PUT /api/tcmr/phieu/{id}/huy` | Người dân | Hủy đăng ký |
+
+---
+
+## 7. Thông báo & nhắc lịch
+
+### ThongBaoService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TaoAsync` / `TaoNhieuAsync` | Lưu thông báo và **đẩy ngay tới trình duyệt** (SignalR `thongBaoMoi`). Các loại quan trọng (nhắc lịch, dặn dò sau tiêm, kết quả duyệt, mời tiêm TCMR) **gửi thêm email chạy nền** – lỗi email chỉ ghi log. |
+| `GuiChoLeTanCoSoAsync` | Báo cho **mọi lễ tân đang hoạt động của một cơ sở** (phiếu mới, người dân đổi lịch). |
+| `LayCuaToiAsync` / `DemChuaDocAsync` | Thông báo của tôi (lọc chưa đọc), số chưa đọc cho chuông. |
+| `DanhDauDaDocAsync` / `DanhDauTatCaDaDocAsync` | Đánh dấu đã đọc (thông báo người khác → 404). |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/thong-bao` | Đăng nhập | Thông báo của tôi |
+| `GET /api/thong-bao/chua-doc` | Đăng nhập | Số chưa đọc |
+| `PUT /api/thong-bao/{id}/da-doc` | Đăng nhập | Đánh dấu đã đọc |
+| `PUT /api/thong-bao/da-doc-tat-ca` | Đăng nhập | Đọc tất cả |
+
+### NhacLichService (tác vụ nền, không có API)
+Chạy định kỳ (mặc định mỗi 60 phút, cấu hình `NhacLich:*`); chạy lại nhiều lần **không gửi trùng**.
+
+| Hàm | Chức năng |
+|---|---|
+| `ChayAsync` | (1) **Nhắc lịch hẹn**: phiếu DA_DUYET có lịch hẹn **ngày mai** (khung giờ hoặc đợt chưa bị hủy/tạm dừng) – 1 lần/phiếu. (2) **Nhắc mũi tiếp**: mũi đã tiêm có ngày hẹn mũi tiếp trong **3 ngày tới** mà chưa tiêm mũi sau – 1 lần/mũi. |
+
+---
+
+## 8. Chat & AI
+
+**Nguyên tắc AI**: Rule Engine quyết định lịch, AI (Claude) chỉ giải thích; trả lời dựa trên **tài liệu tri thức (RAG)** và dữ liệu hệ thống;
+không thay thế bác sĩ. Chưa cấu hình `Ai:ApiKey` → **chế độ ngoại tuyến** (soạn câu trả lời từ tài liệu + Rule Engine, vẫn demo được).
+
+### TroChuyenService – chat phía người dân / khách vãng lai
+Khách vãng lai được nhận diện bằng header `X-Phien-Khach` (chuỗi ngẫu nhiên trình duyệt tự sinh) và chỉ truy cập được cuộc trò chuyện của phiên đó.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TaoAsync` | Bắt đầu cuộc trò chuyện (người dân có thể gắn một hồ sơ để AI tra lịch theo hồ sơ đó). Giới hạn 20 cuộc mới/giờ. |
+| `LayCuaToiAsync` / `LayAsync` | Danh sách / lịch sử tin nhắn. Khách đăng nhập sau vẫn giữ cuộc trò chuyện. |
+| `GuiTinNhanAsync` | Lưu tin; **chế độ AI** → AI trả lời; tin kiểu **"Gặp nhân viên"** → chuyển sang nhân viên; **chế độ nhân viên** → chỉ chuyển tới nhân viên (AI im lặng). Tối đa 1000 ký tự, 8 tin/phút. |
+| `GapNhanVienAsync` | Chuyển sang nhân viên (**bắt buộc đăng nhập**): CHO_NHAN_VIEN, báo realtime cho lễ tân + thông báo YEU_CAU_HO_TRO_CHAT. |
+| `DoiHoSoAsync` | Đổi hồ sơ đang hỏi. |
+| `DanhDauDaDocAsync` | Đánh dấu đã đọc tin của AI/nhân viên. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `POST /api/tro-chuyen` | Công khai (+ header khách) | Bắt đầu cuộc trò chuyện |
+| `GET /api/tro-chuyen` | Công khai | Cuộc trò chuyện của tôi |
+| `GET /api/tro-chuyen/{id}` | Công khai | Lịch sử tin nhắn |
+| `POST /api/tro-chuyen/{id}/tin-nhan` | Công khai | Gửi tin, nhận trả lời AI |
+| `POST /api/tro-chuyen/{id}/gap-nhan-vien` | Đăng nhập | Chuyển sang nhân viên |
+| `PUT /api/tro-chuyen/{id}/ho-so` | Đăng nhập | Đổi hồ sơ đang hỏi |
+| `PUT /api/tro-chuyen/{id}/da-doc` | Công khai | Đánh dấu đã đọc |
+
+### HoTroTuVanService – bàn tư vấn của nhân viên
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` | Yêu cầu đang chờ / đang hỗ trợ / của tôi / đã đóng. |
+| `LayAsync` | Toàn bộ lịch sử, **gồm cả phần người dân đã chat với AI**. |
+| `TiepNhanAsync` | Nhận hỗ trợ (cập nhật có điều kiện: hai người cùng bấm thì người sau nhận 409). |
+| `GuiTinNhanAsync` | Chỉ nhân viên đã nhận mới trả lời (người khác 403); tin đẩy realtime tới người dân. |
+| `DongAsync` | Đóng cuộc trò chuyện (người nhận hoặc quản trị). |
+| `DanhDauDaDocAsync` | Đánh dấu đã đọc tin của người dân. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/tu-van` | Lễ tân, Quản trị | Danh sách yêu cầu |
+| `GET /api/tu-van/{id}` | Lễ tân, Quản trị | Lịch sử đầy đủ |
+| `POST /api/tu-van/{id}/tiep-nhan` | Lễ tân, Quản trị | Nhận hỗ trợ |
+| `POST /api/tu-van/{id}/tin-nhan` | Lễ tân, Quản trị | Trả lời |
+| `POST /api/tu-van/{id}/dong` | Lễ tân, Quản trị | Đóng |
+| `PUT /api/tu-van/{id}/da-doc` | Lễ tân, Quản trị | Đánh dấu đã đọc |
+
+### TroLyAiService (không có API riêng)
+| Hàm | Chức năng |
+|---|---|
+| `TraLoiAsync` | Ghép prompt: cấu hình AI đang dùng + quy tắc an toàn (chỉ dùng dữ liệu được cung cấp, không bịa lịch, dấu hiệu nặng → đến cơ sở y tế / 115) + **đoạn tài liệu tìm được** + **dòng vaccine liên quan** + **hồ sơ & lịch Rule Engine** (khi cuộc trò chuyện gắn hồ sơ) + các tin nhắn gần nhất → gọi AI. |
+| `GiaiThichLichAsync` | Đưa kết quả Rule Engine của một hồ sơ cho AI diễn giải dễ hiểu cho phụ huynh. |
+
+### KhoTriThucService – RAG (không có API riêng)
+| Hàm | Chức năng |
+|---|---|
+| `TimTaiLieuAsync` | Chia tài liệu đang bật thành đoạn (theo tiêu đề, đoạn văn), xếp hạng bằng **BM25** trên tiếng Việt đã bỏ dấu (âm tiết + cặp âm tiết, bỏ từ dừng; tiêu đề tính nặng hơn); chỉ mục lưu bộ nhớ, làm mới khi tài liệu đổi. |
+| `TimVaccineAsync` | Dòng mô tả vaccine (bệnh, tuổi, giá, phác đồ) – **chỉ khi câu hỏi nhắc đúng tên vaccine hoặc tên bệnh**. |
+| `LamMoi` | Xóa chỉ mục để tạo lại. |
+
+### GiaiThichLichService – "AI tra cứu & giải thích lịch tiêm"
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `TaoAsync` | Rule Engine tính lịch → AI giải thích → lưu **mỗi mũi gợi ý một dòng `KetQuaGoiYLich`** (ngày gợi ý theo Rule Engine). Tối đa 1 lần/30 giây/hồ sơ. |
+| `LayLichSuAsync` | Các lần giải thích trước. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `POST /api/ho-so/{maHoSo}/giai-thich-lich` | Đăng nhập | Tạo giải thích mới |
+| `GET /api/ho-so/{maHoSo}/giai-thich-lich` | Đăng nhập | Lịch sử giải thích |
+
+### TaiLieuAiService – kho tri thức
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` / `DoiTrangThaiAsync` / `XoaAsync` | Quản lý tài liệu (chỉ tài liệu đang bật mới được tìm). |
+| `TaoAsync` | Tải tệp `.txt`/`.md` UTF-8 ≤ 2 MB, phân loại (văn bản pháp luật, hướng dẫn y khoa, thông tin vaccine, câu hỏi thường gặp). |
+| `NapTaiLieuMauAsync` | Nạp 2 tài liệu mẫu đóng gói sẵn (hướng dẫn tiêm chủng an toàn, câu hỏi thường gặp). **Tự chạy ở lần khởi động đầu** khi kho trống. |
+| `TimThuAsync` | Xem trước AI sẽ nhận được những đoạn nào cho một câu hỏi. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/tai-lieu-ai` | Quản trị | Danh sách tài liệu |
+| `POST /api/quan-tri/tai-lieu-ai` | Quản trị | Tải tài liệu (multipart) |
+| `PUT /api/quan-tri/tai-lieu-ai/{id}/trang-thai` | Quản trị | Bật/tắt |
+| `DELETE /api/quan-tri/tai-lieu-ai/{id}` | Quản trị | Xóa |
+| `POST /api/quan-tri/tai-lieu-ai/nap-mau` | Quản trị | Nạp tài liệu mẫu |
+| `GET /api/quan-tri/tai-lieu-ai/tim-thu?cauHoi=` | Quản trị | Thử tìm kiếm |
+
+### CauHinhAiService
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `LayDanhSachAsync` / `TaoAsync` / `CapNhatAsync` | Mã mô hình, prompt hệ thống, nhiệt độ (0–1; lưu để tham khảo – API Claude hiện tại không nhận tham số này). |
+| `KichHoatAsync` | Bật một cấu hình, tắt các cấu hình khác – **luôn đúng một cấu hình đang dùng**. |
+| `XoaAsync` | Không xóa được cấu hình đang dùng. |
+
+| API | Quyền | Mô tả |
+|---|---|---|
+| `GET /api/quan-tri/cau-hinh-ai` | Quản trị | Danh sách cấu hình |
+| `POST /api/quan-tri/cau-hinh-ai` | Quản trị | Thêm |
+| `PUT /api/quan-tri/cau-hinh-ai/{id}` | Quản trị | Sửa |
+| `PUT /api/quan-tri/cau-hinh-ai/{id}/kich-hoat` | Quản trị | Dùng cấu hình này |
+| `DELETE /api/quan-tri/cau-hinh-ai/{id}` | Quản trị | Xóa |
+
+---
+
+## 9. Dịch vụ hạ tầng (Infrastructure)
+
+Tầng nghiệp vụ chỉ biết **interface**; phần cài đặt nằm ở `TiemChung.Infrastructure` nên đổi nhà cung cấp không phải sửa nghiệp vụ.
+
+| Interface | Cài đặt | Vai trò |
+|---|---|---|
+| `IAppDbContext` | `AppDbContext` (EF Core + PostgreSQL) | Truy cập CSDL; entity và cấu hình **sinh tự động từ ERD** |
+| `IPasswordHasher` | `BCryptPasswordHasher` | Băm / kiểm tra mật khẩu |
+| `ITokenService` | `JwtTokenService` | Tạo access token JWT (claim: mã tài khoản, vai trò, cơ sở) |
+| `IEmailSender` | `EmailSender` (MailKit, SMTP) | Gửi email; chưa cấu hình SMTP thì ghi nội dung ra log |
+| `IFileStorage` | `LocalFileStorage` | Lưu ảnh vaccine, tài liệu AI vào `uploads/`, phục vụ tại `/uploads`; chặn đường dẫn `../` |
+| `IPaymentGateway` | `VnPayGateway` / `GiaLapPaymentGateway` | Cổng VNPay sandbox; cổng giả lập khi chưa có khóa |
+| `IAiChatProvider` | `AnthropicAiChatProvider` / `OfflineAiChatProvider` | Gọi Claude; chế độ ngoại tuyến khi chưa có khóa hoặc khi API lỗi |
+| `IKhoTaiLieuMau` | `KhoTaiLieuMau` | Tài liệu AI mẫu nhúng trong chương trình |
+| `IRealtimeNotifier` | `SignalRRealtimeNotifier` (ở Api) | Đẩy sự kiện qua hub `/hubs/app` |
+| `ICurrentUser` | `CurrentUser` (ở Api) | Đọc người dùng hiện tại từ JWT |
+
+Cấu hình (`appsettings.json`; bí mật đặt bằng `dotnet user-secrets`): `Jwt`, `Smtp`, `Storage`, `VnPay`, `Ai`, `NhacLich`, `Cors`.
+
+---
+
+## 10. Sự kiện thời gian thực (SignalR)
+
+Một hub duy nhất `/hubs/app` (bắt buộc đăng nhập). Mỗi kết nối tự vào nhóm của tài khoản; lễ tân/quản trị vào thêm nhóm nhận yêu cầu tư vấn;
+client gọi `ThamGiaCuocTroChuyen(id)` để nghe tin của một cuộc trò chuyện (chỉ nhân viên tư vấn hoặc chính chủ cuộc trò chuyện).
+
+| Sự kiện | Gửi tới | Khi nào |
+|---|---|---|
+| `thongBaoMoi` | Người nhận thông báo | Có thông báo mới (chuông nhảy số + popup) |
+| `yeuCauHoTro` | Nhóm nhân viên tư vấn | Người dân bấm "Gặp nhân viên" |
+| `tinNhanMoi` | Nhóm cuộc trò chuyện + tài khoản người dân | Có tin nhắn mới |
+| `cuocTroChuyenCapNhat` | Nhóm nhân viên tư vấn + người dân | Nhận / đóng cuộc trò chuyện |
+
+---
+
+## 11. Vòng đời trạng thái phiếu
+
+```
+DỊCH VỤ:  CHO_DUYET ──duyệt──▶ DA_DUYET ──check-in──▶ CHO_KHAM ──khám──▶ CHO_TIEM ──tiêm + theo dõi──▶ HOAN_THANH
+             │  ▲                  │                                   └──▶ TAM_HOAN (không mũi nào được chỉ định)
+             │  └─ đổi lịch ─┐     │
+             ├─▶ YEU_CAU_BO_SUNG   ├─▶ TU_CHOI (lễ tân)
+             └─▶ TU_CHOI / DA_HUY  └─▶ DA_HUY (người dân trước ngày hẹn / quản trị)
+
+TCMR:     DA_DUYET (tạo sẵn, 0đ) ──check-in──▶ CHO_KHAM ──▶ … giống dịch vụ … ──▶ HOAN_THANH
+```
+
+Trạng thái thanh toán của phiếu: `CHUA_THANH_TOAN` → `DA_THANH_TOAN` (online hoặc tại quầy) → `HOAN_TIEN` (khi hủy/không tiêm);
+phiếu TCMR luôn `MIEN_PHI`.
