@@ -27,7 +27,8 @@ export function VaccineCard({ vaccine: v }: { vaccine: VaccineTomTat }) {
   return (
     <Card
       hoverable
-      style={{ height: '100%' }}
+      // Thẻ cao bằng nhau trong một hàng: thân thẻ giãn hết chiều cao, giá + nút luôn nằm sát đáy
+      style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
       styles={{ body: { display: 'flex', flexDirection: 'column', gap: 8, flex: 1 } }}
       cover={
         <Link to={link}>
@@ -37,26 +38,28 @@ export function VaccineCard({ vaccine: v }: { vaccine: VaccineTomTat }) {
     >
       <Flex justify="space-between" align="flex-start" gap={8}>
         <Link to={link}>
-          <Typography.Title level={5} style={{ margin: 0 }}>
+          <Typography.Title level={5} ellipsis={{ rows: 2, tooltip: v.tenVaccine }} style={{ margin: 0, minHeight: 48 }}>
             {v.tenVaccine}
           </Typography.Title>
         </Link>
         <QuanTamButton maVaccine={v.maVaccine} />
       </Flex>
       <Typography.Text type="secondary">{v.tenHang}</Typography.Text>
-      <Flex wrap gap={4}>
+      <Flex wrap gap={4} style={{ minHeight: 52, alignContent: 'flex-start' }}>
         <StatusTag map={LOAI_CHUONG_TRINH} value={v.loaiChuongTrinh} />
         {v.dsNhomBenh.map((n) => (
           <Tag key={n.maNhomBenh}>{n.tenNhomBenh}</Tag>
         ))}
       </Flex>
-      <Typography.Text style={{ flex: 1 }}>
+      <Typography.Text>
         {formatDoTuoi(v.doTuoiTu, v.doTuoiDen)} · {v.soMui} mũi
       </Typography.Text>
-      <Typography.Text strong style={{ fontSize: 16, color: '#cf1322' }}>
-        {formatTien(v.gia)}
-      </Typography.Text>
-      <ThemVaoGioButton maVaccine={v.maVaccine} tenVaccine={v.tenVaccine} block />
+      <Flex vertical gap={8} style={{ marginTop: 'auto' }}>
+        <Typography.Text strong style={{ fontSize: 16, color: '#cf1322' }}>
+          {formatTien(v.gia)}
+        </Typography.Text>
+        <ThemVaoGioButton maVaccine={v.maVaccine} tenVaccine={v.tenVaccine} block />
+      </Flex>
     </Card>
   )
 }

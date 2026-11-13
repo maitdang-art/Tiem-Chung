@@ -28,7 +28,8 @@ export function DashboardLayout() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Layout.Sider theme="light" collapsible collapsed={collapsed} onCollapse={setCollapsed} width={230}
-        style={{ borderRight: '1px solid #f0f0f0' }}>
+        // Menu đứng yên khi cuộn nội dung; menu dài thì cuộn riêng
+        style={{ borderRight: '1px solid #f0f0f0', position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}>
         <Link to={PATHS.HOME}>
           <Flex align="center" justify="center" gap={8} style={{ height: 64 }}>
             <MedicineBoxFilled style={{ fontSize: 24, color: 'var(--tc-color-primary)' }} />
@@ -38,7 +39,9 @@ export function DashboardLayout() {
         <Menu mode="inline" items={items} selectedKeys={selected ? [selected] : []} onClick={({ key }) => navigate(key)} />
       </Layout.Sider>
       <Layout>
-        <Layout.Header style={{ background: '#fff', borderBottom: '1px solid #f0f0f0', paddingInline: 24 }}>
+        <Layout.Header
+          style={{ background: '#fff', borderBottom: '1px solid #f0f0f0', paddingInline: 24, position: 'sticky', top: 0, zIndex: 10 }}
+        >
           <Flex justify="flex-end" align="center" gap={8} style={{ height: '100%' }}>
             <NotificationBell />
             <UserMenu />
