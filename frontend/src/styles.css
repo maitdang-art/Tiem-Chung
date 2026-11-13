@@ -422,18 +422,25 @@ a {
   font-size: 13px;
 }
 
+/* Một thanh kính mờ chứa 3 số liệu – nhẹ hơn 3 thẻ trắng đặc, vẫn lộ ảnh phía sau */
 .lp-stats {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  padding: 12px 6px;
+  box-shadow: 0 10px 30px rgba(5, 52, 61, 0.18);
 }
 
 .lp-stat {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 16px;
-  padding: 12px 14px;
+  padding: 2px 14px;
+}
+
+.lp-stat + .lp-stat {
+  border-left: 1px solid rgba(15, 107, 122, 0.18);
 }
 
 .lp-stat b {
@@ -441,6 +448,7 @@ a {
   font-size: 24px;
   font-weight: 700;
   color: var(--c-chu);
+  line-height: 1.2;
 }
 
 .lp-stat span {

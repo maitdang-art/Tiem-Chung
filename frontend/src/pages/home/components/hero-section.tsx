@@ -88,7 +88,7 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
       </div>
 
       <div className="lp-hero-right co-anh" style={{ backgroundImage: 'url(/images/hero-me-va-be.jpg)', backgroundPosition: 'center 30%' }}>
-        <div className="lp-float" style={{ top: 26, right: 22 }}>
+        <div className="lp-float" style={{ top: 96, right: 22 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-vang)', color: '#a86b00' }}>
             <BellOutlined />
           </span>
@@ -100,7 +100,7 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
 
         <div style={{ flex: 1 }} />
 
-        <div className="lp-float" style={{ right: 22, bottom: 118 }}>
+        <div className="lp-float" style={{ top: 26, left: 22 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-bac-ha)', color: '#16794b' }}>
             <CheckCircleFilled />
           </span>
