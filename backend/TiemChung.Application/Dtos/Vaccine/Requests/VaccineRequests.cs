@@ -6,7 +6,7 @@ namespace TiemChung.Application.Dtos.Vaccine.Requests;
 /// <summary>Tìm kiếm vaccine: Filter khớp tên vaccine hoặc tên bệnh phòng ngừa.</summary>
 public class VaccineQuery : BaseQuery
 {
-    public Guid? MaNhomBenh { get; set; }
+    public string? MaNhomBenh { get; set; }
 
     [RegularExpression("^(TCMR|DICH_VU)$", ErrorMessage = "Loại chương trình không hợp lệ.")]
     public string? LoaiChuongTrinh { get; set; }
@@ -19,7 +19,7 @@ public class VaccineQuery : BaseQuery
 /// <summary>Danh sách vaccine cho quản trị viên (gồm cả vaccine đã ngừng).</summary>
 public class QuanTriVaccineQuery : VaccineQuery
 {
-    public Guid? MaHang { get; set; }
+    public string? MaHang { get; set; }
     public bool? TrangThai { get; set; }
 }
 
@@ -32,8 +32,8 @@ public record PhacDoRequest(
 /// <summary>Dùng cho cả thêm mới và cập nhật vaccine (nhóm bệnh và phác đồ được thay toàn bộ).</summary>
 public record LuuVaccineRequest(
     [Required(ErrorMessage = "Nhập tên vaccine."), StringLength(200)] string TenVaccine,
-    [Required(ErrorMessage = "Chọn hãng sản xuất.")] Guid MaHang,
-    [Required(ErrorMessage = "Chọn chương trình.")] Guid MaChuongTrinh,
+    [Required(ErrorMessage = "Chọn hãng sản xuất.")] string MaHang,
+    [Required(ErrorMessage = "Chọn chương trình.")] string MaChuongTrinh,
     [StringLength(100)] string? NguonGoc,
     [Range(0, 1500, ErrorMessage = "Độ tuổi không hợp lệ.")] int? DoTuoiTu,
     [Range(0, 1500, ErrorMessage = "Độ tuổi không hợp lệ.")] int? DoTuoiDen,
@@ -41,5 +41,5 @@ public record LuuVaccineRequest(
     string? ChongChiDinh,
     string? MoTa,
     bool TrangThai,
-    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một bệnh phòng ngừa.")] List<Guid> DsMaNhomBenh,
+    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một bệnh phòng ngừa.")] List<string> DsMaNhomBenh,
     [Required, MinLength(1, ErrorMessage = "Nhập phác đồ tiêm (ít nhất 1 mũi).")] List<PhacDoRequest> DsPhacDo);

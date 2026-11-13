@@ -8,9 +8,9 @@ public class ThongBaoQuery : BaseQuery
 }
 
 public record ThongBaoResponse(
-    Guid MaThongBao, string TieuDe, string NoiDung, string LoaiThongBao, bool DaDoc, DateTime NgayTao,
-    Guid? MaPhieu, Guid? MaDot);
+    string MaThongBao, string TieuDe, string NoiDung, string LoaiThongBao, bool DaDoc, DateTime NgayTao,
+    string? MaPhieu, string? MaDot);
 
 /// <summary>Dữ liệu để module khác tạo thông báo.</summary>
 public record TaoThongBaoRequest(
-    Guid MaNguoiNhan, string TieuDe, string NoiDung, string LoaiThongBao, Guid? MaPhieu = null, Guid? MaDot = null);
+    string MaNguoiNhan, string TieuDe, string NoiDung, string LoaiThongBao, string? MaPhieu = null, string? MaDot = null);

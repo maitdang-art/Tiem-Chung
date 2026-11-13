@@ -19,24 +19,24 @@ public class TuVanController(IHoTroTuVanService hoTroTuVanService) : ControllerB
         [FromQuery] CuocTroChuyenQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<CuocTroChuyenResponse>>.Ok(await hoTroTuVanService.LayDanhSachAsync(query, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<ChiTietCuocTroChuyenResponse>> Lay(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<ChiTietCuocTroChuyenResponse>> Lay(string id, CancellationToken ct) =>
         ApiResponse<ChiTietCuocTroChuyenResponse>.Ok(await hoTroTuVanService.LayAsync(id, ct));
 
-    [HttpPost("{id:guid}/tiep-nhan")]
-    public async Task<ApiResponse<CuocTroChuyenResponse>> TiepNhan(Guid id, CancellationToken ct) =>
+    [HttpPost("{id}/tiep-nhan")]
+    public async Task<ApiResponse<CuocTroChuyenResponse>> TiepNhan(string id, CancellationToken ct) =>
         ApiResponse<CuocTroChuyenResponse>.Ok(await hoTroTuVanService.TiepNhanAsync(id, ct), "Đã tiếp nhận yêu cầu tư vấn");
 
-    [HttpPost("{id:guid}/tin-nhan")]
-    public async Task<ApiResponse<TinNhanResponse>> GuiTinNhan(Guid id, GuiTinNhanRequest request, CancellationToken ct) =>
+    [HttpPost("{id}/tin-nhan")]
+    public async Task<ApiResponse<TinNhanResponse>> GuiTinNhan(string id, GuiTinNhanRequest request, CancellationToken ct) =>
         ApiResponse<TinNhanResponse>.Ok(await hoTroTuVanService.GuiTinNhanAsync(id, request, ct));
 
-    [HttpPost("{id:guid}/dong")]
-    public async Task<ApiResponse<CuocTroChuyenResponse>> Dong(Guid id, CancellationToken ct) =>
+    [HttpPost("{id}/dong")]
+    public async Task<ApiResponse<CuocTroChuyenResponse>> Dong(string id, CancellationToken ct) =>
         ApiResponse<CuocTroChuyenResponse>.Ok(await hoTroTuVanService.DongAsync(id, ct), "Đã đóng cuộc trò chuyện");
 
-    [HttpPut("{id:guid}/da-doc")]
-    public async Task<ApiResponse<bool>> DanhDauDaDoc(Guid id, CancellationToken ct)
+    [HttpPut("{id}/da-doc")]
+    public async Task<ApiResponse<bool>> DanhDauDaDoc(string id, CancellationToken ct)
     {
         await hoTroTuVanService.DanhDauDaDocAsync(id, ct);
         return ApiResponse<bool>.Ok(true);

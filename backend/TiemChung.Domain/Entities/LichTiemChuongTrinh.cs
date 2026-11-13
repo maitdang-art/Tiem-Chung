@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng LichTiemChuongTrinh (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class LichTiemChuongTrinh
 {
-    public Guid MaLichCt { get; set; }
-    public Guid MaChuongTrinh { get; set; }
-    public Guid MaVaccine { get; set; }
+    public string MaLichCt { get; set; } = null!;
+    public string MaChuongTrinh { get; set; } = null!;
+    public string MaVaccine { get; set; } = null!;
     public int MuiThu { get; set; }
     public int DoTuoiThang { get; set; }
     public bool BatBuoc { get; set; }

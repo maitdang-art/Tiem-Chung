@@ -3,7 +3,7 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng ChuongTrinhTiemChung (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class ChuongTrinhTiemChung
 {
-    public Guid MaChuongTrinh { get; set; }
+    public string MaChuongTrinh { get; set; } = null!;
     public string TenChuongTrinh { get; set; } = null!;
     public string LoaiChuongTrinh { get; set; } = null!;
     public bool MienPhi { get; set; }

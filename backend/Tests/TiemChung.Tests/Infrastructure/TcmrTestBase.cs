@@ -54,13 +54,13 @@ public abstract class TcmrTestBase(TestDatabase database) : ServiceTestBase(data
         TaoNguoiDanMoiAsync(GioVietNam.Today.AddMonths(-thangTuoi).AddDays(-3));
 
     /// <summary>Đăng nhập tài khoản rồi đăng ký hồ sơ vào đợt (mặc định mũi 5 trong 1).</summary>
-    protected async Task<Guid> DangKyAsync(DotTiemChung dot, TaiKhoan tk, HoSoBenhNhan hoSo, string vaccine = "Vắc xin 5 trong 1")
+    protected async Task<string> DangKyAsync(DotTiemChung dot, TaiKhoan tk, HoSoBenhNhan hoSo, string vaccine = "Vắc xin 5 trong 1")
     {
         DangNhap(tk);
         var ketQua = await TaoDangKyService().DangKyAsync(dot.MaDot, new DangKyDotRequest(hoSo.MaHoSo, [TimVaccine(vaccine).MaVaccine]));
         return ketQua.MaPhieu;
     }
 
-    protected Task<int> DemThongBaoAsync(Guid maTaiKhoan, string loai, Guid? maDot = null) =>
+    protected Task<int> DemThongBaoAsync(string maTaiKhoan, string loai, string? maDot = null) =>
         Db.ThongBao.CountAsync(t => t.MaNguoiNhan == maTaiKhoan && t.LoaiThongBao == loai && (maDot == null || t.MaDot == maDot));
 }

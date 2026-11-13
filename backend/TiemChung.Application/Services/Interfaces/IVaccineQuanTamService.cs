@@ -8,5 +8,5 @@ public interface IVaccineQuanTamService
     Task<List<VaccineQuanTamResponse>> LayCuaToiAsync(CancellationToken ct = default);
 
     /// <summary>Bật/tắt quan tâm; trả về true nếu sau thao tác vaccine đang được quan tâm.</summary>
-    Task<bool> DoiTrangThaiAsync(Guid maVaccine, CancellationToken ct = default);
+    Task<bool> DoiTrangThaiAsync(string maVaccine, CancellationToken ct = default);
 }

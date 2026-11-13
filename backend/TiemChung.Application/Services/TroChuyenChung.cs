@@ -25,10 +25,10 @@ internal static class TroChuyenChung
         new TinNhanResponse(t.MaTinNhan, t.MaCuocTroChuyen, t.LoaiNguoiGui, t.NguoiGui != null ? t.NguoiGui.HoTen : null,
             t.NoiDung, t.DaDoc, t.ThoiGianGui);
 
-    public static Task<CuocTroChuyenResponse> LayCuocTroChuyenAsync(IAppDbContext db, Guid ma, bool choNhanVien, CancellationToken ct) =>
+    public static Task<CuocTroChuyenResponse> LayCuocTroChuyenAsync(IAppDbContext db, string ma, bool choNhanVien, CancellationToken ct) =>
         db.CuocTroChuyen.Where(c => c.MaCuocTroChuyen == ma).Select(ChieuCuocTroChuyen(choNhanVien)).FirstAsync(ct);
 
-    public static Task<List<TinNhanResponse>> LayTinNhanAsync(IAppDbContext db, Guid maCuocTroChuyen, CancellationToken ct) =>
+    public static Task<List<TinNhanResponse>> LayTinNhanAsync(IAppDbContext db, string maCuocTroChuyen, CancellationToken ct) =>
         db.TinNhan.Where(t => t.MaCuocTroChuyen == maCuocTroChuyen)
             .OrderBy(t => t.ThoiGianGui).ThenBy(t => t.MaTinNhan)
             .Select(ChieuTinNhan).ToListAsync(ct);
@@ -37,7 +37,7 @@ internal static class TroChuyenChung
         db.TinNhan.Where(t => t.MaTinNhan == tinNhan.MaTinNhan).Select(ChieuTinNhan).FirstAsync(ct);
 
     /// <summary>Thêm tin nhắn vào cuộc trò chuyện (chưa lưu) và cập nhật thời điểm hoạt động.</summary>
-    public static TinNhan ThemTinNhan(IAppDbContext db, CuocTroChuyen c, string loaiNguoiGui, Guid? maNguoiGui, string noiDung)
+    public static TinNhan ThemTinNhan(IAppDbContext db, CuocTroChuyen c, string loaiNguoiGui, string? maNguoiGui, string noiDung)
     {
         var bayGio = DateTime.UtcNow;
         var tin = new TinNhan
@@ -51,7 +51,7 @@ internal static class TroChuyenChung
     }
 
     /// <summary>Báo cho bàn tư vấn và người dân biết cuộc trò chuyện vừa thay đổi (trạng thái, tin mới, số chưa đọc).</summary>
-    public static async Task DayCapNhatAsync(IAppDbContext db, IRealtimeNotifier realtime, Guid ma, CancellationToken ct)
+    public static async Task DayCapNhatAsync(IAppDbContext db, IRealtimeNotifier realtime, string ma, CancellationToken ct)
     {
         var choNhanVien = await LayCuocTroChuyenAsync(db, ma, true, ct);
         await realtime.GuiChoNhomAsync(NhomRealtime.NhanVienTuVan, SuKienChat.CapNhatCuocTroChuyen, choNhanVien);

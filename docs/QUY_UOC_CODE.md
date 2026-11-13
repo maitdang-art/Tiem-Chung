@@ -32,7 +32,7 @@ backend/
 │   ├── Common/Interfaces/     IAppDbContext (sinh từ ERD), ICurrentUser, IEmailSender, IRealtimeNotifier, IFileStorage…
 │   ├── Common/Models/         ApiResponse<T>, ApiErrorResponse, BaseQuery, BasePaginationResponse<T>, ToPageAsync()
 │   ├── Common/Exceptions/     BadRequest(400) Unauthorized(401) Forbidden(403) NotFound(404) Conflict(409) TooManyRequests(429)
-│   ├── Common/Utilities/      GioVietNam (giờ VN, tuổi theo tháng), MaHienThi (mã dễ đọc)
+│   ├── Common/Utilities/      GioVietNam (giờ VN, tuổi theo tháng)
 │   ├── Dtos/<Domain>/Requests|Responses/   namespace khớp thư mục
 │   ├── Services/              <Ten>Service.cs  +  Services/Interfaces/I<Ten>Service.cs
 │   └── Options/
@@ -56,6 +56,10 @@ backend/
 - **Truy vấn**: chiếu thẳng sang DTO bằng `.Select(...)`, phân trang bằng `.ToPageAsync(query)`. Không trả entity ra API.
 - **Dùng lại**: lịch tiêm/kiểm tra điều kiện tiêm → `ILichTiemRuleEngine`; tạo thông báo → `IThongBaoService`;
   kiểm tra quyền hồ sơ → `IHoSoService.KiemTraQuyenAsync`; đẩy realtime → `IRealtimeNotifier` (+ `NhomRealtime`).
+- **Khóa chính** là chuỗi có ý nghĩa (`DV-6T1-SAN-01`, `PDK-DV-261113-003`…), **tự sinh khi SaveChanges** – service
+  không gán mã, chỉ cần `db.Add(...)` rồi đọc lại khóa sau khi lưu. Quy tắc từng bảng nằm duy nhất ở
+  `Infrastructure/Data/MaKhoa/QuyTacMaKhoaChinh.cs`; thêm bảng mới thì thêm 1 dòng quy tắc + thêm vào `ThuTu` (bảng cha trước).
+  Không cho sửa trường nằm trong mã (báo `BadRequestException` hướng dẫn tạo bản ghi mới). Bảng mã: `docs/SERVICE_VA_API.md` mục 0.
 - **Đổi CSDL**: sửa ERD `.mdj` → `python tools/sinh_entity.py <erd.mdj> <mo_ta.md> backend` → tạo migration mới.
   Không sửa file `*.Generated.cs` và thư mục `Entities/` bằng tay. Index/ràng buộc thêm viết ở `AppDbContext.cs`.
 - **Test**: mỗi Service có lớp `XxxServiceTests : ServiceTestBase` (tạo service bằng `new`, dùng `Db`, `CurrentUser`,

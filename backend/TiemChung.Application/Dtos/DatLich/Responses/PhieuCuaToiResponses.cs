@@ -4,14 +4,14 @@ namespace TiemChung.Application.Dtos.DatLich.Responses;
 /// Lịch hẹn của phiếu: phiếu dịch vụ theo khung giờ (TuNgay = DenNgay), phiếu TCMR theo đợt tiêm (có thể nhiều ngày).
 /// </summary>
 public record LichHenResponse(
-    DateOnly TuNgay, DateOnly DenNgay, TimeOnly GioBatDau, TimeOnly GioKetThuc, Guid? MaKhungGio, Guid? MaDot, string? TenDot);
+    DateOnly TuNgay, DateOnly DenNgay, TimeOnly GioBatDau, TimeOnly GioKetThuc, string? MaKhungGio, string? MaDot, string? TenDot);
 
 public record PhieuTomTatResponse(
-    Guid MaPhieu, string SoDon, Guid MaHoSo, string HoTenNguoiTiem, string TenCoSo, LichHenResponse LichHen,
+    string MaPhieu, string SoDon, string MaHoSo, string HoTenNguoiTiem, string TenCoSo, LichHenResponse LichHen,
     List<string> DsTenVaccine, decimal TongTien, string TrangThai, string TrangThaiThanhToan, DateTime NgayTao);
 
 public record PhieuChiTietResponse(
-    Guid MaPhieu, string SoDon, NguoiTiemResponse NguoiTiem, CoSoTomTatResponse CoSo, LichHenResponse LichHen,
+    string MaPhieu, string SoDon, NguoiTiemResponse NguoiTiem, CoSoTomTatResponse CoSo, LichHenResponse LichHen,
     decimal TongTien, string TrangThai, string TrangThaiThanhToan, string? LyDo, DateTime NgayTao, DateTime NgayCapNhat,
     List<ChiTietPhieuResponse> DsChiTiet, List<ThanhToanResponse> DsThanhToan, KhamSangLocTomTatResponse? KhamSangLoc)
 {
@@ -25,14 +25,14 @@ public record PhieuChiTietResponse(
     public bool DuocThanhToan { get; init; }
 }
 
-public record NguoiTiemResponse(Guid MaHoSo, string HoTen, DateOnly NgaySinh, string GioiTinh);
+public record NguoiTiemResponse(string MaHoSo, string HoTen, DateOnly NgaySinh, string GioiTinh);
 
-public record CoSoTomTatResponse(Guid MaCoSo, string TenCoSo, string DiaChi, string? SoDienThoai);
+public record CoSoTomTatResponse(string MaCoSo, string TenCoSo, string DiaChi, string? SoDienThoai);
 
-public record ChiTietPhieuResponse(Guid MaChiTiet, Guid MaVaccine, string TenVaccine, int MuiThu, decimal DonGia, string TrangThai);
+public record ChiTietPhieuResponse(string MaChiTiet, string MaVaccine, string TenVaccine, int MuiThu, decimal DonGia, string TrangThai);
 
 public record ThanhToanResponse(
-    Guid MaThanhToan, string PhuongThuc, decimal SoTien, string? MaGiaoDich, string TrangThai, decimal? SoTienHoan,
+    string MaThanhToan, string PhuongThuc, decimal SoTien, string? MaGiaoDich, string TrangThai, decimal? SoTienHoan,
     DateTime NgayThanhToan);
 
 /// <summary>Kết quả khám sàng lọc gần nhất của phiếu.</summary>

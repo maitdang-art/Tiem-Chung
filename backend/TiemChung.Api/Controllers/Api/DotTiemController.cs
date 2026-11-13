@@ -23,46 +23,46 @@ public class DotTiemController(IDotTiemService dotTiemService, IMoiTiemService m
     public async Task<ApiResponse<List<CoSoLuaChonResponse>>> CoSo(CancellationToken ct) =>
         ApiResponse<List<CoSoLuaChonResponse>>.Ok(await dotTiemService.LayCoSoAsync(ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<DotTiemResponse>> Lay(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<DotTiemResponse>> Lay(string id, CancellationToken ct) =>
         ApiResponse<DotTiemResponse>.Ok(await dotTiemService.LayAsync(id, ct));
 
     [HttpPost]
-    public async Task<ApiResponse<Guid>> Tao(LuuDotTiemRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await dotTiemService.TaoAsync(request, ct), "Đã tạo đợt tiêm");
+    public async Task<ApiResponse<string>> Tao(LuuDotTiemRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await dotTiemService.TaoAsync(request, ct), "Đã tạo đợt tiêm");
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, LuuDotTiemRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, LuuDotTiemRequest request, CancellationToken ct)
     {
         await dotTiemService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật đợt tiêm");
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid id, CancellationToken ct)
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse<bool>> Xoa(string id, CancellationToken ct)
     {
         await dotTiemService.XoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa đợt tiêm");
     }
 
-    [HttpPut("{id:guid}/trang-thai")]
-    public async Task<ApiResponse<bool>> DoiTrangThai(Guid id, DoiTrangThaiDotRequest request, CancellationToken ct)
+    [HttpPut("{id}/trang-thai")]
+    public async Task<ApiResponse<bool>> DoiTrangThai(string id, DoiTrangThaiDotRequest request, CancellationToken ct)
     {
         await dotTiemService.DoiTrangThaiAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật trạng thái đợt tiêm");
     }
 
-    [HttpGet("{id:guid}/dang-ky")]
+    [HttpGet("{id}/dang-ky")]
     public async Task<ApiResponse<BasePaginationResponse<DangKyDotResponse>>> DangKy(
-        Guid id, [FromQuery] DangKyDotQuery query, CancellationToken ct) =>
+        string id, [FromQuery] DangKyDotQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<DangKyDotResponse>>.Ok(await dotTiemService.LayDangKyAsync(id, query, ct));
 
-    [HttpGet("{id:guid}/moi-tiem")]
-    public async Task<ApiResponse<XemTruocMoiTiemResponse>> XemTruocMoiTiem(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}/moi-tiem")]
+    public async Task<ApiResponse<XemTruocMoiTiemResponse>> XemTruocMoiTiem(string id, CancellationToken ct) =>
         ApiResponse<XemTruocMoiTiemResponse>.Ok(await moiTiemService.XemTruocAsync(id, ct));
 
-    [HttpPost("{id:guid}/moi-tiem")]
-    public async Task<ApiResponse<int>> GuiMoiTiem(Guid id, CancellationToken ct)
+    [HttpPost("{id}/moi-tiem")]
+    public async Task<ApiResponse<int>> GuiMoiTiem(string id, CancellationToken ct)
     {
         var soTaiKhoan = await moiTiemService.GuiAsync(id, ct);
         return ApiResponse<int>.Ok(soTaiKhoan,

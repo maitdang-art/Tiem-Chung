@@ -42,7 +42,7 @@ public partial class TroChuyenService(
             .Select(TroChuyenChung.ChieuCuocTroChuyen(false))
             .ToListAsync(ct);
 
-    public async Task<ChiTietCuocTroChuyenResponse> LayAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
+    public async Task<ChiTietCuocTroChuyenResponse> LayAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, maPhienKhach, ct);
         return new ChiTietCuocTroChuyenResponse(
@@ -51,7 +51,7 @@ public partial class TroChuyenService(
     }
 
     public async Task<GuiTinNhanResponse> GuiTinNhanAsync(
-        Guid maCuocTroChuyen, GuiTinNhanRequest request, string? maPhienKhach, CancellationToken ct = default)
+        string maCuocTroChuyen, GuiTinNhanRequest request, string? maPhienKhach, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, maPhienKhach, ct);
         if (c.TrangThai == TrangThaiChat.DaDong)
@@ -88,7 +88,7 @@ public partial class TroChuyenService(
             await TroChuyenChung.LayCuocTroChuyenAsync(db, c.MaCuocTroChuyen, false, ct));
     }
 
-    public async Task<CuocTroChuyenResponse> GapNhanVienAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
+    public async Task<CuocTroChuyenResponse> GapNhanVienAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
     {
         if (currentUser.MaTaiKhoan is null) throw new UnauthorizedException("Vui lòng đăng nhập để gặp nhân viên tư vấn.");
         var c = await TimAsync(maCuocTroChuyen, maPhienKhach, ct);
@@ -99,7 +99,7 @@ public partial class TroChuyenService(
     }
 
     public async Task<CuocTroChuyenResponse> DoiHoSoAsync(
-        Guid maCuocTroChuyen, DoiHoSoTroChuyenRequest request, string? maPhienKhach, CancellationToken ct = default)
+        string maCuocTroChuyen, DoiHoSoTroChuyenRequest request, string? maPhienKhach, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, maPhienKhach, ct);
         if (request.MaHoSo is { } maHoSo) await KiemTraHoSoAsync(maHoSo, ct);
@@ -109,7 +109,7 @@ public partial class TroChuyenService(
         return await TroChuyenChung.LayCuocTroChuyenAsync(db, c.MaCuocTroChuyen, false, ct);
     }
 
-    public async Task DanhDauDaDocAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
+    public async Task DanhDauDaDocAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, maPhienKhach, ct);
         await db.TinNhan
@@ -136,7 +136,7 @@ public partial class TroChuyenService(
             ? db.CuocTroChuyen.Where(c => c.MaTaiKhoan == ma)
             : db.CuocTroChuyen.Where(c => c.MaTaiKhoan == null && c.MaPhienKhach == phienKhach);
 
-    private async Task<CuocTroChuyen> TimAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct)
+    private async Task<CuocTroChuyen> TimAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct)
     {
         var c = await CuaToi(PhienKhach(maPhienKhach)).FirstOrDefaultAsync(x => x.MaCuocTroChuyen == maCuocTroChuyen, ct);
 
@@ -154,7 +154,7 @@ public partial class TroChuyenService(
         return c ?? throw new NotFoundException("Không tìm thấy cuộc trò chuyện.");
     }
 
-    private async Task KiemTraHoSoAsync(Guid maHoSo, CancellationToken ct)
+    private async Task KiemTraHoSoAsync(string maHoSo, CancellationToken ct)
     {
         var ma = currentUser.MaTaiKhoan ?? throw new UnauthorizedException("Vui lòng đăng nhập để chọn hồ sơ người tiêm.");
         if (!await db.HoSoBenhNhan.AnyAsync(h => h.MaHoSo == maHoSo && h.MaTaiKhoan == ma, ct))
@@ -178,7 +178,7 @@ public partial class TroChuyenService(
     }
 
     /// <summary>Các tin gần nhất giữa người dùng và AI, xen kẽ đúng thứ tự (gộp tin liền nhau cùng một bên).</summary>
-    private async Task<List<AiTinNhan>> HoiThoaiGanDayAsync(Guid maCuocTroChuyen, CancellationToken ct)
+    private async Task<List<AiTinNhan>> HoiThoaiGanDayAsync(string maCuocTroChuyen, CancellationToken ct)
     {
         var ganDay = await db.TinNhan
             .Where(t => t.MaCuocTroChuyen == maCuocTroChuyen

@@ -23,33 +23,33 @@ public class TiepNhanController(ITiepNhanService tiepNhanService) : ControllerBa
         [FromQuery] DateOnly? ngay, [FromQuery] string? filter, CancellationToken ct) =>
         ApiResponse<Dictionary<string, int>>.Ok(await tiepNhanService.DemTheoTrangThaiAsync(ngay, filter, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<PhieuTaiCoSoResponse>> Lay(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<PhieuTaiCoSoResponse>> Lay(string id, CancellationToken ct) =>
         ApiResponse<PhieuTaiCoSoResponse>.Ok(await tiepNhanService.LayAsync(id, ct));
 
-    [HttpPost("{id:guid}/duyet")]
-    public async Task<ApiResponse<bool>> Duyet(Guid id, CancellationToken ct)
+    [HttpPost("{id}/duyet")]
+    public async Task<ApiResponse<bool>> Duyet(string id, CancellationToken ct)
     {
         await tiepNhanService.DuyetAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã duyệt phiếu");
     }
 
-    [HttpPost("{id:guid}/tu-choi")]
-    public async Task<ApiResponse<bool>> TuChoi(Guid id, TuChoiPhieuRequest request, CancellationToken ct)
+    [HttpPost("{id}/tu-choi")]
+    public async Task<ApiResponse<bool>> TuChoi(string id, TuChoiPhieuRequest request, CancellationToken ct)
     {
         await tiepNhanService.TuChoiAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã từ chối phiếu");
     }
 
-    [HttpPost("{id:guid}/yeu-cau-bo-sung")]
-    public async Task<ApiResponse<bool>> YeuCauBoSung(Guid id, TuChoiPhieuRequest request, CancellationToken ct)
+    [HttpPost("{id}/yeu-cau-bo-sung")]
+    public async Task<ApiResponse<bool>> YeuCauBoSung(string id, TuChoiPhieuRequest request, CancellationToken ct)
     {
         await tiepNhanService.YeuCauBoSungAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã gửi yêu cầu bổ sung cho người dân");
     }
 
-    [HttpPost("{id:guid}/check-in")]
-    public async Task<ApiResponse<bool>> CheckIn(Guid id, CancellationToken ct)
+    [HttpPost("{id}/check-in")]
+    public async Task<ApiResponse<bool>> CheckIn(string id, CancellationToken ct)
     {
         await tiepNhanService.CheckInAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã check-in, chuyển sang chờ khám");

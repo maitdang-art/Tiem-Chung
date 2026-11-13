@@ -60,7 +60,8 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
         var kq = await Service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine, TyphimVi.MaVaccine], khungGio.MaKhungGio));
 
         var phieu = await DocPhieuAsync(kq.MaPhieu);
-        Assert.StartsWith(QuyDinhDatLich.TienToSoDon, phieu.SoDon);
+        Assert.StartsWith("PDK-DV-", phieu.MaPhieu);
+        Assert.Equal(phieu.MaPhieu, phieu.SoDon);
         Assert.Equal(TrangThaiPhieu.ChoDuyet, phieu.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.ChuaThanhToan, phieu.TrangThaiThanhToan);
         Assert.Equal(Vaxigrip.Gia + TyphimVi.Gia, phieu.TongTien);

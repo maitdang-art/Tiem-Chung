@@ -21,7 +21,7 @@ public class TiemChungServiceTests : TaiCoSoTestBase
         _service = new TiemChungService(Db, CurrentUser, new LichTiemRuleEngine(Db), TaoThongBaoService());
     }
 
-    private Task<int> TonKhoAsync(Guid maLo) =>
+    private Task<int> TonKhoAsync(string maLo) =>
         Db.LoVaccine.AsNoTracking().Where(l => l.MaLo == maLo).Select(l => l.SoLuongTon).FirstAsync();
 
     [Fact]
@@ -233,7 +233,7 @@ public class TiemChungServiceTests : TaiCoSoTestBase
     }
 
     /// <summary>Phiếu dịch vụ 1 mũi đã thanh toán, điều dưỡng Hải Châu vừa tiêm xong.</summary>
-    private async Task<(Domain.Entities.PhieuDangKy Phieu, Guid MaTheoDoi)> TiemMotMuiAsync()
+    private async Task<(Domain.Entities.PhieuDangKy Phieu, string MaTheoDoi)> TiemMotMuiAsync()
     {
         var v = await TaoVaccineAsync();
         await TaoLoAsync(v, GioVietNam.Today.AddMonths(6));

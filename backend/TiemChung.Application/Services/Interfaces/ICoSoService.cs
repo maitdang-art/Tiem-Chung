@@ -12,10 +12,10 @@ public interface ICoSoService
     /// <summary>Quản trị – mọi cơ sở, kể cả đã ngừng.</summary>
     Task<List<CoSoResponse>> LayTatCaAsync(CancellationToken ct = default);
 
-    Task<Guid> TaoAsync(LuuCoSoRequest request, CancellationToken ct = default);
-    Task CapNhatAsync(Guid maCoSo, LuuCoSoRequest request, CancellationToken ct = default);
-    Task DoiTrangThaiAsync(Guid maCoSo, bool trangThai, CancellationToken ct = default);
+    Task<string> TaoAsync(LuuCoSoRequest request, CancellationToken ct = default);
+    Task CapNhatAsync(string maCoSo, LuuCoSoRequest request, CancellationToken ct = default);
+    Task DoiTrangThaiAsync(string maCoSo, bool trangThai, CancellationToken ct = default);
 
     /// <summary>Chỉ xóa được cơ sở chưa có dữ liệu (nhân viên, khung giờ, kho, phiếu…); còn lại báo 409.</summary>
-    Task XoaAsync(Guid maCoSo, CancellationToken ct = default);
+    Task XoaAsync(string maCoSo, CancellationToken ct = default);
 }

@@ -28,7 +28,7 @@ public class DanhMucService(IAppDbContext db) : IDanhMucService
 
     // ---------------- Hãng sản xuất ----------------
 
-    public async Task<Guid> TaoHangAsync(LuuHangSanXuatRequest request, CancellationToken ct = default)
+    public async Task<string> TaoHangAsync(LuuHangSanXuatRequest request, CancellationToken ct = default)
     {
         var hang = new HangSanXuat();
         await GanHangAsync(hang, request, ct);
@@ -37,13 +37,13 @@ public class DanhMucService(IAppDbContext db) : IDanhMucService
         return hang.MaHang;
     }
 
-    public async Task CapNhatHangAsync(Guid maHang, LuuHangSanXuatRequest request, CancellationToken ct = default)
+    public async Task CapNhatHangAsync(string maHang, LuuHangSanXuatRequest request, CancellationToken ct = default)
     {
         await GanHangAsync(await TimHangAsync(maHang, ct), request, ct);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaHangAsync(Guid maHang, CancellationToken ct = default)
+    public async Task XoaHangAsync(string maHang, CancellationToken ct = default)
     {
         var hang = await TimHangAsync(maHang, ct);
         if (await db.Vaccine.AnyAsync(v => v.MaHang == maHang, ct))
@@ -54,7 +54,7 @@ public class DanhMucService(IAppDbContext db) : IDanhMucService
 
     // ---------------- Nhóm bệnh ----------------
 
-    public async Task<Guid> TaoNhomBenhAsync(LuuNhomBenhRequest request, CancellationToken ct = default)
+    public async Task<string> TaoNhomBenhAsync(LuuNhomBenhRequest request, CancellationToken ct = default)
     {
         var nhomBenh = new NhomBenh();
         await GanNhomBenhAsync(nhomBenh, request, ct);
@@ -63,13 +63,13 @@ public class DanhMucService(IAppDbContext db) : IDanhMucService
         return nhomBenh.MaNhomBenh;
     }
 
-    public async Task CapNhatNhomBenhAsync(Guid maNhomBenh, LuuNhomBenhRequest request, CancellationToken ct = default)
+    public async Task CapNhatNhomBenhAsync(string maNhomBenh, LuuNhomBenhRequest request, CancellationToken ct = default)
     {
         await GanNhomBenhAsync(await TimNhomBenhAsync(maNhomBenh, ct), request, ct);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaNhomBenhAsync(Guid maNhomBenh, CancellationToken ct = default)
+    public async Task XoaNhomBenhAsync(string maNhomBenh, CancellationToken ct = default)
     {
         var nhomBenh = await TimNhomBenhAsync(maNhomBenh, ct);
         if (await db.VaccineNhomBenh.AnyAsync(x => x.MaNhomBenh == maNhomBenh, ct))
@@ -80,11 +80,11 @@ public class DanhMucService(IAppDbContext db) : IDanhMucService
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<HangSanXuat> TimHangAsync(Guid maHang, CancellationToken ct) =>
+    private async Task<HangSanXuat> TimHangAsync(string maHang, CancellationToken ct) =>
         await db.HangSanXuat.FirstOrDefaultAsync(h => h.MaHang == maHang, ct)
         ?? throw new NotFoundException("Không tìm thấy hãng sản xuất.");
 
-    private async Task<NhomBenh> TimNhomBenhAsync(Guid maNhomBenh, CancellationToken ct) =>
+    private async Task<NhomBenh> TimNhomBenhAsync(string maNhomBenh, CancellationToken ct) =>
         await db.NhomBenh.FirstOrDefaultAsync(n => n.MaNhomBenh == maNhomBenh, ct)
         ?? throw new NotFoundException("Không tìm thấy nhóm bệnh.");
 

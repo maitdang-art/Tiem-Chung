@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng ThanhToan (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class ThanhToan
 {
-    public Guid MaThanhToan { get; set; }
-    public Guid MaPhieu { get; set; }
-    public Guid? MaNguoiThu { get; set; }
+    public string MaThanhToan { get; set; } = null!;
+    public string MaPhieu { get; set; } = null!;
+    public string? MaNguoiThu { get; set; }
     public string PhuongThuc { get; set; } = null!;
     public decimal SoTien { get; set; }
     public string? MaGiaoDich { get; set; }

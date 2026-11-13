@@ -56,7 +56,7 @@ public class AuthService(
         return db.RefreshToken.Where(x => x.Token == bam).ExecuteDeleteAsync(ct);
     }
 
-    public async Task<NguoiDungResponse> LayThongTinAsync(Guid maTaiKhoan, CancellationToken ct = default) =>
+    public async Task<NguoiDungResponse> LayThongTinAsync(string maTaiKhoan, CancellationToken ct = default) =>
         ToResponse(await TaiKhoanDayDu().FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan, ct)
                    ?? throw new NotFoundException("Không tìm thấy tài khoản."));
 
@@ -116,7 +116,7 @@ public class AuthService(
 
     // ---------------- Tài khoản của tôi ----------------
 
-    public async Task DoiMatKhauAsync(Guid maTaiKhoan, DoiMatKhauRequest request, CancellationToken ct = default)
+    public async Task DoiMatKhauAsync(string maTaiKhoan, DoiMatKhauRequest request, CancellationToken ct = default)
     {
         var tk = await db.TaiKhoan.FirstAsync(x => x.MaTaiKhoan == maTaiKhoan, ct);
         if (!hasher.Verify(request.MatKhauCu, tk.MatKhau)) throw new BadRequestException("Mật khẩu hiện tại không đúng.");
@@ -126,7 +126,7 @@ public class AuthService(
     }
 
     public async Task<NguoiDungResponse> CapNhatThongTinAsync(
-        Guid maTaiKhoan, CapNhatThongTinRequest request, CancellationToken ct = default)
+        string maTaiKhoan, CapNhatThongTinRequest request, CancellationToken ct = default)
     {
         var tk = await db.TaiKhoan.FirstAsync(x => x.MaTaiKhoan == maTaiKhoan, ct);
         var emailMoi = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
@@ -187,7 +187,7 @@ public class AuthService(
         otp.DaSuDung = true;
     }
 
-    private Task DangXuatMoiThietBiAsync(Guid maTaiKhoan, CancellationToken ct) =>
+    private Task DangXuatMoiThietBiAsync(string maTaiKhoan, CancellationToken ct) =>
         db.RefreshToken.Where(x => x.MaTaiKhoan == maTaiKhoan).ExecuteDeleteAsync(ct);
 
     private async Task<TokenResponse> CapTokenAsync(TaiKhoan tk, CancellationToken ct)

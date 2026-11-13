@@ -17,9 +17,9 @@ public class DatLichController(IDatLichService datLichService) : ControllerBase
     public async Task<ApiResponse<List<CoSoDatLichResponse>>> LayCoSo(CancellationToken ct) =>
         ApiResponse<List<CoSoDatLichResponse>>.Ok(await datLichService.LayCoSoConChoAsync(ct));
 
-    [HttpGet("co-so/{maCoSo:guid}/khung-gio")]
+    [HttpGet("co-so/{maCoSo}/khung-gio")]
     public async Task<ApiResponse<List<KhungGioTrongResponse>>> LayKhungGio(
-        Guid maCoSo, [FromQuery] KhungGioTrongQuery query, CancellationToken ct) =>
+        string maCoSo, [FromQuery] KhungGioTrongQuery query, CancellationToken ct) =>
         ApiResponse<List<KhungGioTrongResponse>>.Ok(await datLichService.LayKhungGioAsync(maCoSo, query, ct));
 
     [HttpPost]

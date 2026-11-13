@@ -12,7 +12,7 @@ public static class TrangThaiMuiDeXuat
 }
 
 public record MuiTiemDeXuatResponse(
-    Guid MaVaccine,
+    string MaVaccine,
     string TenVaccine,
     bool ThuocTcmr,
     int MuiThu,

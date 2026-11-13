@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng Vaccine (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class Vaccine
 {
-    public Guid MaVaccine { get; set; }
-    public Guid MaHang { get; set; }
-    public Guid MaChuongTrinh { get; set; }
+    public string MaVaccine { get; set; } = null!;
+    public string MaHang { get; set; } = null!;
+    public string MaChuongTrinh { get; set; } = null!;
     public string TenVaccine { get; set; } = null!;
     public string? NguonGoc { get; set; }
     public int? DoTuoiTu { get; set; }

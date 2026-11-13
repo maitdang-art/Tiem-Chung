@@ -61,6 +61,6 @@ public class CoSoServiceTests : ServiceTestBase
     [Fact]
     public async Task Xoa_CoSoDaCoNhanVien_BaoXungDot()
     {
-        await Assert.ThrowsAsync<ConflictException>(() => _service.XoaAsync(LeTanMau.MaCoSo!.Value));
+        await Assert.ThrowsAsync<ConflictException>(() => _service.XoaAsync(LeTanMau.MaCoSo!));
     }
 }

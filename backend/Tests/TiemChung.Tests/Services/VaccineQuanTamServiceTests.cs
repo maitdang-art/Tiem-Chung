@@ -42,6 +42,6 @@ public class VaccineQuanTamServiceTests(TestDatabase database) : ServiceTestBase
         var (tk, _) = await TaoNguoiDanMoiAsync();
         DangNhap(tk);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => Service.DoiTrangThaiAsync(Guid.NewGuid()));
+        await Assert.ThrowsAsync<NotFoundException>(() => Service.DoiTrangThaiAsync("KHONG-TON-TAI"));
     }
 }

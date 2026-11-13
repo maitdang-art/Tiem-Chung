@@ -3,10 +3,10 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng DotTiemChung (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class DotTiemChung
 {
-    public Guid MaDot { get; set; }
-    public Guid MaChuongTrinh { get; set; }
-    public Guid MaCoSo { get; set; }
-    public Guid MaNguoiTao { get; set; }
+    public string MaDot { get; set; } = null!;
+    public string MaChuongTrinh { get; set; } = null!;
+    public string MaCoSo { get; set; } = null!;
+    public string MaNguoiTao { get; set; } = null!;
     public string TenDot { get; set; } = null!;
     public DateOnly NgayBatDau { get; set; }
     public DateOnly NgayKetThuc { get; set; }

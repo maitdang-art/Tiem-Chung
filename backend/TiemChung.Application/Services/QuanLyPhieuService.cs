@@ -39,7 +39,7 @@ public class QuanLyPhieuService(IAppDbContext db, IThongBaoService thongBaoServi
             .ToPageAsync(query, ct);
     }
 
-    public async Task<PhieuQuanTriChiTietResponse> LayChiTietAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<PhieuQuanTriChiTietResponse> LayChiTietAsync(string maPhieu, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu).Select(PhieuTaiCoSo.ToResponse(db)).FirstOrDefaultAsync(ct)
                     ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký.");
@@ -50,7 +50,7 @@ public class QuanLyPhieuService(IAppDbContext db, IThongBaoService thongBaoServi
         return new PhieuQuanTriChiTietResponse(phieu, tenCoSo, dsThanhToan);
     }
 
-    public async Task HuyAsync(Guid maPhieu, HuyPhieuQuanTriRequest request, CancellationToken ct = default)
+    public async Task HuyAsync(string maPhieu, HuyPhieuQuanTriRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy
                         .Include(p => p.HoSo).Include(p => p.DsChiTietPhieuDangKy).Include(p => p.DsThanhToan)

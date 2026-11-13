@@ -3,13 +3,13 @@ namespace TiemChung.Application.Dtos.TroChuyen.Responses;
 /// <param name="TenNguoiDung">null với khách chưa đăng nhập.</param>
 /// <param name="SoTinChuaDoc">Người dân: tin của AI/nhân viên chưa đọc. Nhân viên: tin của người dân chưa đọc.</param>
 public record CuocTroChuyenResponse(
-    Guid MaCuocTroChuyen,
+    string MaCuocTroChuyen,
     string CheDo,
     string TrangThai,
-    Guid? MaHoSo,
+    string? MaHoSo,
     string? TenHoSo,
     string? TenNguoiDung,
-    Guid? MaNhanVien,
+    string? MaNhanVien,
     string? TenNhanVien,
     DateTime? ThoiGianChuyenNhanVien,
     DateTime NgayTao,
@@ -18,7 +18,7 @@ public record CuocTroChuyenResponse(
     int SoTinChuaDoc);
 
 public record TinNhanResponse(
-    Guid MaTinNhan, Guid MaCuocTroChuyen, string LoaiNguoiGui, string? TenNguoiGui, string NoiDung, bool DaDoc, DateTime ThoiGianGui);
+    string MaTinNhan, string MaCuocTroChuyen, string LoaiNguoiGui, string? TenNguoiGui, string NoiDung, bool DaDoc, DateTime ThoiGianGui);
 
 public record ChiTietCuocTroChuyenResponse(CuocTroChuyenResponse ThongTin, List<TinNhanResponse> TinNhan);
 

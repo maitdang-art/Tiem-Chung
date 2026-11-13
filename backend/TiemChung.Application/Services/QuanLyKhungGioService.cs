@@ -24,7 +24,7 @@ public class QuanLyKhungGioService(IAppDbContext db) : IQuanLyKhungGioService
             .ToListAsync(ct);
     }
 
-    public async Task<Guid> TaoAsync(TaoKhungGioRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(TaoKhungGioRequest request, CancellationToken ct = default)
     {
         await KiemTraCoSoAsync(request.MaCoSo, ct);
         if (request.GioKetThuc <= request.GioBatDau) throw new BadRequestException("Giờ kết thúc phải sau giờ bắt đầu.");
@@ -80,7 +80,7 @@ public class QuanLyKhungGioService(IAppDbContext db) : IQuanLyKhungGioService
         return new SinhKhungGioResponse(soDaTao, soBoQua);
     }
 
-    public async Task CapNhatAsync(Guid maKhungGio, CapNhatKhungGioRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maKhungGio, CapNhatKhungGioRequest request, CancellationToken ct = default)
     {
         var khungGio = await TimAsync(maKhungGio, ct);
         if (request.SoLuongToiDa < khungGio.SoLuongDaDat)
@@ -89,7 +89,7 @@ public class QuanLyKhungGioService(IAppDbContext db) : IQuanLyKhungGioService
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maKhungGio, CancellationToken ct = default)
+    public async Task XoaAsync(string maKhungGio, CancellationToken ct = default)
     {
         var khungGio = await TimAsync(maKhungGio, ct);
         if (khungGio.SoLuongDaDat > 0 || await db.PhieuDangKy.AnyAsync(p => p.MaKhungGio == maKhungGio, ct))
@@ -100,11 +100,11 @@ public class QuanLyKhungGioService(IAppDbContext db) : IQuanLyKhungGioService
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<KhungGio> TimAsync(Guid maKhungGio, CancellationToken ct) =>
+    private async Task<KhungGio> TimAsync(string maKhungGio, CancellationToken ct) =>
         await db.KhungGio.FirstOrDefaultAsync(k => k.MaKhungGio == maKhungGio, ct)
         ?? throw new NotFoundException("Không tìm thấy khung giờ.");
 
-    private async Task KiemTraCoSoAsync(Guid maCoSo, CancellationToken ct)
+    private async Task KiemTraCoSoAsync(string maCoSo, CancellationToken ct)
     {
         var dangHoatDong = await db.CoSoYTe.Where(c => c.MaCoSo == maCoSo).Select(c => (bool?)c.TrangThai).FirstOrDefaultAsync(ct)
                            ?? throw new BadRequestException("Cơ sở y tế không tồn tại.");

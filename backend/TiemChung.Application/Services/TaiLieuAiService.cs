@@ -34,7 +34,7 @@ public class TaiLieuAiService(
             .ToPageAsync(query, ct);
     }
 
-    public async Task<Guid> TaoAsync(TaoTaiLieuAiRequest request, string tenTep, Stream noiDung, CancellationToken ct = default)
+    public async Task<string> TaoAsync(TaoTaiLieuAiRequest request, string tenTep, Stream noiDung, CancellationToken ct = default)
     {
         if (!DuoiHopLe.Contains(Path.GetExtension(tenTep).ToLowerInvariant()))
             throw new BadRequestException("Chỉ nhận tệp văn bản .txt hoặc .md.");
@@ -42,7 +42,7 @@ public class TaiLieuAiService(
         return await LuuAsync(currentUser.Id, request.TenTaiLieu.Trim(), request.LoaiTaiLieu, tenTep, vanBan, ct);
     }
 
-    public async Task DoiTrangThaiAsync(Guid maTaiLieu, bool trangThai, CancellationToken ct = default)
+    public async Task DoiTrangThaiAsync(string maTaiLieu, bool trangThai, CancellationToken ct = default)
     {
         var taiLieu = await TimAsync(maTaiLieu, ct);
         taiLieu.TrangThai = trangThai;
@@ -50,7 +50,7 @@ public class TaiLieuAiService(
         khoTriThuc.LamMoi();
     }
 
-    public async Task XoaAsync(Guid maTaiLieu, CancellationToken ct = default)
+    public async Task XoaAsync(string maTaiLieu, CancellationToken ct = default)
     {
         var taiLieu = await TimAsync(maTaiLieu, ct);
         db.TaiLieuAi.Remove(taiLieu);
@@ -61,7 +61,7 @@ public class TaiLieuAiService(
 
     public Task<int> NapTaiLieuMauAsync(CancellationToken ct = default) => NapTaiLieuMauAsync(currentUser.Id, ct);
 
-    public async Task<int> NapTaiLieuMauAsync(Guid maNguoiTao, CancellationToken ct = default)
+    public async Task<int> NapTaiLieuMauAsync(string maNguoiTao, CancellationToken ct = default)
     {
         var daCo = await db.TaiLieuAi.Select(t => t.TenTaiLieu).ToListAsync(ct);
         var soMoi = 0;
@@ -78,7 +78,7 @@ public class TaiLieuAiService(
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<Guid> LuuAsync(Guid maNguoiTao, string ten, string loai, string tenTep, string vanBan, CancellationToken ct)
+    private async Task<string> LuuAsync(string maNguoiTao, string ten, string loai, string tenTep, string vanBan, CancellationToken ct)
     {
         var duongDan = await fileStorage.LuuAsync(GioiHanChat.ThuMucTaiLieu, tenTep, new MemoryStream(Utf8ChatChe.GetBytes(vanBan)), ct);
         var taiLieu = new TaiLieuAi
@@ -117,7 +117,7 @@ public class TaiLieuAiService(
         return vanBan;
     }
 
-    private async Task<TaiLieuAi> TimAsync(Guid maTaiLieu, CancellationToken ct) =>
+    private async Task<TaiLieuAi> TimAsync(string maTaiLieu, CancellationToken ct) =>
         await db.TaiLieuAi.FirstOrDefaultAsync(t => t.MaTaiLieu == maTaiLieu, ct)
         ?? throw new NotFoundException("Không tìm thấy tài liệu.");
 }

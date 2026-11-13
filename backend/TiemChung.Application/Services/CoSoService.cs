@@ -15,7 +15,7 @@ public class CoSoService(IAppDbContext db) : ICoSoService
 
     public Task<List<CoSoResponse>> LayTatCaAsync(CancellationToken ct = default) => LayAsync(db.CoSoYTe, ct);
 
-    public async Task<Guid> TaoAsync(LuuCoSoRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(LuuCoSoRequest request, CancellationToken ct = default)
     {
         var coSo = new CoSoYTe { TrangThai = true };
         await GanDuLieuAsync(coSo, request, ct);
@@ -24,20 +24,20 @@ public class CoSoService(IAppDbContext db) : ICoSoService
         return coSo.MaCoSo;
     }
 
-    public async Task CapNhatAsync(Guid maCoSo, LuuCoSoRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maCoSo, LuuCoSoRequest request, CancellationToken ct = default)
     {
         await GanDuLieuAsync(await TimAsync(maCoSo, ct), request, ct);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task DoiTrangThaiAsync(Guid maCoSo, bool trangThai, CancellationToken ct = default)
+    public async Task DoiTrangThaiAsync(string maCoSo, bool trangThai, CancellationToken ct = default)
     {
         var coSo = await TimAsync(maCoSo, ct);
         coSo.TrangThai = trangThai;
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maCoSo, CancellationToken ct = default)
+    public async Task XoaAsync(string maCoSo, CancellationToken ct = default)
     {
         var coSo = await TimAsync(maCoSo, ct);
         var dangDung = await db.TaiKhoan.AnyAsync(x => x.MaCoSo == maCoSo, ct)
@@ -59,7 +59,7 @@ public class CoSoService(IAppDbContext db) : ICoSoService
             .Select(c => new CoSoResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.QuanHuyen, c.SoDienThoai, c.GioLamViec, c.TrangThai))
             .ToListAsync(ct);
 
-    private async Task<CoSoYTe> TimAsync(Guid maCoSo, CancellationToken ct) =>
+    private async Task<CoSoYTe> TimAsync(string maCoSo, CancellationToken ct) =>
         await db.CoSoYTe.FirstOrDefaultAsync(c => c.MaCoSo == maCoSo, ct)
         ?? throw new NotFoundException("Không tìm thấy cơ sở y tế.");
 

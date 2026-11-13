@@ -41,6 +41,6 @@ public class TcmrApiTests(ApiTestFactory factory) : IClassFixture<ApiTestFactory
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<KetQuaDangKyTcmrResponse>>();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.StartsWith("TC", body!.Data!.SoDon);
+        Assert.StartsWith("PDK-MR-", body!.Data!.SoDon);
     }
 }

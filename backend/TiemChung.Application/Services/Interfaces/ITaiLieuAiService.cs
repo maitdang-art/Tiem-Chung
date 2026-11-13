@@ -11,16 +11,16 @@ public interface ITaiLieuAiService
     Task<BasePaginationResponse<TaiLieuAiResponse>> LayDanhSachAsync(TaiLieuAiQuery query, CancellationToken ct = default);
 
     /// <summary>Tải lên tệp văn bản UTF-8 (.txt, .md) tối đa 2 MB.</summary>
-    Task<Guid> TaoAsync(TaoTaiLieuAiRequest request, string tenTep, Stream noiDung, CancellationToken ct = default);
+    Task<string> TaoAsync(TaoTaiLieuAiRequest request, string tenTep, Stream noiDung, CancellationToken ct = default);
 
-    Task DoiTrangThaiAsync(Guid maTaiLieu, bool trangThai, CancellationToken ct = default);
-    Task XoaAsync(Guid maTaiLieu, CancellationToken ct = default);
+    Task DoiTrangThaiAsync(string maTaiLieu, bool trangThai, CancellationToken ct = default);
+    Task XoaAsync(string maTaiLieu, CancellationToken ct = default);
 
     /// <summary>Nạp các tài liệu mẫu đóng gói sẵn (bỏ qua tài liệu đã có cùng tên). Trả về số tài liệu được thêm.</summary>
     Task<int> NapTaiLieuMauAsync(CancellationToken ct = default);
 
     /// <summary>Nạp tài liệu mẫu nhân danh một tài khoản (dùng khi khởi tạo hệ thống, chưa có người đăng nhập).</summary>
-    Task<int> NapTaiLieuMauAsync(Guid maNguoiTao, CancellationToken ct = default);
+    Task<int> NapTaiLieuMauAsync(string maNguoiTao, CancellationToken ct = default);
 
     /// <summary>Thử truy vấn kho tri thức – xem AI sẽ nhận được những đoạn nào.</summary>
     Task<List<DoanTriThuc>> TimThuAsync(string cauHoi, CancellationToken ct = default);

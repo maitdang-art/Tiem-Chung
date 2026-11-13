@@ -6,8 +6,8 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IMoiTiemService
 {
     /// <summary>Danh sách hồ sơ cần mời (kèm cờ đã mời/đã đăng ký) để quản trị viên xem trước.</summary>
-    Task<XemTruocMoiTiemResponse> XemTruocAsync(Guid maDot, CancellationToken ct = default);
+    Task<XemTruocMoiTiemResponse> XemTruocAsync(string maDot, CancellationToken ct = default);
 
     /// <summary>Gửi lời mời (1 thông báo/tài khoản/đợt, bỏ qua tài khoản đã mời và hồ sơ đã đăng ký). Trả số tài khoản được mời.</summary>
-    Task<int> GuiAsync(Guid maDot, CancellationToken ct = default);
+    Task<int> GuiAsync(string maDot, CancellationToken ct = default);
 }

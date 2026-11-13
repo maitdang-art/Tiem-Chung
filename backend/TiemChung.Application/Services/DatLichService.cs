@@ -31,7 +31,7 @@ public class DatLichService(
             .ToListAsync(ct);
     }
 
-    public async Task<List<KhungGioTrongResponse>> LayKhungGioAsync(Guid maCoSo, KhungGioTrongQuery query, CancellationToken ct = default)
+    public async Task<List<KhungGioTrongResponse>> LayKhungGioAsync(string maCoSo, KhungGioTrongQuery query, CancellationToken ct = default)
     {
         var ngayMai = GioVietNam.Today.AddDays(1);
         var tuNgay = query.TuNgay > ngayMai ? query.TuNgay.Value : ngayMai;
@@ -91,7 +91,7 @@ public class DatLichService(
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = ma, MaHoSo = request.MaHoSo, MaCoSo = khungGio.MaCoSo, MaKhungGio = request.MaKhungGio,
-            SoDon = await TaoSoDonAsync(ct), TongTien = dsChiTiet.Sum(c => c.DonGia),
+            TongTien = dsChiTiet.Sum(c => c.DonGia),
             TrangThai = TrangThaiPhieu.ChoDuyet, TrangThaiThanhToan = TrangThaiThanhToanPhieu.ChuaThanhToan,
             NgayTao = bayGio, NgayCapNhat = bayGio, DsChiTietPhieuDangKy = dsChiTiet,
         };
@@ -113,11 +113,4 @@ public class DatLichService(
         return new DatLichResponse(phieu.MaPhieu, phieu.SoDon, phieu.TongTien);
     }
 
-    private async Task<string> TaoSoDonAsync(CancellationToken ct)
-    {
-        string soDon;
-        do soDon = MaHienThi.Tao(QuyDinhDatLich.TienToSoDon);
-        while (await db.PhieuDangKy.AnyAsync(p => p.SoDon == soDon, ct));
-        return soDon;
-    }
 }

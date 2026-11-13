@@ -23,22 +23,22 @@ public class TaiLieuAiController(ITaiLieuAiService taiLieuAiService) : Controlle
 
     [HttpPost]
     [RequestSizeLimit(GioiHanChat.KichThuocTaiLieuToiDa + 64 * 1024)]
-    public async Task<ApiResponse<Guid>> Tao(
+    public async Task<ApiResponse<string>> Tao(
         [FromForm] TaoTaiLieuAiRequest request, [Required(ErrorMessage = "Chọn tệp tài liệu.")] IFormFile file, CancellationToken ct)
     {
         await using var noiDung = file.OpenReadStream();
-        return ApiResponse<Guid>.Ok(await taiLieuAiService.TaoAsync(request, file.FileName, noiDung, ct), "Đã thêm tài liệu");
+        return ApiResponse<string>.Ok(await taiLieuAiService.TaoAsync(request, file.FileName, noiDung, ct), "Đã thêm tài liệu");
     }
 
-    [HttpPut("{id:guid}/trang-thai")]
-    public async Task<ApiResponse<bool>> DoiTrangThai(Guid id, DoiTrangThaiTaiLieuRequest request, CancellationToken ct)
+    [HttpPut("{id}/trang-thai")]
+    public async Task<ApiResponse<bool>> DoiTrangThai(string id, DoiTrangThaiTaiLieuRequest request, CancellationToken ct)
     {
         await taiLieuAiService.DoiTrangThaiAsync(id, request.TrangThai, ct);
         return ApiResponse<bool>.Ok(true, request.TrangThai ? "Đã bật tài liệu" : "Đã tắt tài liệu");
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid id, CancellationToken ct)
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse<bool>> Xoa(string id, CancellationToken ct)
     {
         await taiLieuAiService.XoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa tài liệu");

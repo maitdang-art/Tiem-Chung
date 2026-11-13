@@ -21,7 +21,7 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
             .Select(ToTomTat)
             .ToPageAsync(query, ct);
 
-    public async Task<VaccineChiTietResponse> LayChiTietAsync(Guid maVaccine, CancellationToken ct = default) =>
+    public async Task<VaccineChiTietResponse> LayChiTietAsync(string maVaccine, CancellationToken ct = default) =>
         await db.Vaccine.Where(v => v.MaVaccine == maVaccine && v.TrangThai).Select(ToChiTiet).FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Không tìm thấy vaccine.");
 
@@ -36,11 +36,11 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         return q.OrderBy(v => v.TenVaccine).Select(ToTomTat).ToPageAsync(query, ct);
     }
 
-    public async Task<VaccineChiTietResponse> LayChiTietQuanTriAsync(Guid maVaccine, CancellationToken ct = default) =>
+    public async Task<VaccineChiTietResponse> LayChiTietQuanTriAsync(string maVaccine, CancellationToken ct = default) =>
         await db.Vaccine.Where(v => v.MaVaccine == maVaccine).Select(ToChiTiet).FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Không tìm thấy vaccine.");
 
-    public async Task<Guid> TaoAsync(LuuVaccineRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(LuuVaccineRequest request, CancellationToken ct = default)
     {
         var vaccine = new Vaccine();
         await GanDuLieuAsync(vaccine, request, ct);
@@ -49,23 +49,26 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         return vaccine.MaVaccine;
     }
 
-    public async Task CapNhatAsync(Guid maVaccine, LuuVaccineRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maVaccine, LuuVaccineRequest request, CancellationToken ct = default)
     {
         var vaccine = await db.Vaccine.Include(v => v.DsVaccineNhomBenh).Include(v => v.DsPhacDoTiem)
                           .FirstOrDefaultAsync(v => v.MaVaccine == maVaccine, ct)
                       ?? throw new NotFoundException("Không tìm thấy vaccine.");
+        if (request.MaHang != vaccine.MaHang || request.MaChuongTrinh != vaccine.MaChuongTrinh)
+            throw new BadRequestException(
+                "Không thể đổi hãng sản xuất hoặc chương trình của vaccine vì chúng là một phần mã vaccine. Hãy tạo vaccine mới.");
         await GanDuLieuAsync(vaccine, request, ct);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task DoiTrangThaiAsync(Guid maVaccine, bool trangThai, CancellationToken ct = default)
+    public async Task DoiTrangThaiAsync(string maVaccine, bool trangThai, CancellationToken ct = default)
     {
         var vaccine = await TimAsync(maVaccine, ct);
         vaccine.TrangThai = trangThai;
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maVaccine, CancellationToken ct = default)
+    public async Task XoaAsync(string maVaccine, CancellationToken ct = default)
     {
         var vaccine = await db.Vaccine.Include(v => v.DsVaccineNhomBenh).Include(v => v.DsPhacDoTiem)
                           .FirstOrDefaultAsync(v => v.MaVaccine == maVaccine, ct)
@@ -81,7 +84,7 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
     }
 
     public async Task<string> CapNhatHinhAnhAsync(
-        Guid maVaccine, string tenTep, long kichThuoc, Stream noiDung, CancellationToken ct = default)
+        string maVaccine, string tenTep, long kichThuoc, Stream noiDung, CancellationToken ct = default)
     {
         if (!AnhVaccine.DuoiChoPhep.Contains(Path.GetExtension(tenTep).ToLowerInvariant()))
             throw new BadRequestException("Chỉ nhận ảnh định dạng JPG, PNG hoặc WEBP.");
@@ -98,7 +101,7 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<Vaccine> TimAsync(Guid maVaccine, CancellationToken ct) =>
+    private async Task<Vaccine> TimAsync(string maVaccine, CancellationToken ct) =>
         await db.Vaccine.FirstOrDefaultAsync(v => v.MaVaccine == maVaccine, ct)
         ?? throw new NotFoundException("Không tìm thấy vaccine.");
 
@@ -117,7 +120,7 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         return q;
     }
 
-    private async Task<bool> DangDuocSuDungAsync(Guid ma, CancellationToken ct) =>
+    private async Task<bool> DangDuocSuDungAsync(string ma, CancellationToken ct) =>
         await db.ChiTietPhieuDangKy.AnyAsync(x => x.MaVaccine == ma, ct)
         || await db.LichSuTiem.AnyAsync(x => x.MaVaccine == ma, ct)
         || await db.LoVaccine.AnyAsync(x => x.MaVaccine == ma, ct)
@@ -161,13 +164,17 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         foreach (var ma in dsMaNhomBenh.Where(ma => !daCo.Contains(ma)))
             v.DsVaccineNhomBenh.Add(new VaccineNhomBenh { MaNhomBenh = ma });
 
-        // Phác đồ: thay toàn bộ, mũi thứ theo thứ tự trong danh sách
-        db.PhacDoTiem.RemoveRange(v.DsPhacDoTiem.ToList());
+        // Phác đồ: mũi thứ theo thứ tự trong danh sách. Mã phác đồ = {mã vaccine}-M{mũi} nên sửa tại chỗ
+        // mũi đã có, chỉ thêm mũi mới / xóa mũi thừa (xóa rồi thêm lại sẽ trùng mã trong cùng lần lưu).
+        db.PhacDoTiem.RemoveRange(v.DsPhacDoTiem.Where(x => x.MuiThu > r.DsPhacDo.Count).ToList());
         foreach (var (p, i) in r.DsPhacDo.Select((p, i) => (p, i)))
-            v.DsPhacDoTiem.Add(new PhacDoTiem
-            {
-                MuiThu = i + 1, KhoangCachNgay = p.KhoangCachNgay, DoTuoiToiThieu = p.DoTuoiToiThieu, GhiChu = p.GhiChu?.Trim(),
-            });
+        {
+            var mui = v.DsPhacDoTiem.FirstOrDefault(x => x.MuiThu == i + 1);
+            if (mui is null) v.DsPhacDoTiem.Add(mui = new PhacDoTiem { MuiThu = i + 1 });
+            mui.KhoangCachNgay = p.KhoangCachNgay;
+            mui.DoTuoiToiThieu = p.DoTuoiToiThieu;
+            mui.GhiChu = p.GhiChu?.Trim();
+        }
     }
 
     private static readonly Expression<Func<Vaccine, VaccineTomTatResponse>> ToTomTat = v => new VaccineTomTatResponse(

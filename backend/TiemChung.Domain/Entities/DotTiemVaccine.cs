@@ -3,8 +3,8 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng DotTiemVaccine (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class DotTiemVaccine
 {
-    public Guid MaDot { get; set; }
-    public Guid MaVaccine { get; set; }
+    public string MaDot { get; set; } = null!;
+    public string MaVaccine { get; set; } = null!;
     public int SoLuongCap { get; set; }
 
     public DotTiemChung Dot { get; set; } = null!;

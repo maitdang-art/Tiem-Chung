@@ -28,8 +28,8 @@ public class GioTiemController(IGioTiemService gioTiemService) : ControllerBase
         return ApiResponse<bool>.Ok(true, "Đã thêm vào danh sách tiêm");
     }
 
-    [HttpDelete("{maHoSo:guid}/{maVaccine:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid maHoSo, Guid maVaccine, CancellationToken ct)
+    [HttpDelete("{maHoSo}/{maVaccine}")]
+    public async Task<ApiResponse<bool>> Xoa(string maHoSo, string maVaccine, CancellationToken ct)
     {
         await gioTiemService.XoaAsync(maHoSo, maVaccine, ct);
         return ApiResponse<bool>.Ok(true, "Đã bỏ vaccine khỏi danh sách tiêm");

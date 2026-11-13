@@ -28,30 +28,30 @@ public class TroChuyenController(ITroChuyenService troChuyenService) : Controlle
         [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
         ApiResponse<List<CuocTroChuyenResponse>>.Ok(await troChuyenService.LayCuaToiAsync(phienKhach, ct));
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id}")]
     public async Task<ApiResponse<ChiTietCuocTroChuyenResponse>> Lay(
-        Guid id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
+        string id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
         ApiResponse<ChiTietCuocTroChuyenResponse>.Ok(await troChuyenService.LayAsync(id, phienKhach, ct));
 
-    [HttpPost("{id:guid}/tin-nhan")]
+    [HttpPost("{id}/tin-nhan")]
     public async Task<ApiResponse<GuiTinNhanResponse>> GuiTinNhan(
-        Guid id, GuiTinNhanRequest request, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
+        string id, GuiTinNhanRequest request, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
         ApiResponse<GuiTinNhanResponse>.Ok(await troChuyenService.GuiTinNhanAsync(id, request, phienKhach, ct));
 
-    [HttpPost("{id:guid}/gap-nhan-vien")]
+    [HttpPost("{id}/gap-nhan-vien")]
     public async Task<ApiResponse<CuocTroChuyenResponse>> GapNhanVien(
-        Guid id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
+        string id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
         ApiResponse<CuocTroChuyenResponse>.Ok(
             await troChuyenService.GapNhanVienAsync(id, phienKhach, ct), "Đã gửi yêu cầu tới nhân viên tư vấn");
 
-    [HttpPut("{id:guid}/ho-so")]
+    [HttpPut("{id}/ho-so")]
     public async Task<ApiResponse<CuocTroChuyenResponse>> DoiHoSo(
-        Guid id, DoiHoSoTroChuyenRequest request, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
+        string id, DoiHoSoTroChuyenRequest request, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct) =>
         ApiResponse<CuocTroChuyenResponse>.Ok(await troChuyenService.DoiHoSoAsync(id, request, phienKhach, ct));
 
-    [HttpPut("{id:guid}/da-doc")]
+    [HttpPut("{id}/da-doc")]
     public async Task<ApiResponse<bool>> DanhDauDaDoc(
-        Guid id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct)
+        string id, [FromHeader(Name = HeaderPhienKhach)] string? phienKhach, CancellationToken ct)
     {
         await troChuyenService.DanhDauDaDocAsync(id, phienKhach, ct);
         return ApiResponse<bool>.Ok(true);

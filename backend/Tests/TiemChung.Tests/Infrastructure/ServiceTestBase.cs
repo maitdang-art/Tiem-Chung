@@ -57,7 +57,7 @@ public abstract class ServiceTestBase : IClassFixture<TestDatabase>, IDisposable
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = coSo.MaCoSo, MaKhungGio = khungGio.MaKhungGio,
-            SoDon = $"TEST-{Guid.NewGuid():N}"[..20], TongTien = vaccine.Gia, TrangThai = TrangThaiPhieu.HoanThanh,
+            TongTien = vaccine.Gia, TrangThai = TrangThaiPhieu.HoanThanh,
             TrangThaiThanhToan = TrangThaiThanhToanPhieu.DaThanhToan, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
         };
         var chiTiet = new ChiTietPhieuDangKy

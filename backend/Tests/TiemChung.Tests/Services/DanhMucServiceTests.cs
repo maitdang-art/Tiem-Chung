@@ -88,6 +88,6 @@ public class DanhMucServiceTests : ServiceTestBase
     public async Task CapNhatNhomBenh_KhongTonTai_Bao404()
     {
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            _service.CapNhatNhomBenhAsync(Guid.NewGuid(), new LuuNhomBenhRequest("X", null)));
+            _service.CapNhatNhomBenhAsync("KHONG-TON-TAI", new LuuNhomBenhRequest("X", null)));
     }
 }

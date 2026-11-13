@@ -13,9 +13,10 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
     /// <summary>Đến hạn quá số ngày này mà chưa tiêm thì coi là quá hạn.</summary>
     private const int SoNgayCoiLaQuaHan = 30;
 
-    private record MuiDaTiem(Guid MaVaccine, DateOnly Ngay, HashSet<Guid> Benh);
+    /// <param name="LaTcmr">Vaccine của chương trình TCMR (chỉ tính cho đúng loạt mũi của chính nó).</param>
+    private record MuiDaTiem(string MaVaccine, DateOnly Ngay, HashSet<string> Benh, bool LaTcmr);
 
-    public async Task<List<MuiTiemDeXuatResponse>> LichTcmrAsync(Guid maHoSo, DateOnly? taiNgay = null, CancellationToken ct = default)
+    public async Task<List<MuiTiemDeXuatResponse>> LichTcmrAsync(string maHoSo, DateOnly? taiNgay = null, CancellationToken ct = default)
     {
         var ngay = taiNgay ?? GioVietNam.Today;
         var ngaySinh = await NgaySinhAsync(maHoSo, ct);
@@ -28,14 +29,16 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
             .Select(l => new { l.MaVaccine, l.Vaccine.TenVaccine, l.MuiThu, l.DoTuoiThang, l.GhiChu })
             .ToListAsync(ct);
         var phacDo = await KhoangCachTheoMuiAsync(lich.Select(l => l.MaVaccine), ct);
+        // Tuổi bắt đầu của mỗi loạt mũi (mỗi vaccine trong lịch TCMR là một loạt riêng)
+        var tuoiBatDau = lich.GroupBy(l => l.MaVaccine).ToDictionary(g => g.Key, g => g.Min(l => l.DoTuoiThang));
 
         var ketQua = new List<MuiTiemDeXuatResponse>();
         foreach (var l in lich)
         {
-            // Một mũi TCMR được tính là đã tiêm nếu đã tiêm bất kỳ vaccine nào phòng đủ các bệnh của vaccine đó
-            // (ví dụ đã tiêm Hexaxim dịch vụ thì không cần tiêm 5 trong 1 TCMR).
-            var benh = benhCua.GetValueOrDefault(l.MaVaccine, []);
-            var cacMui = daTiem.Where(d => benh.Count > 0 && benh.IsSubsetOf(d.Benh)).OrderBy(d => d.Ngay).ToList();
+            var cacMui = daTiem
+                .Where(d => d.MaVaccine == l.MaVaccine
+                            || ThayTheDuoc(d, benhCua.GetValueOrDefault(l.MaVaccine, []), tuoiBatDau[l.MaVaccine], ngaySinh))
+                .OrderBy(d => d.Ngay).ToList();
 
             if (cacMui.Count >= l.MuiThu)
             {
@@ -61,7 +64,7 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
     }
 
     public async Task<List<MuiTiemDeXuatResponse>> MuiTiepTheoDichVuAsync(
-        Guid maHoSo, DateOnly? taiNgay = null, CancellationToken ct = default)
+        string maHoSo, DateOnly? taiNgay = null, CancellationToken ct = default)
     {
         var ngay = taiNgay ?? GioVietNam.Today;
         var ngaySinh = await NgaySinhAsync(maHoSo, ct);
@@ -90,7 +93,7 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
         return ketQua.OrderBy(x => x.NgayDuKien).ToList();
     }
 
-    public async Task<KiemTraTiemResponse> KiemTraAsync(Guid maHoSo, Guid maVaccine, DateOnly ngayTiem, CancellationToken ct = default)
+    public async Task<KiemTraTiemResponse> KiemTraAsync(string maHoSo, string maVaccine, DateOnly ngayTiem, CancellationToken ct = default)
     {
         var ngaySinh = await NgaySinhAsync(maHoSo, ct);
         var v = await db.Vaccine.Where(x => x.MaVaccine == maVaccine)
@@ -136,7 +139,7 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
     }
 
     public async Task<DateOnly?> TinhNgayHenMuiTiepAsync(
-        Guid maVaccine, int muiVuaTiem, DateOnly ngayTiem, DateOnly ngaySinh, CancellationToken ct = default)
+        string maVaccine, int muiVuaTiem, DateOnly ngayTiem, DateOnly ngaySinh, CancellationToken ct = default)
     {
         var tiepTheo = await db.PhacDoTiem.FirstOrDefaultAsync(p => p.MaVaccine == maVaccine && p.MuiThu == muiVuaTiem + 1, ct);
         if (tiepTheo is null) return null;
@@ -146,23 +149,37 @@ public class LichTiemRuleEngine(IAppDbContext db) : ILichTiemRuleEngine
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<DateOnly> NgaySinhAsync(Guid maHoSo, CancellationToken ct) =>
+    /// <summary>
+    /// Mũi vaccine DỊCH VỤ thay được cho một loạt mũi TCMR khi phòng đủ các bệnh của loạt đó và được tiêm từ độ tuổi
+    /// bắt đầu loạt (lùi 1 tháng) – ví dụ Hexaxim thay 5 trong 1, nhưng mũi Hexaxim lúc 2 tháng không thay được
+    /// mũi DPT nhắc lúc 18 tháng. Mũi sơ sinh (0 tháng) không có thay thế; vaccine TCMR chỉ tính cho chính loạt của nó
+    /// (5 trong 1 không thay viêm gan B sơ sinh, bOPV không thay IPV).
+    /// </summary>
+    private static bool ThayTheDuoc(MuiDaTiem mui, HashSet<string> benhCuaLoat, int tuoiBatDauLoat, DateOnly ngaySinh) =>
+        !mui.LaTcmr && tuoiBatDauLoat > 0 && benhCuaLoat.Count > 0 && benhCuaLoat.IsSubsetOf(mui.Benh)
+        && mui.Ngay >= ngaySinh.AddMonths(tuoiBatDauLoat - 1);
+
+    private async Task<DateOnly> NgaySinhAsync(string maHoSo, CancellationToken ct) =>
         await db.HoSoBenhNhan.Where(h => h.MaHoSo == maHoSo).Select(h => (DateOnly?)h.NgaySinh).FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Không tìm thấy hồ sơ người tiêm.");
 
-    private async Task<List<MuiDaTiem>> LichSuAsync(Guid maHoSo, CancellationToken ct)
+    private async Task<List<MuiDaTiem>> LichSuAsync(string maHoSo, CancellationToken ct)
     {
         var rows = await db.LichSuTiem.Where(l => l.MaHoSo == maHoSo)
-            .Select(l => new { l.MaVaccine, l.NgayTiem, Benh = l.Vaccine.DsVaccineNhomBenh.Select(b => b.MaNhomBenh).ToList() })
+            .Select(l => new
+            {
+                l.MaVaccine, l.NgayTiem, LaTcmr = l.Vaccine.ChuongTrinh.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr,
+                Benh = l.Vaccine.DsVaccineNhomBenh.Select(b => b.MaNhomBenh).ToList(),
+            })
             .ToListAsync(ct);
-        return rows.Select(r => new MuiDaTiem(r.MaVaccine, DateOnly.FromDateTime(r.NgayTiem), r.Benh.ToHashSet())).ToList();
+        return rows.Select(r => new MuiDaTiem(r.MaVaccine, DateOnly.FromDateTime(r.NgayTiem), r.Benh.ToHashSet(), r.LaTcmr)).ToList();
     }
 
-    private async Task<Dictionary<Guid, HashSet<Guid>>> BenhTheoVaccineAsync(CancellationToken ct) =>
+    private async Task<Dictionary<string, HashSet<string>>> BenhTheoVaccineAsync(CancellationToken ct) =>
         (await db.VaccineNhomBenh.Select(x => new { x.MaVaccine, x.MaNhomBenh }).ToListAsync(ct))
         .GroupBy(x => x.MaVaccine).ToDictionary(g => g.Key, g => g.Select(x => x.MaNhomBenh).ToHashSet());
 
-    private async Task<Dictionary<(Guid, int), int>> KhoangCachTheoMuiAsync(IEnumerable<Guid> maVaccine, CancellationToken ct)
+    private async Task<Dictionary<(string, int), int>> KhoangCachTheoMuiAsync(IEnumerable<string> maVaccine, CancellationToken ct)
     {
         var ids = maVaccine.Distinct().ToList();
         return (await db.PhacDoTiem.Where(p => ids.Contains(p.MaVaccine)).ToListAsync(ct))

@@ -17,8 +17,8 @@ public class ChuongTrinhController(IChuongTrinhService chuongTrinhService) : Con
     public async Task<ApiResponse<List<ChuongTrinhResponse>>> LayDanhSach(CancellationToken ct) =>
         ApiResponse<List<ChuongTrinhResponse>>.Ok(await chuongTrinhService.LayDanhSachAsync(ct));
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, CapNhatChuongTrinhRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, CapNhatChuongTrinhRequest request, CancellationToken ct)
     {
         await chuongTrinhService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật chương trình");

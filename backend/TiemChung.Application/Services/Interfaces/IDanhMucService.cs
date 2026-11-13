@@ -12,15 +12,15 @@ public interface IDanhMucService
     /// <summary>Các chương trình đang áp dụng (TCMR, dịch vụ).</summary>
     Task<List<ChuongTrinhResponse>> LayChuongTrinhAsync(CancellationToken ct = default);
 
-    Task<Guid> TaoHangAsync(LuuHangSanXuatRequest request, CancellationToken ct = default);
-    Task CapNhatHangAsync(Guid maHang, LuuHangSanXuatRequest request, CancellationToken ct = default);
+    Task<string> TaoHangAsync(LuuHangSanXuatRequest request, CancellationToken ct = default);
+    Task CapNhatHangAsync(string maHang, LuuHangSanXuatRequest request, CancellationToken ct = default);
 
     /// <summary>Báo 409 nếu còn vaccine thuộc hãng.</summary>
-    Task XoaHangAsync(Guid maHang, CancellationToken ct = default);
+    Task XoaHangAsync(string maHang, CancellationToken ct = default);
 
-    Task<Guid> TaoNhomBenhAsync(LuuNhomBenhRequest request, CancellationToken ct = default);
-    Task CapNhatNhomBenhAsync(Guid maNhomBenh, LuuNhomBenhRequest request, CancellationToken ct = default);
+    Task<string> TaoNhomBenhAsync(LuuNhomBenhRequest request, CancellationToken ct = default);
+    Task CapNhatNhomBenhAsync(string maNhomBenh, LuuNhomBenhRequest request, CancellationToken ct = default);
 
     /// <summary>Báo 409 nếu nhóm bệnh đang gắn với vaccine.</summary>
-    Task XoaNhomBenhAsync(Guid maNhomBenh, CancellationToken ct = default);
+    Task XoaNhomBenhAsync(string maNhomBenh, CancellationToken ct = default);
 }

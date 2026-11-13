@@ -89,7 +89,7 @@ public class GiaiThichLichServiceTests : ServiceTestBase
     [Fact]
     public void ChonMuiGoiY_MoiVaccineMotMuiChuaTiemSomNhat()
     {
-        var v = Guid.NewGuid();
+        var v = "KHONG-TON-TAI";
         var homNay = GioVietNam.Today;
         List<MuiTiemDeXuatResponse> lich =
         [

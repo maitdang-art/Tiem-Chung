@@ -13,7 +13,7 @@ public class TroLyAiService(
 {
     private record CauHinh(string MoHinhAi, string PromptHeThong, decimal NhietDo);
 
-    public async Task<string> TraLoiAsync(Guid? maHoSo, IReadOnlyList<AiTinNhan> hoiThoai, CancellationToken ct = default)
+    public async Task<string> TraLoiAsync(string? maHoSo, IReadOnlyList<AiTinNhan> hoiThoai, CancellationToken ct = default)
     {
         var cauHoi = hoiThoai.LastOrDefault(t => t.VaiTro == AiTinNhan.NguoiDung)?.NoiDung ?? string.Empty;
 
@@ -27,7 +27,7 @@ public class TroLyAiService(
         return await GoiAiAsync(nguCanh, hoiThoai, ct);
     }
 
-    public async Task<string> GiaiThichLichAsync(Guid maHoSo, IReadOnlyList<MuiTiemDeXuatResponse> lich, CancellationToken ct = default)
+    public async Task<string> GiaiThichLichAsync(string maHoSo, IReadOnlyList<MuiTiemDeXuatResponse> lich, CancellationToken ct = default)
     {
         var hoSo = await LayHoSoAsync(maHoSo, ct);
         // Tìm tài liệu theo tên các vaccine cần tiêm để AI có thêm thông tin giải thích (bệnh phòng, phản ứng…)
@@ -51,13 +51,13 @@ public class TroLyAiService(
             .FirstOrDefaultAsync(ct)
         ?? new CauHinh(NoiDungAi.MoHinhMacDinh, NoiDungAi.PromptMacDinh, NoiDungAi.NhietDoMacDinh);
 
-    private async Task<List<MuiTiemDeXuatResponse>> LichAsync(Guid maHoSo, CancellationToken ct) =>
+    private async Task<List<MuiTiemDeXuatResponse>> LichAsync(string maHoSo, CancellationToken ct) =>
     [
         .. await ruleEngine.LichTcmrAsync(maHoSo, ct: ct),
         .. await ruleEngine.MuiTiepTheoDichVuAsync(maHoSo, ct: ct),
     ];
 
-    private async Task<ThongTinHoSoAi> LayHoSoAsync(Guid maHoSo, CancellationToken ct) =>
+    private async Task<ThongTinHoSoAi> LayHoSoAsync(string maHoSo, CancellationToken ct) =>
         await db.HoSoBenhNhan.Where(h => h.MaHoSo == maHoSo)
             .Select(h => new ThongTinHoSoAi(h.HoTen, h.NgaySinh, h.GioiTinh, h.TienSuBenh, h.DiUng))
             .FirstOrDefaultAsync(ct)

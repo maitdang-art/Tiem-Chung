@@ -16,7 +16,7 @@ public record CapNhatChuongTrinhRequest(
 
 /// <summary>Một mũi trong lịch TCMR quốc gia: vắc xin – mũi thứ – tháng tuổi.</summary>
 public record LuuLichTcmrRequest(
-    [Required(ErrorMessage = "Chọn vắc xin.")] Guid MaVaccine,
+    [Required(ErrorMessage = "Chọn vắc xin.")] string MaVaccine,
     [Range(1, 10, ErrorMessage = "Mũi thứ từ 1 đến 10.")] int MuiThu,
     [Range(0, 1200, ErrorMessage = "Tháng tuổi không hợp lệ.")] int DoTuoiThang,
     bool BatBuoc,
@@ -27,17 +27,17 @@ public record LuuLichTcmrRequest(
 public class DotTiemQuery : BaseQuery
 {
     public string? TrangThai { get; set; }
-    public Guid? MaCoSo { get; set; }
+    public string? MaCoSo { get; set; }
 }
 
 public record DotVaccineRequest(
-    [Required(ErrorMessage = "Chọn vắc xin.")] Guid MaVaccine,
+    [Required(ErrorMessage = "Chọn vắc xin.")] string MaVaccine,
     [Range(1, 100_000, ErrorMessage = "Số liều cấp phải lớn hơn 0.")] int SoLuongCap);
 
 /// <summary>Dùng cho cả tạo mới và cập nhật đợt tiêm.</summary>
 public record LuuDotTiemRequest(
     [Required(ErrorMessage = "Nhập tên đợt tiêm."), StringLength(200)] string TenDot,
-    [Required(ErrorMessage = "Chọn cơ sở y tế.")] Guid MaCoSo,
+    [Required(ErrorMessage = "Chọn cơ sở y tế.")] string MaCoSo,
     [Required(ErrorMessage = "Chọn ngày bắt đầu.")] DateOnly NgayBatDau,
     [Required(ErrorMessage = "Chọn ngày kết thúc.")] DateOnly NgayKetThuc,
     [Required(ErrorMessage = "Chọn giờ bắt đầu.")] TimeOnly GioBatDau,
@@ -60,7 +60,7 @@ public class DangKyDotQuery : BaseQuery
 // ---------------- Người dân ----------------
 
 public record DangKyDotRequest(
-    [Required(ErrorMessage = "Chọn hồ sơ người tiêm.")] Guid MaHoSo,
-    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một mũi tiêm.")] List<Guid> MaVaccine);
+    [Required(ErrorMessage = "Chọn hồ sơ người tiêm.")] string MaHoSo,
+    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một mũi tiêm.")] List<string> MaVaccine);
 
 public record HuyDangKyRequest([StringLength(500)] string? LyDo);

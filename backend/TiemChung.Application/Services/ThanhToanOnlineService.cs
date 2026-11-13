@@ -15,7 +15,7 @@ public class ThanhToanOnlineService(
 {
     private enum KetQuaXuLy { DaGhiNhan, DaXuLyTruoc, SaiChuKy, KhongTimThay, SaiSoTien }
 
-    public async Task<TaoThanhToanResponse> TaoAsync(Guid maPhieu, string diaChiIp, CancellationToken ct = default)
+    public async Task<TaoThanhToanResponse> TaoAsync(string maPhieu, string diaChiIp, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var phieu = await db.PhieuDangKy.AsNoTracking().FirstOrDefaultAsync(p => p.MaPhieu == maPhieu && p.MaTaiKhoan == ma, ct)
@@ -39,7 +39,7 @@ public class ThanhToanOnlineService(
 
         // Cổng thanh toán khuyến nghị nội dung không dấu
         var url = gateway.TaoUrlThanhToan(new YeuCauThanhToanOnline(
-            thanhToan.MaThanhToan.ToString("N"), thanhToan.SoTien, $"Thanh toan phieu tiem chung {phieu.SoDon}", diaChiIp));
+            thanhToan.MaThanhToan, thanhToan.SoTien, $"Thanh toan phieu tiem chung {phieu.SoDon}", diaChiIp));
         return new TaoThanhToanResponse(thanhToan.MaThanhToan, url, gateway.TenCong);
     }
 
@@ -82,12 +82,13 @@ public class ThanhToanOnlineService(
     // ---------------- Hỗ trợ ----------------
 
     /// <summary>Kiểm tra chữ ký, đối chiếu giao dịch rồi ghi kết quả đúng một lần (return URL và IPN có thể cùng về).</summary>
-    private async Task<(KetQuaXuLy KetQua, Guid MaThanhToan)> XuLyKetQuaAsync(
+    private async Task<(KetQuaXuLy KetQua, string MaThanhToan)> XuLyKetQuaAsync(
         IReadOnlyDictionary<string, string> thamSo, CancellationToken ct)
     {
         var ketQua = gateway.DocKetQua(thamSo);
         if (!ketQua.ChuKyHopLe) return (KetQuaXuLy.SaiChuKy, default);
-        if (!Guid.TryParseExact(ketQua.MaThamChieu, "N", out var maThanhToan)) return (KetQuaXuLy.KhongTimThay, default);
+        var maThanhToan = ketQua.MaThamChieu;
+        if (string.IsNullOrWhiteSpace(maThanhToan)) return (KetQuaXuLy.KhongTimThay, default);
 
         var thanhToan = await db.ThanhToan.Where(t => t.MaThanhToan == maThanhToan)
             .Select(t => new { t.MaPhieu, t.SoTien })
@@ -118,7 +119,7 @@ public class ThanhToanOnlineService(
     /// Phiếu chuyển DA_THANH_TOAN (trạng thái duyệt giữ nguyên). Nếu tiền về khi phiếu đã hủy hoặc đã được thanh toán
     /// bằng giao dịch khác thì ghi nhận giao dịch này cần hoàn tiền.
     /// </summary>
-    private async Task GhiNhanDaThanhToanAsync(Guid maPhieu, Guid maThanhToan, DateTime bayGio, CancellationToken ct)
+    private async Task GhiNhanDaThanhToanAsync(string maPhieu, string maThanhToan, DateTime bayGio, CancellationToken ct)
     {
         var capNhatPhieu = await db.PhieuDangKy
             .Where(p => p.MaPhieu == maPhieu && p.TrangThai != TrangThaiPhieu.DaHuy

@@ -14,6 +14,7 @@ Danh sách được trích trực tiếp từ code (`TiemChung.Application/Servi
 
 ## Mục lục
 
+0. [Mã khóa chính có ý nghĩa](#0-mã-khóa-chính-có-ý-nghĩa) – bảng mẫu mã từng bảng
 1. [Xác thực & tài khoản](#1-xác-thực--tài-khoản) – AuthService
 2. [Hồ sơ người tiêm & Rule Engine](#2-hồ-sơ-người-tiêm--rule-engine) – HoSoService, LichTiemRuleEngine, TraCuuHoSoService
 3. [Danh mục & quản trị hệ thống](#3-danh-mục--quản-trị-hệ-thống) – VaccineService, DanhMucService, CoSoService, QuanLyKhungGioService, QuanLyKhoService, QuanLyTaiKhoanService, ThongKeService, QuanLyPhieuService
@@ -27,6 +28,51 @@ Danh sách được trích trực tiếp từ code (`TiemChung.Application/Servi
 11. [Vòng đời trạng thái phiếu](#11-vòng-đời-trạng-thái-phiếu)
 
 ---
+
+## 0. Mã khóa chính có ý nghĩa
+
+Mọi `{id}` trên đường dẫn API là mã có ý nghĩa (không còn UUID), vd. `GET /api/vaccine/DV-6T1-SAN-01`,
+`POST /api/thu-ngan/PDK-DV-261113-003/thu-tien`. Service không tự gán mã: mã được sinh khi lưu
+(`SinhMaKhoaChinhInterceptor` + `QuyTacMaKhoaChinh`). Số đơn của phiếu và số hóa đơn chính là mã khóa chính.
+
+**Nguyên tắc đặt mã**
+
+1. Chữ in hoa, không dấu; các phần cách nhau bằng dấu gạch ngang `-`.
+2. Chỉ ghép **dữ liệu không đổi** của bản ghi (cơ sở, vaccine, ngày tạo…), không ghép dữ liệu có thể sửa (tên, giá, trạng thái).
+3. Mã bảng con **chứa nguyên mã bảng cha**, nên nhìn mã là biết bản ghi thuộc về đâu.
+4. Phần số thứ tự (STT) lấy từ bảng đếm `BoDemMa` (bảng kỹ thuật, không có trên ERD), tăng nguyên tử bằng
+   `INSERT … ON CONFLICT DO UPDATE … RETURNING` nên hai người đặt lịch cùng lúc không bị trùng mã.
+5. Mã được sinh tự động khi lưu (lớp `SinhMaKhoaChinhInterceptor` + `QuyTacMaKhoaChinh` ở
+   `TiemChung.Infrastructure/Data/MaKhoa`). Vì mã chứa dữ liệu nên hệ thống **không cho sửa** các trường nằm trong mã
+   (hãng / chương trình của vaccine; vaccine / mũi của lịch TCMR; cơ sở / tháng bắt đầu của đợt tiêm). Muốn đổi thì tạo bản ghi mới.
+6. Bảng trung gian nhiều – nhiều (`vaccineNhomBenh`, `vaccineQuanTam`, `dotTiemVaccine`, `gioTiem`…) dùng khóa chính ghép từ 2 mã cha.
+
+| Bảng | Mẫu mã | Ví dụ | Đọc mã |
+|---|---|---|---|
+| vaiTro | viết tắt vai trò | `QTV`, `LT`, `BS`, `DD`, `ND` | Quản trị viên, lễ tân – thu ngân, bác sĩ, điều dưỡng, người dân |
+| chuongTrinhTiemChung | `MR` / `DV` | `MR` | Tiêm chủng mở rộng / dịch vụ |
+| nhomBenh | viết tắt tên bệnh | `VGB`, `SOI`, `HG`, `CUM` | Viêm gan B, sởi, ho gà, cúm |
+| hangSanXuat | viết tắt tên hãng | `SAN`, `GSK`, `MSD`, `PFI` | Sanofi, GSK, MSD, Pfizer |
+| coSoYTe | `{TT/TYT}-{quận}-{STT}` | `TT-HC-01`, `TYT-TK-01` | Trung tâm số 1 ở Hải Châu; trạm y tế số 1 ở Thanh Khê |
+| taiKhoan | `{ND/NV}-{STT 5 số}` | `ND-00001`, `NV-00003` | Người dân / nhân viên |
+| hoSoBenhNhan | `{mã tài khoản}-H{STT}` | `ND-00001-H02` | Hồ sơ thứ 2 của tài khoản ND-00001 |
+| vaccine | `{chương trình}-{loại}-{hãng}-{STT}` | `DV-6T1-SAN-01`, `MR-VGB-VAB-01` | Vaccine dịch vụ 6 trong 1 của Sanofi; vaccine TCMR viêm gan B của Vabiotech. Loại = mã bệnh nếu phòng 1 bệnh, `nT1` nếu phòng n bệnh |
+| phacDoTiem / lichTiemChuongTrinh | `{mã vaccine}-M{mũi}` | `DV-6T1-SAN-01-M3` | Mũi 3 của vaccine đó |
+| loVaccine | `{cơ sở}-{vaccine}-{yyMM nhập}-{STT}` | `TT-HC-01-DV-6T1-SAN-01-2611-01` | Lô 6 trong 1 thứ nhất nhập tại TT Hải Châu tháng 11/2026 |
+| khungGio | `{cơ sở}-{yyMMdd}-{HHmm}` | `TT-HC-01-261114-0730` | Khung 7h30 ngày 14/11/2026 tại TT Hải Châu |
+| dotTiemChung | `DOT-{cơ sở}-{yyMM bắt đầu}-{STT}` | `DOT-TYT-TK-01-2611-01` | Đợt TCMR thứ 1 tháng 11/2026 ở TYT Thanh Khê |
+| phieuDangKy | `PDK-{DV/MR}-{yyMMdd}-{STT 3 số}` | `PDK-DV-261113-003` | Phiếu dịch vụ thứ 3 đặt ngày 13/11/2026 (cũng là **số đơn**) |
+| chiTietPhieuDangKy | `{mã phiếu}-{mã vaccine}` | `PDK-DV-261113-003-DV-TH-SAN-01` | Mũi Typhim Vi trong phiếu đó |
+| thanhToan | `{mã phiếu}-{VNP/TM/CK/THE}-{lần}` | `PDK-DV-261113-003-TM-1` | Lần thu tiền mặt thứ 1 của phiếu |
+| hoaDon | `HD-{yyMMdd}-{STT}` | `HD-261113-001` | Hóa đơn thứ 1 ngày 13/11/2026 (cũng là **số hóa đơn**) |
+| khamSangLoc | `{mã phiếu}-KSL-{lần}` | `PDK-DV-261113-003-KSL-1` | Lần khám sàng lọc thứ 1 của phiếu |
+| lichSuTiem | `{mã hồ sơ}-{mã vaccine}-M{mũi}` | `ND-00001-H01-DV-TH-SAN-01-M1` | Hồ sơ đó đã tiêm mũi 1 Typhim Vi |
+| theoDoiSauTiem | `{mã lịch sử}-TD` | `ND-00001-H01-DV-TH-SAN-01-M1-TD` | Theo dõi sau mũi tiêm đó |
+| thongBao | `TB-{loại}-{yyMMdd}-{STT}` | `TB-DUYET-261113-0001` | Loại: NHAC, MOI, DUYET, DANDO, PHIEU, HOTRO, HT |
+| cuocTroChuyen / tinNhan | `CHAT-{yyMMdd}-{STT}` / `{mã cuộc}-{ND/AI/NV}-{STT}` | `CHAT-261113-002-AI-005` | Tin thứ 5 trong cuộc, do AI gửi |
+| ketQuaGoiYLich | `{mã hồ sơ}-GY-{yyMMdd}-{STT}` | `ND-00001-H02-GY-261113-01` | Lần gợi ý lịch đầu tiên trong ngày cho hồ sơ |
+| taiLieuAi / cauHinhAi | `TL-{PL/YK/VC/FAQ}-{STT}` / `AI-{STT}` | `TL-FAQ-004`, `AI-01` | Tài liệu AI loại FAQ thứ 4; cấu hình AI số 1 |
+| xacThucOtp / refreshToken | `OTP-{yyMMdd}-{STT}` / `RT-{yyMMdd}-{STT}` | `OTP-261113-0012` | Mã kỹ thuật, không hiển thị cho người dùng |
 
 ## 1. Xác thực & tài khoản
 

@@ -59,7 +59,7 @@ public class NhacLichService(IAppDbContext db, IThongBaoService thongBaoService)
         if (hen.Count == 0) return 0;
 
         // Mỗi mũi đã tiêm (1 chi tiết phiếu ứng với 1 vắc xin) chỉ nhắc 1 lần: so theo (phiếu, tiêu đề chứa mũi + vắc xin)
-        var maPhieu = hen.Select(h => (Guid?)h.MaPhieu).Distinct().ToList();
+        var maPhieu = hen.Select(h => (string?)h.MaPhieu).Distinct().ToList();
         var daNhac = (await db.ThongBao
                 .Where(t => maPhieu.Contains(t.MaPhieu) && t.LoaiThongBao == LoaiThongBao.NhacLichTiem)
                 .Select(t => new { t.MaPhieu, t.TieuDe })

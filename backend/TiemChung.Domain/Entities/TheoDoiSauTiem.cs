@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng TheoDoiSauTiem (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class TheoDoiSauTiem
 {
-    public Guid MaTheoDoi { get; set; }
-    public Guid MaLichSu { get; set; }
-    public Guid MaNguoiTheoDoi { get; set; }
+    public string MaTheoDoi { get; set; } = null!;
+    public string MaLichSu { get; set; } = null!;
+    public string MaNguoiTheoDoi { get; set; } = null!;
     public DateTime ThoiGianBatDau { get; set; }
     public DateTime? ThoiGianKetThuc { get; set; }
     public bool CoPhanUng { get; set; }

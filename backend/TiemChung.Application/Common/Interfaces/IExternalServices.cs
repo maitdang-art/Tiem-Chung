@@ -12,7 +12,7 @@ public record AccessToken(string Token, DateTime HetHan);
 
 public interface ITokenService
 {
-    AccessToken TaoAccessToken(Guid maTaiKhoan, string hoTen, string vaiTro, Guid? maCoSo);
+    AccessToken TaoAccessToken(string maTaiKhoan, string hoTen, string vaiTro, string? maCoSo);
 }
 
 public interface IEmailSender
@@ -23,15 +23,15 @@ public interface IEmailSender
 /// <summary>Đẩy sự kiện thời gian thực tới trình duyệt qua SignalR (hub /hubs/app).</summary>
 public interface IRealtimeNotifier
 {
-    Task GuiChoTaiKhoanAsync(Guid maTaiKhoan, string suKien, object duLieu);
+    Task GuiChoTaiKhoanAsync(string maTaiKhoan, string suKien, object duLieu);
     Task GuiChoNhomAsync(string nhom, string suKien, object duLieu);
 }
 
 /// <summary>Tên nhóm SignalR dùng chung.</summary>
 public static class NhomRealtime
 {
-    public static string TaiKhoan(Guid ma) => $"tk:{ma}";
-    public static string CuocTroChuyen(Guid ma) => $"chat:{ma}";
+    public static string TaiKhoan(string ma) => $"tk:{ma}";
+    public static string CuocTroChuyen(string ma) => $"chat:{ma}";
     /// <summary>Nhân viên tư vấn (lễ tân) – nhận yêu cầu "Gặp nhân viên".</summary>
     public const string NhanVienTuVan = "nhan-vien-tu-van";
 }

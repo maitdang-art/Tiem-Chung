@@ -19,7 +19,7 @@ public class VaccineQuanTamService(IAppDbContext db, ICurrentUser currentUser) :
             .ToListAsync(ct);
     }
 
-    public async Task<bool> DoiTrangThaiAsync(Guid maVaccine, CancellationToken ct = default)
+    public async Task<bool> DoiTrangThaiAsync(string maVaccine, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var daCo = await db.VaccineQuanTam.FirstOrDefaultAsync(x => x.MaTaiKhoan == ma && x.MaVaccine == maVaccine, ct);

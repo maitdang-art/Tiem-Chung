@@ -22,16 +22,16 @@ public class JwtTokenService(IOptions<JwtOptions> options) : ITokenService
 
     private readonly JwtOptions _opt = options.Value;
 
-    public AccessToken TaoAccessToken(Guid maTaiKhoan, string hoTen, string vaiTro, Guid? maCoSo)
+    public AccessToken TaoAccessToken(string maTaiKhoan, string hoTen, string vaiTro, string? maCoSo)
     {
         var hetHan = DateTime.UtcNow.AddMinutes(_opt.AccessTokenPhut);
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, maTaiKhoan.ToString()),
+            new(JwtRegisteredClaimNames.Sub, maTaiKhoan),
             new(JwtRegisteredClaimNames.Name, hoTen),
             new(ClaimVaiTro, vaiTro),
         };
-        if (maCoSo is { } coSo) claims.Add(new Claim(ClaimCoSo, coSo.ToString()));
+        if (maCoSo is { } coSo) claims.Add(new Claim(ClaimCoSo, coSo));
 
         var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {

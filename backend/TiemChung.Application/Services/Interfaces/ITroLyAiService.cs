@@ -11,8 +11,8 @@ public interface ITroLyAiService
 {
     /// <summary>Trả lời tin nhắn cuối (của người dùng) trong <paramref name="hoiThoai"/>.</summary>
     /// <param name="maHoSo">Hồ sơ đang gắn với cuộc trò chuyện (đã kiểm tra quyền) – để đưa lịch tiêm vào ngữ cảnh.</param>
-    Task<string> TraLoiAsync(Guid? maHoSo, IReadOnlyList<AiTinNhan> hoiThoai, CancellationToken ct = default);
+    Task<string> TraLoiAsync(string? maHoSo, IReadOnlyList<AiTinNhan> hoiThoai, CancellationToken ct = default);
 
     /// <summary>Giải thích kết quả Rule Engine của một hồ sơ cho phụ huynh.</summary>
-    Task<string> GiaiThichLichAsync(Guid maHoSo, IReadOnlyList<MuiTiemDeXuatResponse> lich, CancellationToken ct = default);
+    Task<string> GiaiThichLichAsync(string maHoSo, IReadOnlyList<MuiTiemDeXuatResponse> lich, CancellationToken ct = default);
 }

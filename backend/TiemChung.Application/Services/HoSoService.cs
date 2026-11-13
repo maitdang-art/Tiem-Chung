@@ -22,10 +22,10 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         return ds.Select(ToResponse).ToList();
     }
 
-    public async Task<HoSoResponse> LayAsync(Guid maHoSo, CancellationToken ct = default) =>
+    public async Task<HoSoResponse> LayAsync(string maHoSo, CancellationToken ct = default) =>
         ToResponse(await TimCoQuyenAsync(maHoSo, ct));
 
-    public async Task<Guid> TaoAsync(LuuHoSoRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(LuuHoSoRequest request, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         KiemTraNgaySinh(request.NgaySinh);
@@ -40,7 +40,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         return hoSo.MaHoSo;
     }
 
-    public async Task CapNhatAsync(Guid maHoSo, LuuHoSoRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maHoSo, LuuHoSoRequest request, CancellationToken ct = default)
     {
         var hoSo = await TimCoQuyenAsync(maHoSo, ct);
         KiemTraNgaySinh(request.NgaySinh);
@@ -48,7 +48,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maHoSo, CancellationToken ct = default)
+    public async Task XoaAsync(string maHoSo, CancellationToken ct = default)
     {
         var hoSo = await TimCoQuyenAsync(maHoSo, ct);
         if (await db.PhieuDangKy.AnyAsync(p => p.MaHoSo == maHoSo, ct) || await db.LichSuTiem.AnyAsync(l => l.MaHoSo == maHoSo, ct))
@@ -59,7 +59,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<List<MuiDaTiemResponse>> SoTiemAsync(Guid maHoSo, CancellationToken ct = default)
+    public async Task<List<MuiDaTiemResponse>> SoTiemAsync(string maHoSo, CancellationToken ct = default)
     {
         await KiemTraQuyenAsync(maHoSo, ct);
         return await db.LichSuTiem.Where(l => l.MaHoSo == maHoSo)
@@ -71,7 +71,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
             .ToListAsync(ct);
     }
 
-    public async Task<List<MuiTiemDeXuatResponse>> LichDeXuatAsync(Guid maHoSo, CancellationToken ct = default)
+    public async Task<List<MuiTiemDeXuatResponse>> LichDeXuatAsync(string maHoSo, CancellationToken ct = default)
     {
         await KiemTraQuyenAsync(maHoSo, ct);
         var tcmr = await ruleEngine.LichTcmrAsync(maHoSo, ct: ct);
@@ -79,11 +79,11 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         return [.. tcmr, .. dichVu];
     }
 
-    public async Task KiemTraQuyenAsync(Guid maHoSo, CancellationToken ct = default) => await TimCoQuyenAsync(maHoSo, ct);
+    public async Task KiemTraQuyenAsync(string maHoSo, CancellationToken ct = default) => await TimCoQuyenAsync(maHoSo, ct);
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<HoSoBenhNhan> TimCoQuyenAsync(Guid maHoSo, CancellationToken ct)
+    private async Task<HoSoBenhNhan> TimCoQuyenAsync(string maHoSo, CancellationToken ct)
     {
         var hoSo = await db.HoSoBenhNhan.FirstOrDefaultAsync(h => h.MaHoSo == maHoSo, ct);
         var laChuHoSo = hoSo?.MaTaiKhoan == currentUser.Id;

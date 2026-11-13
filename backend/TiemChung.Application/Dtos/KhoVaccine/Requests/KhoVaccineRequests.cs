@@ -6,8 +6,8 @@ namespace TiemChung.Application.Dtos.KhoVaccine.Requests;
 /// <summary>Lọc lô vaccine: Filter khớp số lô hoặc tên vaccine.</summary>
 public class KhoVaccineQuery : BaseQuery
 {
-    public Guid? MaCoSo { get; set; }
-    public Guid? MaVaccine { get; set; }
+    public string? MaCoSo { get; set; }
+    public string? MaVaccine { get; set; }
 
     /// <summary>Chỉ lô còn hàng và hết hạn trong vòng 30 ngày tới.</summary>
     public bool? SapHetHan { get; set; }
@@ -17,8 +17,8 @@ public class KhoVaccineQuery : BaseQuery
 }
 
 public record NhapLoRequest(
-    [Required(ErrorMessage = "Chọn vaccine.")] Guid MaVaccine,
-    [Required(ErrorMessage = "Chọn cơ sở y tế.")] Guid MaCoSo,
+    [Required(ErrorMessage = "Chọn vaccine.")] string MaVaccine,
+    [Required(ErrorMessage = "Chọn cơ sở y tế.")] string MaCoSo,
     [Required(ErrorMessage = "Nhập số lô."), StringLength(50)] string SoLo,
     DateOnly? NgaySanXuat,
     [Required(ErrorMessage = "Chọn hạn sử dụng.")] DateOnly HanSuDung,

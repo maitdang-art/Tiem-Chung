@@ -8,19 +8,19 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IQuanLyTaiKhoanService
 {
     Task<BasePaginationResponse<TaiKhoanResponse>> LayDanhSachAsync(TaiKhoanQuery query, CancellationToken ct = default);
-    Task<TaiKhoanResponse> LayAsync(Guid maTaiKhoan, CancellationToken ct = default);
+    Task<TaiKhoanResponse> LayAsync(string maTaiKhoan, CancellationToken ct = default);
 
     /// <summary>Tạo tài khoản nhân viên/quản trị đã kích hoạt; nhân viên bắt buộc gắn cơ sở y tế.</summary>
-    Task<Guid> TaoAsync(TaoTaiKhoanRequest request, CancellationToken ct = default);
+    Task<string> TaoAsync(TaoTaiKhoanRequest request, CancellationToken ct = default);
 
     /// <summary>Cập nhật thông tin và phân quyền; đổi vai trò/cơ sở thì buộc đăng nhập lại.</summary>
-    Task CapNhatAsync(Guid maTaiKhoan, CapNhatTaiKhoanRequest request, CancellationToken ct = default);
+    Task CapNhatAsync(string maTaiKhoan, CapNhatTaiKhoanRequest request, CancellationToken ct = default);
 
     /// <summary>Khóa tài khoản và hủy mọi phiên đăng nhập (refresh token).</summary>
-    Task KhoaAsync(Guid maTaiKhoan, CancellationToken ct = default);
+    Task KhoaAsync(string maTaiKhoan, CancellationToken ct = default);
 
-    Task MoKhoaAsync(Guid maTaiKhoan, CancellationToken ct = default);
+    Task MoKhoaAsync(string maTaiKhoan, CancellationToken ct = default);
 
     /// <summary>Đặt mật khẩu mới và hủy mọi phiên đăng nhập.</summary>
-    Task DatLaiMatKhauAsync(Guid maTaiKhoan, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct = default);
+    Task DatLaiMatKhauAsync(string maTaiKhoan, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct = default);
 }

@@ -5,7 +5,7 @@ public class ThongKeQuery
 {
     public DateOnly? TuNgay { get; set; }
     public DateOnly? DenNgay { get; set; }
-    public Guid? MaCoSo { get; set; }
+    public string? MaCoSo { get; set; }
 }
 
 /// <summary>Một cặp nhãn – số lượng (trạng thái phiếu, loại chương trình, mức độ phản ứng…).</summary>
@@ -13,7 +13,7 @@ public record SoLuongTheoNhom(string Nhom, int SoLuong);
 
 public record MuiTiemTheoNgay(DateOnly Ngay, int SoMui);
 
-public record TopVaccine(Guid MaVaccine, string TenVaccine, int SoMui);
+public record TopVaccine(string MaVaccine, string TenVaccine, int SoMui);
 
 public record DoanhThuResponse(decimal TongThu, decimal TongHoan, decimal DoanhThu);
 

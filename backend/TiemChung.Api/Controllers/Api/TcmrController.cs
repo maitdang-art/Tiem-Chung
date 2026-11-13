@@ -24,19 +24,19 @@ public class TcmrController(IDangKyTcmrService dangKyTcmrService, ILichTcmrServi
     public async Task<ApiResponse<List<LichTcmrResponse>>> LichQuocGia(CancellationToken ct) =>
         ApiResponse<List<LichTcmrResponse>>.Ok(await lichTcmrService.LayDanhSachAsync(ct));
 
-    [HttpGet("dot/{id:guid}/ho-so")]
-    public async Task<ApiResponse<List<HoSoTrongDotResponse>>> HoSoTrongDot(Guid id, CancellationToken ct) =>
+    [HttpGet("dot/{id}/ho-so")]
+    public async Task<ApiResponse<List<HoSoTrongDotResponse>>> HoSoTrongDot(string id, CancellationToken ct) =>
         ApiResponse<List<HoSoTrongDotResponse>>.Ok(await dangKyTcmrService.LayHoSoTrongDotAsync(id, ct));
 
-    [HttpPost("dot/{id:guid}/dang-ky")]
-    public async Task<ApiResponse<KetQuaDangKyTcmrResponse>> DangKy(Guid id, DangKyDotRequest request, CancellationToken ct)
+    [HttpPost("dot/{id}/dang-ky")]
+    public async Task<ApiResponse<KetQuaDangKyTcmrResponse>> DangKy(string id, DangKyDotRequest request, CancellationToken ct)
     {
         var ketQua = await dangKyTcmrService.DangKyAsync(id, request, ct);
         return ApiResponse<KetQuaDangKyTcmrResponse>.Ok(ketQua, $"Đăng ký thành công – số phiếu {ketQua.SoDon}");
     }
 
-    [HttpPut("phieu/{id:guid}/huy")]
-    public async Task<ApiResponse<bool>> Huy(Guid id, HuyDangKyRequest request, CancellationToken ct)
+    [HttpPut("phieu/{id}/huy")]
+    public async Task<ApiResponse<bool>> Huy(string id, HuyDangKyRequest request, CancellationToken ct)
     {
         await dangKyTcmrService.HuyAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã hủy đăng ký");

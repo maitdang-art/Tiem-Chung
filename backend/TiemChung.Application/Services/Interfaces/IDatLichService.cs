@@ -10,7 +10,7 @@ public interface IDatLichService
     Task<List<CoSoDatLichResponse>> LayCoSoConChoAsync(CancellationToken ct = default);
 
     /// <summary>Khung giờ (kể cả đã đầy, ConLai = 0) của một cơ sở trong khoảng ngày, chỉ từ ngày mai trở đi.</summary>
-    Task<List<KhungGioTrongResponse>> LayKhungGioAsync(Guid maCoSo, KhungGioTrongQuery query, CancellationToken ct = default);
+    Task<List<KhungGioTrongResponse>> LayKhungGioAsync(string maCoSo, KhungGioTrongQuery query, CancellationToken ct = default);
 
     /// <summary>
     /// Tạo phiếu CHO_DUYET từ các vaccine trong giỏ của một hồ sơ: Rule Engine kiểm tra lại theo ngày hẹn, giữ chỗ khung giờ

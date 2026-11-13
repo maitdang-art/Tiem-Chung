@@ -23,7 +23,7 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
             .ToListAsync(ct);
     }
 
-    public async Task<List<HoSoTrongDotResponse>> LayHoSoTrongDotAsync(Guid maDot, CancellationToken ct = default)
+    public async Task<List<HoSoTrongDotResponse>> LayHoSoTrongDotAsync(string maDot, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var dot = await TimDotDangMoAsync(maDot, ct);
@@ -59,7 +59,7 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
         return ketQua;
     }
 
-    public async Task<KetQuaDangKyTcmrResponse> DangKyAsync(Guid maDot, DangKyDotRequest request, CancellationToken ct = default)
+    public async Task<KetQuaDangKyTcmrResponse> DangKyAsync(string maDot, DangKyDotRequest request, CancellationToken ct = default)
     {
         await hoSoService.KiemTraQuyenAsync(request.MaHoSo, ct);
         var hoSo = await db.HoSoBenhNhan.FirstAsync(h => h.MaHoSo == request.MaHoSo, ct);
@@ -81,7 +81,7 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = dot.MaCoSo, MaDot = dot.MaDot,
-            SoDon = MaHienThi.Tao(TcmrConstants.TienToSoDon), TongTien = 0,
+            TongTien = 0,
             TrangThai = TrangThaiPhieu.DaDuyet, TrangThaiThanhToan = TrangThaiThanhToanPhieu.MienPhi,
             NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
         };
@@ -96,7 +96,7 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
         return new KetQuaDangKyTcmrResponse(phieu.MaPhieu, phieu.SoDon);
     }
 
-    public async Task HuyAsync(Guid maPhieu, HuyDangKyRequest request, CancellationToken ct = default)
+    public async Task HuyAsync(string maPhieu, HuyDangKyRequest request, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var phieu = await db.PhieuDangKy.Include(p => p.Dot).Include(p => p.DsChiTietPhieuDangKy)
@@ -116,7 +116,7 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<DotTiemChung> TimDotDangMoAsync(Guid maDot, CancellationToken ct)
+    private async Task<DotTiemChung> TimDotDangMoAsync(string maDot, CancellationToken ct)
     {
         var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).ThenInclude(v => v.Vaccine)
                       .FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
@@ -129,13 +129,13 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
     /// Khóa dòng đợt tới hết giao dịch (UPDATE giữ khóa dòng) để hai người đăng ký cùng lúc
     /// không vượt số lượng tối đa của đợt hoặc số liều được cấp.
     /// </summary>
-    private Task KhoaDotAsync(Guid maDot, CancellationToken ct) =>
+    private Task KhoaDotAsync(string maDot, CancellationToken ct) =>
         db.DotTiemChung.Where(d => d.MaDot == maDot)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.SoLuongToiDa, d => d.SoLuongToiDa), ct);
 
     /// <summary>Mỗi vắc xin chọn phải có trong đợt, còn liều và đang đến hạn với hồ sơ theo Rule Engine.</summary>
     private async Task<List<MuiCoTheTiemResponse>> ChonMuiAsync(
-        DotTiemChung dot, HoSoBenhNhan hoSo, List<Guid> maVaccine, CancellationToken ct)
+        DotTiemChung dot, HoSoBenhNhan hoSo, List<string> maVaccine, CancellationToken ct)
     {
         var coTheTiem = await dieuKien.MuiCoTheTiemAsync(hoSo.MaHoSo, dot, ct);
         var daDung = await db.DemLieuDaDangKyAsync(dot.MaDot, ct);

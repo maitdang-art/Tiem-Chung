@@ -8,7 +8,7 @@ namespace TiemChung.Application.Dtos.QuanLyPhieu;
 /// <summary>Bộ lọc danh sách phiếu của quản trị viên (Filter: số đơn / SĐT người đặt / tên người tiêm).</summary>
 public class QuanLyPhieuQuery : BaseQuery
 {
-    public Guid? MaCoSo { get; set; }
+    public string? MaCoSo { get; set; }
     public string? TrangThai { get; set; }
     public string? TrangThaiThanhToan { get; set; }
     /// <summary>DICH_VU | TCMR</summary>
@@ -19,7 +19,7 @@ public class QuanLyPhieuQuery : BaseQuery
 }
 
 public record PhieuQuanTriResponse(
-    Guid MaPhieu, string SoDon, string LoaiPhieu, string HoTenNguoiTiem, string TenNguoiDat, string SdtNguoiDat,
+    string MaPhieu, string SoDon, string LoaiPhieu, string HoTenNguoiTiem, string TenNguoiDat, string SdtNguoiDat,
     string TenCoSo, DateOnly NgayHen, decimal TongTien, decimal DaThu, decimal DaHoan, string TrangThai, string TrangThaiThanhToan,
     DateTime NgayTao);
 

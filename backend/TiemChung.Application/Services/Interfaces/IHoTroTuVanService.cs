@@ -10,12 +10,12 @@ public interface IHoTroTuVanService
     Task<BasePaginationResponse<CuocTroChuyenResponse>> LayDanhSachAsync(CuocTroChuyenQuery query, CancellationToken ct = default);
 
     /// <summary>Toàn bộ lịch sử, gồm cả phần người dân đã chat với AI.</summary>
-    Task<ChiTietCuocTroChuyenResponse> LayAsync(Guid maCuocTroChuyen, CancellationToken ct = default);
+    Task<ChiTietCuocTroChuyenResponse> LayAsync(string maCuocTroChuyen, CancellationToken ct = default);
 
-    Task<CuocTroChuyenResponse> TiepNhanAsync(Guid maCuocTroChuyen, CancellationToken ct = default);
-    Task<TinNhanResponse> GuiTinNhanAsync(Guid maCuocTroChuyen, GuiTinNhanRequest request, CancellationToken ct = default);
-    Task<CuocTroChuyenResponse> DongAsync(Guid maCuocTroChuyen, CancellationToken ct = default);
+    Task<CuocTroChuyenResponse> TiepNhanAsync(string maCuocTroChuyen, CancellationToken ct = default);
+    Task<TinNhanResponse> GuiTinNhanAsync(string maCuocTroChuyen, GuiTinNhanRequest request, CancellationToken ct = default);
+    Task<CuocTroChuyenResponse> DongAsync(string maCuocTroChuyen, CancellationToken ct = default);
 
     /// <summary>Đánh dấu đã đọc các tin của người dân.</summary>
-    Task DanhDauDaDocAsync(Guid maCuocTroChuyen, CancellationToken ct = default);
+    Task DanhDauDaDocAsync(string maCuocTroChuyen, CancellationToken ct = default);
 }

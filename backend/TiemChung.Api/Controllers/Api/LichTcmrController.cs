@@ -18,18 +18,18 @@ public class LichTcmrController(ILichTcmrService lichTcmrService) : ControllerBa
         ApiResponse<List<LichTcmrResponse>>.Ok(await lichTcmrService.LayDanhSachAsync(ct));
 
     [HttpPost]
-    public async Task<ApiResponse<Guid>> Tao(LuuLichTcmrRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await lichTcmrService.TaoAsync(request, ct), "Đã thêm mũi tiêm vào lịch TCMR");
+    public async Task<ApiResponse<string>> Tao(LuuLichTcmrRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await lichTcmrService.TaoAsync(request, ct), "Đã thêm mũi tiêm vào lịch TCMR");
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, LuuLichTcmrRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, LuuLichTcmrRequest request, CancellationToken ct)
     {
         await lichTcmrService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật lịch TCMR");
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid id, CancellationToken ct)
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse<bool>> Xoa(string id, CancellationToken ct)
     {
         await lichTcmrService.XoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa mũi tiêm khỏi lịch TCMR");

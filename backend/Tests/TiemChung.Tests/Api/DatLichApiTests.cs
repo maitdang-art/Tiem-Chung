@@ -22,7 +22,7 @@ public class DatLichApiTests(ApiTestFactory factory) : IClassFixture<ApiTestFact
         var client = await factory.ClientDaDangNhapAsync("0900000005");
         var hoSo = (await client.GetFromJsonAsync<ApiResponse<List<HoSoResponse>>>("/api/ho-so"))!.Data!
             .First(h => h.QuanHe == QuanHe.BanThan);
-        Guid maVaccine;
+        string maVaccine;
         using (var scope = factory.Services.CreateScope())
             maVaccine = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Vaccine
                 .Where(v => v.TenVaccine.StartsWith("Vaxigrip")).Select(v => v.MaVaccine).FirstAsync();

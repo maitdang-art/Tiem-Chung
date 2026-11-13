@@ -20,7 +20,7 @@ public class QuanLyKhoServiceTests : ServiceTestBase
     }
 
     /// <summary>Cơ sở riêng cho mỗi test để số liệu kho không bị lẫn.</summary>
-    private async Task<Guid> TaoCoSoAsync()
+    private async Task<string> TaoCoSoAsync()
     {
         var coSo = new CoSoYTe { TenCoSo = $"Kho {Guid.NewGuid():N}", DiaChi = "Đà Nẵng", QuanHuyen = "Sơn Trà", TrangThai = true };
         Db.CoSoYTe.Add(coSo);
@@ -28,7 +28,7 @@ public class QuanLyKhoServiceTests : ServiceTestBase
         return coSo.MaCoSo;
     }
 
-    private NhapLoRequest Request(Guid maCoSo, string soLo = "LOT-TEST", int hanConNgay = 365, int soLuong = 100) => new(
+    private NhapLoRequest Request(string maCoSo, string soLo = "LOT-TEST", int hanConNgay = 365, int soLuong = 100) => new(
         TimVaccine("Varivax").MaVaccine, maCoSo, soLo, GioVietNam.Today.AddMonths(-1), GioVietNam.Today.AddDays(hanConNgay), null,
         NguonCap.Mua, soLuong, "Lọ 1 liều", 1);
 

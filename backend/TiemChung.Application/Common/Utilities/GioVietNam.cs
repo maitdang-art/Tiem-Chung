@@ -23,9 +23,3 @@ public static class GioVietNam
         DateTime.SpecifyKind(ngay.ToDateTime(gio) - Lech, DateTimeKind.Utc);
 }
 
-/// <summary>Sinh mã dễ đọc cho người dân: TC20261105-0012, HD20261105-0003…</summary>
-public static class MaHienThi
-{
-    public static string Tao(string tienTo) =>
-        $"{tienTo}{GioVietNam.Now:yyyyMMdd}-{Random.Shared.Next(0, 10000):D4}{Random.Shared.Next(0, 100):D2}";
-}

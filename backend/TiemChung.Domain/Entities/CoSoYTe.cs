@@ -3,7 +3,7 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng CoSoYTe (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class CoSoYTe
 {
-    public Guid MaCoSo { get; set; }
+    public string MaCoSo { get; set; } = null!;
     public string TenCoSo { get; set; } = null!;
     public string DiaChi { get; set; } = null!;
     public string QuanHuyen { get; set; } = null!;

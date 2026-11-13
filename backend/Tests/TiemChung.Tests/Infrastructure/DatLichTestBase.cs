@@ -49,7 +49,7 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = khungGio.MaCoSo, MaKhungGio = khungGio.MaKhungGio,
-            SoDon = $"TEST-{Guid.NewGuid():N}"[..20], TongTien = vaccine.Gia, TrangThai = trangThai,
+            TongTien = vaccine.Gia, TrangThai = trangThai,
             TrangThaiThanhToan = trangThaiThanhToan, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
             DsChiTietPhieuDangKy =
             [
@@ -71,7 +71,7 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = dot.MaCoSo, MaDot = dot.MaDot,
-            SoDon = $"TEST-{Guid.NewGuid():N}"[..20], TongTien = 0, TrangThai = TrangThaiPhieu.DaDuyet,
+            TongTien = 0, TrangThai = TrangThaiPhieu.DaDuyet,
             TrangThaiThanhToan = TrangThaiThanhToanPhieu.MienPhi, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
             DsChiTietPhieuDangKy =
             [
@@ -83,10 +83,10 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
         return phieu;
     }
 
-    protected Task<KhungGio> DocKhungGioAsync(Guid maKhungGio) =>
+    protected Task<KhungGio> DocKhungGioAsync(string maKhungGio) =>
         Db.KhungGio.AsNoTracking().FirstAsync(k => k.MaKhungGio == maKhungGio);
 
-    protected Task<PhieuDangKy> DocPhieuAsync(Guid maPhieu) =>
+    protected Task<PhieuDangKy> DocPhieuAsync(string maPhieu) =>
         Db.PhieuDangKy.AsNoTracking().Include(p => p.DsChiTietPhieuDangKy).Include(p => p.DsThanhToan)
             .FirstAsync(p => p.MaPhieu == maPhieu);
 }

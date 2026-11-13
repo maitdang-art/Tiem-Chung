@@ -50,7 +50,7 @@ internal static class DotTiemQuyTac
             .Select(v => new DotVaccineResponse(v.MaVaccine, v.Vaccine.TenVaccine, v.SoLuongCap)).ToList());
 
     /// <summary>Số mũi đã đăng ký (phiếu còn hiệu lực, chi tiết chưa hủy) theo từng vắc xin của đợt.</summary>
-    public static async Task<Dictionary<Guid, int>> DemLieuDaDangKyAsync(this IAppDbContext db, Guid maDot, CancellationToken ct) =>
+    public static async Task<Dictionary<string, int>> DemLieuDaDangKyAsync(this IAppDbContext db, string maDot, CancellationToken ct) =>
         (await db.ChiTietPhieuDangKy
             .Where(c => c.Phieu.MaDot == maDot && TrangThaiPhieu.ConHieuLuc.Contains(c.Phieu.TrangThai)
                         && c.TrangThai != TrangThaiChiTiet.DaHuy)

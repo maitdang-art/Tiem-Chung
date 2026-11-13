@@ -10,10 +10,10 @@ public interface IDangKyTcmrService
     Task<List<DotTiemResponse>> LayDotDangMoAsync(CancellationToken ct = default);
 
     /// <summary>Từng hồ sơ của tôi với đợt: mũi tiêm được, phiếu đã đăng ký, lý do không đủ điều kiện.</summary>
-    Task<List<HoSoTrongDotResponse>> LayHoSoTrongDotAsync(Guid maDot, CancellationToken ct = default);
+    Task<List<HoSoTrongDotResponse>> LayHoSoTrongDotAsync(string maDot, CancellationToken ct = default);
 
-    Task<KetQuaDangKyTcmrResponse> DangKyAsync(Guid maDot, DangKyDotRequest request, CancellationToken ct = default);
+    Task<KetQuaDangKyTcmrResponse> DangKyAsync(string maDot, DangKyDotRequest request, CancellationToken ct = default);
 
     /// <summary>Hủy phiếu TCMR của tôi trước ngày diễn ra đợt.</summary>
-    Task HuyAsync(Guid maPhieu, HuyDangKyRequest request, CancellationToken ct = default);
+    Task HuyAsync(string maPhieu, HuyDangKyRequest request, CancellationToken ct = default);
 }

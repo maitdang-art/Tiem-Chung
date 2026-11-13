@@ -18,7 +18,7 @@ public class ChuongTrinhService(IAppDbContext db) : IChuongTrinhService
                 c.CoQuanBanHanh, c.MoTa, c.TrangThai, c.DsVaccine.Count, c.DsLichTiemChuongTrinh.Count))
             .ToListAsync(ct);
 
-    public async Task CapNhatAsync(Guid maChuongTrinh, CapNhatChuongTrinhRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maChuongTrinh, CapNhatChuongTrinhRequest request, CancellationToken ct = default)
     {
         var chuongTrinh = await db.ChuongTrinhTiemChung.FirstOrDefaultAsync(c => c.MaChuongTrinh == maChuongTrinh, ct)
                           ?? throw new NotFoundException("Không tìm thấy chương trình tiêm chủng.");

@@ -111,6 +111,6 @@ public class QuanTriAiServiceTests : ServiceTestBase
     public async Task CapNhat_CauHinhKhongTonTai_BaoKhongTimThay()
     {
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            _cauHinh.CapNhatAsync(Guid.NewGuid(), new LuuCauHinhAiRequest("X", "claude-opus-5-5", "P", 0.2m)));
+            _cauHinh.CapNhatAsync("KHONG-TON-TAI", new LuuCauHinhAiRequest("X", "claude-opus-5-5", "P", 0.2m)));
     }
 }

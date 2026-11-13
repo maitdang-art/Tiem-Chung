@@ -73,7 +73,7 @@ public class GioTiemService(IAppDbContext db, ICurrentUser currentUser, IHoSoSer
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maHoSo, Guid maVaccine, CancellationToken ct = default)
+    public async Task XoaAsync(string maHoSo, string maVaccine, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var soDong = await db.DanhSachDangKy.Where(x => x.MaTaiKhoan == ma && x.MaHoSo == maHoSo && x.MaVaccine == maVaccine)
@@ -87,7 +87,7 @@ public class GioTiemService(IAppDbContext db, ICurrentUser currentUser, IHoSoSer
     /// Rule Engine kiểm tra nếu tiêm từ ngày mai. Nếu chỉ vướng thời điểm (chưa đủ tuổi, chưa đủ khoảng cách mũi) và ngày sớm nhất
     /// còn trong khoảng đặt lịch được thì vẫn cho vào giỏ – người dân chọn ngày hẹn từ ngày đó trở đi.
     /// </summary>
-    private async Task KiemTraDieuKienTiemAsync(Guid maHoSo, Guid maVaccine, CancellationToken ct)
+    private async Task KiemTraDieuKienTiemAsync(string maHoSo, string maVaccine, CancellationToken ct)
     {
         var homNay = GioVietNam.Today;
         var ketQua = await ruleEngine.KiemTraAsync(maHoSo, maVaccine, homNay.AddDays(1), ct);

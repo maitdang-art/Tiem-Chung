@@ -12,9 +12,9 @@ namespace TiemChung.Api.Controllers.Api;
 [Route("api/thanh-toan-online")]
 public class ThanhToanOnlineController(IThanhToanOnlineService thanhToanService) : ControllerBase
 {
-    [HttpPost("{maPhieu:guid}")]
+    [HttpPost("{maPhieu}")]
     [Authorize(Roles = VaiTros.NguoiDan)]
-    public async Task<ApiResponse<TaoThanhToanResponse>> Tao(Guid maPhieu, CancellationToken ct)
+    public async Task<ApiResponse<TaoThanhToanResponse>> Tao(string maPhieu, CancellationToken ct)
     {
         var ip = HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "127.0.0.1";
         return ApiResponse<TaoThanhToanResponse>.Ok(await thanhToanService.TaoAsync(maPhieu, ip, ct), "Đang chuyển sang cổng thanh toán");

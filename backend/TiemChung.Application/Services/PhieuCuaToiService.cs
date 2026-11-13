@@ -41,7 +41,7 @@ public class PhieuCuaToiService(
             .ToPageAsync(query, ct);
     }
 
-    public async Task<PhieuChiTietResponse> LayChiTietAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<PhieuChiTietResponse> LayChiTietAsync(string maPhieu, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var phieu = await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu && p.MaTaiKhoan == ma)
@@ -80,7 +80,7 @@ public class PhieuCuaToiService(
         };
     }
 
-    public async Task HuyAsync(Guid maPhieu, HuyPhieuRequest request, CancellationToken ct = default)
+    public async Task HuyAsync(string maPhieu, HuyPhieuRequest request, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var phieu = await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu && p.MaTaiKhoan == ma)
@@ -118,7 +118,7 @@ public class PhieuCuaToiService(
         await tx.CommitAsync(ct);
     }
 
-    public async Task DoiLichHenAsync(Guid maPhieu, DoiLichHenRequest request, CancellationToken ct = default)
+    public async Task DoiLichHenAsync(string maPhieu, DoiLichHenRequest request, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var phieu = await db.PhieuDangKy.Include(p => p.DsChiTietPhieuDangKy)

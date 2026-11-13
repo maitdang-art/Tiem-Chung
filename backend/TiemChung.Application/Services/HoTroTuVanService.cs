@@ -39,7 +39,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
             .ToPageAsync(query, ct);
     }
 
-    public async Task<ChiTietCuocTroChuyenResponse> LayAsync(Guid maCuocTroChuyen, CancellationToken ct = default)
+    public async Task<ChiTietCuocTroChuyenResponse> LayAsync(string maCuocTroChuyen, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, ct);
         return new ChiTietCuocTroChuyenResponse(
@@ -47,7 +47,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
             await TroChuyenChung.LayTinNhanAsync(db, c.MaCuocTroChuyen, ct));
     }
 
-    public async Task<CuocTroChuyenResponse> TiepNhanAsync(Guid maCuocTroChuyen, CancellationToken ct = default)
+    public async Task<CuocTroChuyenResponse> TiepNhanAsync(string maCuocTroChuyen, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         if (!await db.CuocTroChuyen.AnyAsync(c => c.MaCuocTroChuyen == maCuocTroChuyen && c.CheDo == CheDoChat.NhanVien, ct))
@@ -65,7 +65,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
         return await TroChuyenChung.LayCuocTroChuyenAsync(db, maCuocTroChuyen, true, ct);
     }
 
-    public async Task<TinNhanResponse> GuiTinNhanAsync(Guid maCuocTroChuyen, GuiTinNhanRequest request, CancellationToken ct = default)
+    public async Task<TinNhanResponse> GuiTinNhanAsync(string maCuocTroChuyen, GuiTinNhanRequest request, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, ct);
         if (c.TrangThai != TrangThaiChat.DangHoTro)
@@ -82,7 +82,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
         return phanHoi;
     }
 
-    public async Task<CuocTroChuyenResponse> DongAsync(Guid maCuocTroChuyen, CancellationToken ct = default)
+    public async Task<CuocTroChuyenResponse> DongAsync(string maCuocTroChuyen, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, ct);
         if (c.TrangThai == TrangThaiChat.DaDong) throw new ConflictException("Cuộc trò chuyện đã được đóng.");
@@ -99,7 +99,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
         return await TroChuyenChung.LayCuocTroChuyenAsync(db, c.MaCuocTroChuyen, true, ct);
     }
 
-    public async Task DanhDauDaDocAsync(Guid maCuocTroChuyen, CancellationToken ct = default)
+    public async Task DanhDauDaDocAsync(string maCuocTroChuyen, CancellationToken ct = default)
     {
         var c = await TimAsync(maCuocTroChuyen, ct);
         await db.TinNhan
@@ -107,7 +107,7 @@ public class HoTroTuVanService(IAppDbContext db, ICurrentUser currentUser, IReal
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.DaDoc, true), ct);
     }
 
-    private async Task<CuocTroChuyen> TimAsync(Guid maCuocTroChuyen, CancellationToken ct) =>
+    private async Task<CuocTroChuyen> TimAsync(string maCuocTroChuyen, CancellationToken ct) =>
         await db.CuocTroChuyen.FirstOrDefaultAsync(c => c.MaCuocTroChuyen == maCuocTroChuyen && c.CheDo == CheDoChat.NhanVien, ct)
         ?? throw new NotFoundException("Không tìm thấy yêu cầu tư vấn.");
 }

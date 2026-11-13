@@ -17,8 +17,8 @@ public class VaccineQuanTamController(IVaccineQuanTamService quanTamService) : C
         ApiResponse<List<VaccineQuanTamResponse>>.Ok(await quanTamService.LayCuaToiAsync(ct));
 
     /// <summary>Bật/tắt quan tâm; data = true nếu vaccine đang được quan tâm sau thao tác.</summary>
-    [HttpPost("{maVaccine:guid}")]
-    public async Task<ApiResponse<bool>> DoiTrangThai(Guid maVaccine, CancellationToken ct)
+    [HttpPost("{maVaccine}")]
+    public async Task<ApiResponse<bool>> DoiTrangThai(string maVaccine, CancellationToken ct)
     {
         var dangQuanTam = await quanTamService.DoiTrangThaiAsync(maVaccine, ct);
         return ApiResponse<bool>.Ok(dangQuanTam, dangQuanTam ? "Đã thêm vào vaccine quan tâm" : "Đã bỏ quan tâm vaccine");

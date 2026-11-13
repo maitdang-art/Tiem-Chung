@@ -10,7 +10,7 @@ namespace TiemChung.Application.Services;
 internal static class DieuKienDatLich
 {
     /// <summary>Một vaccine kèm tên các bệnh nó phòng (để phát hiện hai vaccine phòng trùng bệnh).</summary>
-    public record VaccineVaBenh(Guid MaVaccine, string TenVaccine, List<string> Benh);
+    public record VaccineVaBenh(string MaVaccine, string TenVaccine, List<string> Benh);
 
     /// <summary>Cặp vaccine bị trùng: cùng một vaccine, hoặc cùng phòng ít nhất một bệnh.</summary>
     public record CapTrung(VaccineVaBenh Moi, VaccineVaBenh DaCo, List<string> BenhChung);
@@ -24,7 +24,7 @@ internal static class DieuKienDatLich
         && QuyDinhDatLich.PhieuDuocThanhToanOnline.Contains(trangThai);
 
     public static async Task<List<VaccineVaBenh>> LayVaccineVaBenhAsync(
-        this IAppDbContext db, IEnumerable<Guid> dsMaVaccine, CancellationToken ct)
+        this IAppDbContext db, IEnumerable<string> dsMaVaccine, CancellationToken ct)
     {
         var ids = dsMaVaccine.Distinct().ToList();
         return await db.Vaccine.Where(v => ids.Contains(v.MaVaccine))
@@ -33,7 +33,7 @@ internal static class DieuKienDatLich
     }
 
     /// <summary>Vaccine còn đang chờ tiêm trong các phiếu chưa xong (dịch vụ hoặc TCMR) của hồ sơ.</summary>
-    public static async Task<List<VaccineVaBenh>> LayVaccineDangChoTiemAsync(this IAppDbContext db, Guid maHoSo, CancellationToken ct)
+    public static async Task<List<VaccineVaBenh>> LayVaccineDangChoTiemAsync(this IAppDbContext db, string maHoSo, CancellationToken ct)
     {
         var ids = await db.ChiTietPhieuDangKy
             .Where(c => c.Phieu.MaHoSo == maHoSo && QuyDinhDatLich.PhieuDangMo.Contains(c.Phieu.TrangThai)
@@ -56,7 +56,7 @@ internal static class DieuKienDatLich
 
     /// <summary>Báo xung đột nếu vaccine định đặt trùng với vaccine trong phiếu đang chờ tiêm của hồ sơ.</summary>
     public static async Task KiemTraTrungPhieuDangMoAsync(
-        this IAppDbContext db, Guid maHoSo, IEnumerable<VaccineVaBenh> dsMoi, CancellationToken ct)
+        this IAppDbContext db, string maHoSo, IEnumerable<VaccineVaBenh> dsMoi, CancellationToken ct)
     {
         var trung = TimTrung(dsMoi, await db.LayVaccineDangChoTiemAsync(maHoSo, ct));
         if (trung is null) return;

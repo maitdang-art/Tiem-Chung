@@ -26,7 +26,7 @@ public record LapHoaDonRequest(
 
 /// <summary>Quyết định của bác sĩ cho một mũi trong phiếu.</summary>
 public record ChiDinhMuiRequest(
-    Guid MaChiTiet,
+    string MaChiTiet,
     [Required, RegularExpression("^(DUOC_CHI_DINH|TAM_HOAN|CHONG_CHI_DINH)$", ErrorMessage = "Chỉ định không hợp lệ.")]
     string TrangThai);
 
@@ -47,7 +47,7 @@ public record KhamSangLocRequest(
 
 public record TiemMuiRequest(
     // Bỏ trống = dùng lô gợi ý (hết hạn sớm nhất trước)
-    Guid? MaLo,
+    string? MaLo,
     [Required(ErrorMessage = "Chọn vị trí tiêm."),
      RegularExpression("^(BAP_TAY_TRAI|BAP_TAY_PHAI|DUI_TRAI|DUI_PHAI|UONG)$", ErrorMessage = "Vị trí tiêm không hợp lệ.")]
     string ViTriTiem);

@@ -12,14 +12,14 @@ namespace TiemChung.Application.Services;
 
 public class MoiTiemService(IAppDbContext db, IDieuKienTcmrService dieuKien, IThongBaoService thongBaoService) : IMoiTiemService
 {
-    public async Task<XemTruocMoiTiemResponse> XemTruocAsync(Guid maDot, CancellationToken ct = default)
+    public async Task<XemTruocMoiTiemResponse> XemTruocAsync(string maDot, CancellationToken ct = default)
     {
         var ungVien = await TimUngVienAsync(await TimDotAsync(maDot, ct), ct);
         var soTaiKhoan = ungVien.Where(u => u.SeMoi).Select(u => u.MaTaiKhoan).Distinct().Count();
         return new XemTruocMoiTiemResponse(soTaiKhoan, ungVien);
     }
 
-    public async Task<int> GuiAsync(Guid maDot, CancellationToken ct = default)
+    public async Task<int> GuiAsync(string maDot, CancellationToken ct = default)
     {
         var dot = await TimDotAsync(maDot, ct);
         var moi = (await TimUngVienAsync(dot, ct)).Where(u => u.SeMoi).GroupBy(u => u.MaTaiKhoan)
@@ -33,7 +33,7 @@ public class MoiTiemService(IAppDbContext db, IDieuKienTcmrService dieuKien, ITh
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<DotTiemChung> TimDotAsync(Guid maDot, CancellationToken ct)
+    private async Task<DotTiemChung> TimDotAsync(string maDot, CancellationToken ct)
     {
         var dot = await db.DotTiemChung.Include(d => d.CoSo).Include(d => d.DsDotTiemVaccine)
                       .FirstOrDefaultAsync(d => d.MaDot == maDot, ct)

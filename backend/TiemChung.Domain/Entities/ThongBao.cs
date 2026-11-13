@@ -3,10 +3,10 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng ThongBao (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class ThongBao
 {
-    public Guid MaThongBao { get; set; }
-    public Guid MaNguoiNhan { get; set; }
-    public Guid? MaPhieu { get; set; }
-    public Guid? MaDot { get; set; }
+    public string MaThongBao { get; set; } = null!;
+    public string MaNguoiNhan { get; set; } = null!;
+    public string? MaPhieu { get; set; }
+    public string? MaDot { get; set; }
     public string TieuDe { get; set; } = null!;
     public string NoiDung { get; set; } = null!;
     public string LoaiThongBao { get; set; } = null!;

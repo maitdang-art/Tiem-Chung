@@ -12,7 +12,7 @@ namespace TiemChung.Application.Services;
 
 public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNganService
 {
-    public async Task<Guid> ThuTienAsync(Guid maPhieu, ThuTienRequest request, CancellationToken ct = default)
+    public async Task<string> ThuTienAsync(string maPhieu, ThuTienRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Include(p => p.DsChiTietPhieuDangKy)
             .TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
@@ -40,7 +40,7 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
         return thanhToan.MaThanhToan;
     }
 
-    public async Task<HoaDonResponse> LapHoaDonAsync(Guid maPhieu, LapHoaDonRequest request, CancellationToken ct = default)
+    public async Task<HoaDonResponse> LapHoaDonAsync(string maPhieu, LapHoaDonRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Include(p => p.DsChiTietPhieuDangKy)
             .TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
@@ -54,7 +54,7 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
         var (truocThue, tienThue) = ThueHoaDon.TachThue(tongThanhToan, request.ThueSuat);
         db.HoaDon.Add(new HoaDon
         {
-            MaPhieu = maPhieu, MaNguoiLap = currentUser.Id, SoHoaDon = MaHienThi.Tao("HD"),
+            MaPhieu = maPhieu, MaNguoiLap = currentUser.Id, 
             TongTienTruocThue = truocThue, ThueSuat = request.ThueSuat, TienThue = tienThue, TongThanhToan = tongThanhToan,
             NgayLap = DateTime.UtcNow,
         });
@@ -62,7 +62,7 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
         return await LayHoaDonAsync(maPhieu, ct);
     }
 
-    public async Task<HoaDonResponse> LayHoaDonAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<HoaDonResponse> LayHoaDonAsync(string maPhieu, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         return await db.HoaDon.Where(h => h.MaPhieu == maPhieu && h.Phieu.MaCoSo == coSo)

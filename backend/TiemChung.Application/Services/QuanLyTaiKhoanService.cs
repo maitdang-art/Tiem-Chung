@@ -30,11 +30,11 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         return q.OrderByDescending(x => x.NgayTao).Select(ToResponse).ToPageAsync(query, ct);
     }
 
-    public async Task<TaiKhoanResponse> LayAsync(Guid maTaiKhoan, CancellationToken ct = default) =>
+    public async Task<TaiKhoanResponse> LayAsync(string maTaiKhoan, CancellationToken ct = default) =>
         await db.TaiKhoan.Where(x => x.MaTaiKhoan == maTaiKhoan).Select(ToResponse).FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Không tìm thấy tài khoản.");
 
-    public async Task<Guid> TaoAsync(TaoTaiKhoanRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(TaoTaiKhoanRequest request, CancellationToken ct = default)
     {
         var vaiTro = await TimVaiTroAsync(request.VaiTro, ct);
         var maCoSo = await KiemTraCoSoAsync(request.VaiTro, request.MaCoSo, null, ct);
@@ -52,7 +52,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         return tk.MaTaiKhoan;
     }
 
-    public async Task CapNhatAsync(Guid maTaiKhoan, CapNhatTaiKhoanRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maTaiKhoan, CapNhatTaiKhoanRequest request, CancellationToken ct = default)
     {
         var tk = await db.TaiKhoan.Include(x => x.VaiTro).FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan, ct)
                  ?? throw new NotFoundException("Không tìm thấy tài khoản.");
@@ -73,7 +73,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         if (doiQuyen) await DangXuatMoiThietBiAsync(maTaiKhoan, ct);
     }
 
-    public async Task KhoaAsync(Guid maTaiKhoan, CancellationToken ct = default)
+    public async Task KhoaAsync(string maTaiKhoan, CancellationToken ct = default)
     {
         if (maTaiKhoan == currentUser.Id) throw new BadRequestException("Không thể tự khóa tài khoản của mình.");
         var tk = await TimAsync(maTaiKhoan, ct);
@@ -83,7 +83,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         await DangXuatMoiThietBiAsync(maTaiKhoan, ct);
     }
 
-    public async Task MoKhoaAsync(Guid maTaiKhoan, CancellationToken ct = default)
+    public async Task MoKhoaAsync(string maTaiKhoan, CancellationToken ct = default)
     {
         var tk = await TimAsync(maTaiKhoan, ct);
         if (tk.TrangThai != TrangThaiTaiKhoan.BiKhoa) throw new BadRequestException("Tài khoản không ở trạng thái bị khóa.");
@@ -91,7 +91,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task DatLaiMatKhauAsync(Guid maTaiKhoan, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct = default)
+    public async Task DatLaiMatKhauAsync(string maTaiKhoan, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct = default)
     {
         var tk = await TimAsync(maTaiKhoan, ct);
         tk.MatKhau = hasher.Hash(request.MatKhauMoi);
@@ -101,7 +101,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
 
     // ---------------- Hỗ trợ ----------------
 
-    private async Task<TaiKhoan> TimAsync(Guid maTaiKhoan, CancellationToken ct) =>
+    private async Task<TaiKhoan> TimAsync(string maTaiKhoan, CancellationToken ct) =>
         await db.TaiKhoan.FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan, ct)
         ?? throw new NotFoundException("Không tìm thấy tài khoản.");
 
@@ -113,7 +113,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
     /// Nhân viên bắt buộc gắn một cơ sở đang hoạt động (giữ nguyên cơ sở cũ thì không cần đang hoạt động);
     /// người dân và quản trị viên không gắn cơ sở. Trả về mã cơ sở sẽ lưu.
     /// </summary>
-    private async Task<Guid?> KiemTraCoSoAsync(string vaiTro, Guid? maCoSo, Guid? maCoSoCu, CancellationToken ct)
+    private async Task<string?> KiemTraCoSoAsync(string vaiTro, string? maCoSo, string? maCoSoCu, CancellationToken ct)
     {
         if (!VaiTroCanCoSo.Contains(vaiTro)) return null;
         if (maCoSo is not { } ma) throw new BadRequestException("Nhân viên phải được gán cơ sở y tế.");
@@ -142,7 +142,7 @@ public class QuanLyTaiKhoanService(IAppDbContext db, ICurrentUser currentUser, I
         tk.Cccd = cccdMoi;
     }
 
-    private Task DangXuatMoiThietBiAsync(Guid maTaiKhoan, CancellationToken ct) =>
+    private Task DangXuatMoiThietBiAsync(string maTaiKhoan, CancellationToken ct) =>
         db.RefreshToken.Where(x => x.MaTaiKhoan == maTaiKhoan).ExecuteDeleteAsync(ct);
 
     private static readonly Expression<Func<TaiKhoan, TaiKhoanResponse>> ToResponse = x => new TaiKhoanResponse(

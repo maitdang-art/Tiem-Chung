@@ -17,5 +17,5 @@ public interface IGioTiemService
     /// </summary>
     Task ThemAsync(ThemVaoGioRequest request, CancellationToken ct = default);
 
-    Task XoaAsync(Guid maHoSo, Guid maVaccine, CancellationToken ct = default);
+    Task XoaAsync(string maHoSo, string maVaccine, CancellationToken ct = default);
 }

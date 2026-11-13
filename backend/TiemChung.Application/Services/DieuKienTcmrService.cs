@@ -7,7 +7,7 @@ namespace TiemChung.Application.Services;
 
 public class DieuKienTcmrService(ILichTiemRuleEngine ruleEngine) : IDieuKienTcmrService
 {
-    public async Task<List<MuiCoTheTiemResponse>> MuiCoTheTiemAsync(Guid maHoSo, DotTiemChung dot, CancellationToken ct = default)
+    public async Task<List<MuiCoTheTiemResponse>> MuiCoTheTiemAsync(string maHoSo, DotTiemChung dot, CancellationToken ct = default)
     {
         var ngay = dot.NgayXet();
         var trongDot = dot.DsDotTiemVaccine.Select(v => v.MaVaccine).ToHashSet();

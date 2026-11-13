@@ -8,7 +8,7 @@ public interface ILichTcmrService
 {
     /// <summary>Toàn bộ lịch, sắp theo tháng tuổi.</summary>
     Task<List<LichTcmrResponse>> LayDanhSachAsync(CancellationToken ct = default);
-    Task<Guid> TaoAsync(LuuLichTcmrRequest request, CancellationToken ct = default);
-    Task CapNhatAsync(Guid maLichCt, LuuLichTcmrRequest request, CancellationToken ct = default);
-    Task XoaAsync(Guid maLichCt, CancellationToken ct = default);
+    Task<string> TaoAsync(LuuLichTcmrRequest request, CancellationToken ct = default);
+    Task CapNhatAsync(string maLichCt, LuuLichTcmrRequest request, CancellationToken ct = default);
+    Task XoaAsync(string maLichCt, CancellationToken ct = default);
 }

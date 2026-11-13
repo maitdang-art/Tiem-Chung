@@ -20,7 +20,7 @@ internal static class PhieuTaiCoSo
 
     /// <summary>Phiếu của cơ sở nhân viên đang làm việc; phiếu cơ sở khác báo 404.</summary>
     public static async Task<PhieuDangKy> TimTaiCoSoAsync(
-        this IQueryable<PhieuDangKy> query, Guid maPhieu, Guid maCoSo, CancellationToken ct) =>
+        this IQueryable<PhieuDangKy> query, string maPhieu, string maCoSo, CancellationToken ct) =>
         await query.FirstOrDefaultAsync(p => p.MaPhieu == maPhieu && p.MaCoSo == maCoSo, ct)
         ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký tại cơ sở của bạn.");
 

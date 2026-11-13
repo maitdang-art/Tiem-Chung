@@ -8,8 +8,8 @@ namespace TiemChung.Application.Services.Interfaces;
 /// </summary>
 public interface IGiaiThichLichService
 {
-    Task<GiaiThichLichResponse> TaoAsync(Guid maHoSo, TaoGiaiThichLichRequest request, CancellationToken ct = default);
+    Task<GiaiThichLichResponse> TaoAsync(string maHoSo, TaoGiaiThichLichRequest request, CancellationToken ct = default);
 
     /// <summary>Các lần giải thích trước, mới nhất trước.</summary>
-    Task<List<GiaiThichLichResponse>> LayLichSuAsync(Guid maHoSo, CancellationToken ct = default);
+    Task<List<GiaiThichLichResponse>> LayLichSuAsync(string maHoSo, CancellationToken ct = default);
 }

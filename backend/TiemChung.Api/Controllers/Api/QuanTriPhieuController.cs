@@ -17,12 +17,12 @@ public class QuanTriPhieuController(IQuanLyPhieuService quanLyPhieuService) : Co
         [FromQuery] QuanLyPhieuQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<PhieuQuanTriResponse>>.Ok(await quanLyPhieuService.LayDanhSachAsync(query, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<PhieuQuanTriChiTietResponse>> ChiTiet(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<PhieuQuanTriChiTietResponse>> ChiTiet(string id, CancellationToken ct) =>
         ApiResponse<PhieuQuanTriChiTietResponse>.Ok(await quanLyPhieuService.LayChiTietAsync(id, ct));
 
-    [HttpPut("{id:guid}/huy")]
-    public async Task<ApiResponse<bool>> Huy(Guid id, HuyPhieuQuanTriRequest request, CancellationToken ct)
+    [HttpPut("{id}/huy")]
+    public async Task<ApiResponse<bool>> Huy(string id, HuyPhieuQuanTriRequest request, CancellationToken ct)
     {
         await quanLyPhieuService.HuyAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã hủy phiếu");

@@ -25,7 +25,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
         return (phieu, await Service.TaoAsync(phieu.MaPhieu, "127.0.0.1"));
     }
 
-    private Task<ThanhToan> DocThanhToanAsync(Guid ma) => Db.ThanhToan.AsNoTracking().FirstAsync(t => t.MaThanhToan == ma);
+    private Task<ThanhToan> DocThanhToanAsync(string ma) => Db.ThanhToan.AsNoTracking().FirstAsync(t => t.MaThanhToan == ma);
 
     [Fact]
     public async Task Tao_PhieuChuaThanhToan_TaoGiaoDichDangXuLy_TraUrlVnPay()
@@ -33,7 +33,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
 
         var thamSo = VnPayThu.DocThamSo(giaoDich.UrlThanhToan);
-        Assert.Equal(giaoDich.MaThanhToan.ToString("N"), thamSo["vnp_TxnRef"]);
+        Assert.Equal(giaoDich.MaThanhToan, thamSo["vnp_TxnRef"]);
         Assert.Equal(((long)(phieu.TongTien * 100)).ToString(), thamSo["vnp_Amount"]);
         var thanhToan = await DocThanhToanAsync(giaoDich.MaThanhToan);
         Assert.Equal(TrangThaiThanhToan.DangXuLy, thanhToan.TrangThai);
@@ -80,7 +80,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
 
-        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien));
+        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien));
 
         Assert.Equal(TrangThaiThanhToan.ThanhCong, ketQua.TrangThai);
         Assert.Equal("14123456", ketQua.MaGiaoDich);
@@ -94,7 +94,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     public async Task XacNhan_GoiLaiRoiIpnVeSau_KhongGhiTrung()
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
-        var thamSo = VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien);
+        var thamSo = VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien);
 
         var lan1 = await Service.XacNhanAsync(thamSo);
         var lan2 = await Service.XacNhanAsync(thamSo);
@@ -110,7 +110,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
 
-        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien, maPhanHoi: "24"));
+        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien, maPhanHoi: "24"));
 
         Assert.Equal(TrangThaiThanhToan.ThatBai, ketQua.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.ChuaThanhToan, (await DocPhieuAsync(phieu.MaPhieu)).TrangThaiThanhToan);
@@ -120,7 +120,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     public async Task XacNhan_SaiChuKy_BaoLoi_KhongCapNhat()
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
-        var thamSo = VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien, khoa: "KHOA_GIA_MAO");
+        var thamSo = VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien, khoa: "KHOA_GIA_MAO");
 
         await Assert.ThrowsAsync<BadRequestException>(() => Service.XacNhanAsync(thamSo));
         Assert.Equal(TrangThaiThanhToan.DangXuLy, (await DocThanhToanAsync(giaoDich.MaThanhToan)).TrangThai);
@@ -130,10 +130,10 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
     public async Task Ipn_TraMaPhanHoiTheoChuanVnPay()
     {
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
-        var ma = giaoDich.MaThanhToan.ToString("N");
+        var ma = giaoDich.MaThanhToan;
 
         Assert.Equal(VnPayIpnResponse.SaiChuKy, await Service.XuLyIpnAsync(VnPayThu.KetQua(ma, phieu.TongTien, khoa: "SAI")));
-        Assert.Equal(VnPayIpnResponse.KhongTimThay, await Service.XuLyIpnAsync(VnPayThu.KetQua(Guid.NewGuid().ToString("N"), 1000)));
+        Assert.Equal(VnPayIpnResponse.KhongTimThay, await Service.XuLyIpnAsync(VnPayThu.KetQua("KHONG-TON-TAI", 1000)));
         Assert.Equal(VnPayIpnResponse.SaiSoTien, await Service.XuLyIpnAsync(VnPayThu.KetQua(ma, phieu.TongTien - 1000)));
         Assert.Equal(VnPayIpnResponse.ThanhCong, await Service.XuLyIpnAsync(VnPayThu.KetQua(ma, phieu.TongTien)));
         Assert.Equal(TrangThaiThanhToanPhieu.DaThanhToan, (await DocPhieuAsync(phieu.MaPhieu)).TrangThaiThanhToan);
@@ -145,7 +145,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
         var (phieu, lan1) = await TaoGiaoDichAsync();
         await Service.TaoAsync(phieu.MaPhieu, "127.0.0.1"); // lần 1 bị coi là bỏ dở
 
-        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(lan1.MaThanhToan.ToString("N"), phieu.TongTien));
+        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(lan1.MaThanhToan, phieu.TongTien));
 
         Assert.Equal(TrangThaiThanhToan.ThanhCong, ketQua.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.DaThanhToan, (await DocPhieuAsync(phieu.MaPhieu)).TrangThaiThanhToan);
@@ -157,7 +157,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
         var (phieu, giaoDich) = await TaoGiaoDichAsync();
         await new PhieuCuaToiService(Db, CurrentUser, new LichTiemRuleEngine(Db), new ThongBaoService(Db, CurrentUser, Realtime)).HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Đổi lịch"));
 
-        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan.ToString("N"), phieu.TongTien));
+        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien));
 
         Assert.Equal(TrangThaiThanhToan.DaHoanTien, ketQua.TrangThai);
         Assert.Equal(phieu.TongTien, (await DocThanhToanAsync(giaoDich.MaThanhToan)).SoTienHoan);

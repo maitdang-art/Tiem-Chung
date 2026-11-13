@@ -23,14 +23,14 @@ public class QuanLyTaiKhoanServiceTests : ServiceTestBase
 
     private static string SdtMoi() => "08" + Random.Shared.Next(10_000_000, 99_999_999);
 
-    private TaoTaiKhoanRequest Request(string vaiTro = VaiTros.BacSi, Guid? maCoSo = null) =>
+    private TaoTaiKhoanRequest Request(string vaiTro = VaiTros.BacSi, string? maCoSo = null) =>
         new("Nhân viên test", SdtMoi(), null, null, vaiTro, maCoSo ?? LeTanMau.MaCoSo, "MatKhau@123");
 
-    private async Task ThemPhienAsync(Guid maTaiKhoan)
+    private async Task ThemPhienAsync(string maTaiKhoan)
     {
         Db.RefreshToken.Add(new RefreshToken
         {
-            MaTaiKhoan = maTaiKhoan, Token = Guid.NewGuid().ToString("N"), NgayTao = DateTime.UtcNow,
+            MaTaiKhoan = maTaiKhoan, Token = "KHONG-TON-TAI", NgayTao = DateTime.UtcNow,
             NgayHetHan = DateTime.UtcNow.AddDays(7), HetHanKhongHoatDong = DateTime.UtcNow.AddHours(1),
         });
         await Db.SaveChangesAsync();

@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng LoVaccine (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class LoVaccine
 {
-    public Guid MaLo { get; set; }
-    public Guid MaVaccine { get; set; }
-    public Guid MaCoSo { get; set; }
+    public string MaLo { get; set; } = null!;
+    public string MaVaccine { get; set; } = null!;
+    public string MaCoSo { get; set; } = null!;
     public string SoLo { get; set; } = null!;
     public DateOnly? NgaySanXuat { get; set; }
     public DateOnly HanSuDung { get; set; }

@@ -24,17 +24,20 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.CauHinhAi", b =>
                 {
-                    b.Property<Guid>("MaCauHinh")
+                    b.Property<string>("MaCauHinh")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCauHinh");
 
                     b.Property<bool>("DangSuDung")
                         .HasColumnType("boolean")
                         .HasColumnName("dangSuDung");
 
-                    b.Property<Guid>("MaNguoiCapNhat")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiCapNhat")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiCapNhat");
 
                     b.Property<string>("MoHinhAi")
@@ -72,9 +75,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.ChiTietPhieuDangKy", b =>
                 {
-                    b.Property<Guid>("MaChiTiet")
+                    b.Property<string>("MaChiTiet")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChiTiet");
 
                     b.Property<decimal>("DonGia")
@@ -82,12 +86,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("donGia");
 
-                    b.Property<Guid>("MaPhieu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaPhieu")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("MuiThu")
@@ -111,9 +119,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.ChuongTrinhTiemChung", b =>
                 {
-                    b.Property<Guid>("MaChuongTrinh")
+                    b.Property<string>("MaChuongTrinh")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChuongTrinh");
 
                     b.Property<string>("CoQuanBanHanh")
@@ -160,9 +169,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.CoSoYTe", b =>
                 {
-                    b.Property<Guid>("MaCoSo")
+                    b.Property<string>("MaCoSo")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
                     b.Property<string>("DiaChi")
@@ -204,9 +214,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.CuocTroChuyen", b =>
                 {
-                    b.Property<Guid>("MaCuocTroChuyen")
+                    b.Property<string>("MaCuocTroChuyen")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCuocTroChuyen");
 
                     b.Property<string>("CheDo")
@@ -215,12 +226,14 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("cheDo");
 
-                    b.Property<Guid?>("MaHoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHoSo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<Guid?>("MaNhanVien")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNhanVien")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNhanVien");
 
                     b.Property<string>("MaPhienKhach")
@@ -228,8 +241,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("maPhienKhach");
 
-                    b.Property<Guid?>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateTime>("NgayCapNhat")
@@ -263,16 +277,20 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.DanhSachDangKy", b =>
                 {
-                    b.Property<Guid>("MaHoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHoSo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateTime>("NgayThem")
@@ -290,9 +308,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemChung", b =>
                 {
-                    b.Property<Guid>("MaDot")
+                    b.Property<string>("MaDot")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maDot");
 
                     b.Property<int?>("DoTuoiDenThang")
@@ -311,16 +330,22 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("gioKetThuc");
 
-                    b.Property<Guid>("MaChuongTrinh")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaChuongTrinh")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChuongTrinh");
 
-                    b.Property<Guid>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
-                    b.Property<Guid>("MaNguoiTao")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiTao")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiTao");
 
                     b.Property<DateOnly>("NgayBatDau")
@@ -360,12 +385,14 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemVaccine", b =>
                 {
-                    b.Property<Guid>("MaDot")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaDot")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maDot");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("SoLuongCap")
@@ -381,9 +408,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.HangSanXuat", b =>
                 {
-                    b.Property<Guid>("MaHang")
+                    b.Property<string>("MaHang")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHang");
 
                     b.Property<string>("QuocGia")
@@ -404,9 +432,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.HoSoBenhNhan", b =>
                 {
-                    b.Property<Guid>("MaHoSo")
+                    b.Property<string>("MaHoSo")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
                     b.Property<string>("Cccd")
@@ -435,8 +464,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("hoTen");
 
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateOnly>("NgaySinh")
@@ -466,17 +497,22 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.HoaDon", b =>
                 {
-                    b.Property<Guid>("MaHoaDon")
+                    b.Property<string>("MaHoaDon")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoaDon");
 
-                    b.Property<Guid>("MaNguoiLap")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiLap")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiLap");
 
-                    b.Property<Guid>("MaPhieu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaPhieu")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
                     b.Property<DateTime>("NgayLap")
@@ -524,25 +560,31 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.KetQuaGoiYLich", b =>
                 {
-                    b.Property<Guid>("MaGoiY")
+                    b.Property<string>("MaGoiY")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maGoiY");
 
                     b.Property<string>("GiaiThichAi")
                         .HasColumnType("text")
                         .HasColumnName("giaiThichAi");
 
-                    b.Property<Guid?>("MaCuocTroChuyen")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCuocTroChuyen")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCuocTroChuyen");
 
-                    b.Property<Guid>("MaHoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("MuiThu")
@@ -570,9 +612,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.KhamSangLoc", b =>
                 {
-                    b.Property<Guid>("MaKham")
+                    b.Property<string>("MaKham")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maKham");
 
                     b.Property<bool>("CamKetTiem")
@@ -599,12 +642,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("ketQuaKham");
 
-                    b.Property<Guid>("MaBacSi")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaBacSi")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maBacSi");
 
-                    b.Property<Guid>("MaPhieu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaPhieu")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
                     b.Property<decimal>("NhietDo")
@@ -631,9 +678,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.KhungGio", b =>
                 {
-                    b.Property<Guid>("MaKhungGio")
+                    b.Property<string>("MaKhungGio")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maKhungGio");
 
                     b.Property<TimeOnly>("GioBatDau")
@@ -644,8 +692,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("gioKetThuc");
 
-                    b.Property<Guid>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
                     b.Property<DateOnly>("Ngay")
@@ -669,33 +719,43 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.LichSuTiem", b =>
                 {
-                    b.Property<Guid>("MaLichSu")
+                    b.Property<string>("MaLichSu")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maLichSu");
 
-                    b.Property<Guid>("MaChiTiet")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaChiTiet")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChiTiet");
 
-                    b.Property<Guid?>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
-                    b.Property<Guid?>("MaDieuDuong")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaDieuDuong")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maDieuDuong");
 
-                    b.Property<Guid>("MaHoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<Guid?>("MaLo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaLo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maLo");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("MuiThu")
@@ -741,9 +801,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.LichTiemChuongTrinh", b =>
                 {
-                    b.Property<Guid>("MaLichCt")
+                    b.Property<string>("MaLichCt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maLichCt");
 
                     b.Property<bool>("BatBuoc")
@@ -758,12 +819,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("ghiChu");
 
-                    b.Property<Guid>("MaChuongTrinh")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaChuongTrinh")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChuongTrinh");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("MuiThu")
@@ -781,21 +846,26 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.LoVaccine", b =>
                 {
-                    b.Property<Guid>("MaLo")
+                    b.Property<string>("MaLo")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maLo");
 
                     b.Property<DateOnly>("HanSuDung")
                         .HasColumnType("date")
                         .HasColumnName("hanSuDung");
 
-                    b.Property<Guid>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<DateOnly>("NgayNhap")
@@ -846,9 +916,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.NhomBenh", b =>
                 {
-                    b.Property<Guid>("MaNhomBenh")
+                    b.Property<string>("MaNhomBenh")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNhomBenh");
 
                     b.Property<string>("MoTa")
@@ -868,9 +939,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.PhacDoTiem", b =>
                 {
-                    b.Property<Guid>("MaPhacDo")
+                    b.Property<string>("MaPhacDo")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhacDo");
 
                     b.Property<int?>("DoTuoiToiThieu")
@@ -885,8 +957,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("khoangCachNgay");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<int>("MuiThu")
@@ -902,37 +976,47 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.PhieuDangKy", b =>
                 {
-                    b.Property<Guid>("MaPhieu")
+                    b.Property<string>("MaPhieu")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
                     b.Property<string>("LyDo")
                         .HasColumnType("text")
                         .HasColumnName("lyDo");
 
-                    b.Property<Guid>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
-                    b.Property<Guid?>("MaDot")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaDot")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maDot");
 
-                    b.Property<Guid>("MaHoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<Guid?>("MaKhungGio")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaKhungGio")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maKhungGio");
 
-                    b.Property<Guid?>("MaNguoiDuyet")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiDuyet")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiDuyet");
 
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateTime>("NgayCapNhat")
@@ -991,17 +1075,20 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.RefreshToken", b =>
                 {
-                    b.Property<Guid>("MaRefreshToken")
+                    b.Property<string>("MaRefreshToken")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maRefreshToken");
 
                     b.Property<DateTime>("HetHanKhongHoatDong")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("hetHanKhongHoatDong");
 
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateTime>("NgayHetHan")
@@ -1029,9 +1116,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.TaiKhoan", b =>
                 {
-                    b.Property<Guid>("MaTaiKhoan")
+                    b.Property<string>("MaTaiKhoan")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<string>("AnhDaiDien")
@@ -1055,12 +1143,15 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("hoTen");
 
-                    b.Property<Guid?>("MaCoSo")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCoSo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCoSo");
 
-                    b.Property<Guid>("MaVaiTro")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaiTro")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaiTro");
 
                     b.Property<string>("MatKhau")
@@ -1102,9 +1193,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.TaiLieuAi", b =>
                 {
-                    b.Property<Guid>("MaTaiLieu")
+                    b.Property<string>("MaTaiLieu")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiLieu");
 
                     b.Property<string>("DuongDanFile")
@@ -1119,8 +1211,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("loaiTaiLieu");
 
-                    b.Property<Guid>("MaNguoiTao")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiTao")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiTao");
 
                     b.Property<DateTime>("NgayTao")
@@ -1146,9 +1240,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.ThanhToan", b =>
                 {
-                    b.Property<Guid>("MaThanhToan")
+                    b.Property<string>("MaThanhToan")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maThanhToan");
 
                     b.Property<string>("MaGiaoDich")
@@ -1156,12 +1251,15 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("maGiaoDich");
 
-                    b.Property<Guid?>("MaNguoiThu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiThu")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiThu");
 
-                    b.Property<Guid>("MaPhieu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaPhieu")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
                     b.Property<DateTime>("NgayThanhToan")
@@ -1201,9 +1299,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.TheoDoiSauTiem", b =>
                 {
-                    b.Property<Guid>("MaTheoDoi")
+                    b.Property<string>("MaTheoDoi")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTheoDoi");
 
                     b.Property<bool>("CoPhanUng")
@@ -1216,12 +1315,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("ketLuan");
 
-                    b.Property<Guid>("MaLichSu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaLichSu")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maLichSu");
 
-                    b.Property<Guid>("MaNguoiTheoDoi")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiTheoDoi")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiTheoDoi");
 
                     b.Property<string>("MoTaPhanUng")
@@ -1257,9 +1360,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.ThongBao", b =>
                 {
-                    b.Property<Guid>("MaThongBao")
+                    b.Property<string>("MaThongBao")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maThongBao");
 
                     b.Property<bool>("DaDoc")
@@ -1278,16 +1382,20 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("loaiThongBao");
 
-                    b.Property<Guid?>("MaDot")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaDot")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maDot");
 
-                    b.Property<Guid>("MaNguoiNhan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiNhan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiNhan");
 
-                    b.Property<Guid?>("MaPhieu")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaPhieu")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maPhieu");
 
                     b.Property<DateTime>("NgayTao")
@@ -1318,9 +1426,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.TinNhan", b =>
                 {
-                    b.Property<Guid>("MaTinNhan")
+                    b.Property<string>("MaTinNhan")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTinNhan");
 
                     b.Property<bool>("DaDoc")
@@ -1333,12 +1442,15 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("loaiNguoiGui");
 
-                    b.Property<Guid>("MaCuocTroChuyen")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaCuocTroChuyen")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maCuocTroChuyen");
 
-                    b.Property<Guid?>("MaNguoiGui")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNguoiGui")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNguoiGui");
 
                     b.Property<string>("NoiDung")
@@ -1361,9 +1473,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.Vaccine", b =>
                 {
-                    b.Property<Guid>("MaVaccine")
+                    b.Property<string>("MaVaccine")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<string>("ChongChiDinh")
@@ -1388,12 +1501,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("hinhAnh");
 
-                    b.Property<Guid>("MaChuongTrinh")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaChuongTrinh")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maChuongTrinh");
 
-                    b.Property<Guid>("MaHang")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaHang")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maHang");
 
                     b.Property<string>("MoTa")
@@ -1430,12 +1547,14 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.VaccineNhomBenh", b =>
                 {
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
-                    b.Property<Guid>("MaNhomBenh")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaNhomBenh")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maNhomBenh");
 
                     b.HasKey("MaVaccine", "MaNhomBenh");
@@ -1447,12 +1566,14 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.VaccineQuanTam", b =>
                 {
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
-                    b.Property<Guid>("MaVaccine")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaVaccine")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaccine");
 
                     b.Property<DateTime>("NgayThem")
@@ -1468,9 +1589,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.VaiTro", b =>
                 {
-                    b.Property<Guid>("MaVaiTro")
+                    b.Property<string>("MaVaiTro")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maVaiTro");
 
                     b.Property<string>("MoTa")
@@ -1494,9 +1616,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.XacThucOtp", b =>
                 {
-                    b.Property<Guid>("MaOtp")
+                    b.Property<string>("MaOtp")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maOtp");
 
                     b.Property<bool>("DaSuDung")
@@ -1513,8 +1636,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("maCode");
 
-                    b.Property<Guid>("MaTaiKhoan")
-                        .HasColumnType("uuid")
+                    b.Property<string>("MaTaiKhoan")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
 
                     b.Property<DateTime>("NgayHetHan")
@@ -1530,6 +1655,22 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.HasIndex("MaTaiKhoan");
 
                     b.ToTable("XacThucOtp", (string)null);
+                });
+
+            modelBuilder.Entity("TiemChung.Infrastructure.Data.MaKhoa.BoDemMa", b =>
+                {
+                    b.Property<string>("TienTo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("tienTo");
+
+                    b.Property<int>("GiaTri")
+                        .HasColumnType("integer")
+                        .HasColumnName("giaTri");
+
+                    b.HasKey("TienTo");
+
+                    b.ToTable("BoDemMa", (string)null);
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.CauHinhAi", b =>

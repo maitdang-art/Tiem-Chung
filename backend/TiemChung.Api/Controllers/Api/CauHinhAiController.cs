@@ -19,25 +19,25 @@ public class CauHinhAiController(ICauHinhAiService cauHinhAiService) : Controlle
         ApiResponse<List<CauHinhAiResponse>>.Ok(await cauHinhAiService.LayDanhSachAsync(ct));
 
     [HttpPost]
-    public async Task<ApiResponse<Guid>> Tao(LuuCauHinhAiRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await cauHinhAiService.TaoAsync(request, ct), "Đã thêm cấu hình AI");
+    public async Task<ApiResponse<string>> Tao(LuuCauHinhAiRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await cauHinhAiService.TaoAsync(request, ct), "Đã thêm cấu hình AI");
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, LuuCauHinhAiRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, LuuCauHinhAiRequest request, CancellationToken ct)
     {
         await cauHinhAiService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật cấu hình AI");
     }
 
-    [HttpPut("{id:guid}/kich-hoat")]
-    public async Task<ApiResponse<bool>> KichHoat(Guid id, CancellationToken ct)
+    [HttpPut("{id}/kich-hoat")]
+    public async Task<ApiResponse<bool>> KichHoat(string id, CancellationToken ct)
     {
         await cauHinhAiService.KichHoatAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã chuyển sang dùng cấu hình này");
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid id, CancellationToken ct)
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse<bool>> Xoa(string id, CancellationToken ct)
     {
         await cauHinhAiService.XoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa cấu hình AI");

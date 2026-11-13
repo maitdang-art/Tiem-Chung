@@ -50,11 +50,8 @@ def is_required(e, c):
     return required.get((e["name"], c["name"]), c["type"] not in ("VARCHAR", "TEXT"))
 
 def cs_type(e, c):
-    if c.get("primaryKey") or c.get("foreignKey"):
-        t = "Guid"
-    else:
-        t = CS[c["type"]]
-    return t + ("" if is_required(e, c) else "?")
+    # Khóa chính/khóa ngoại là mã có ý nghĩa (VARCHAR) -> string, do QuyTacMaKhoaChinh sinh khi thêm mới
+    return CS[c["type"]] + ("" if is_required(e, c) else "?")
 
 def nav_name(col_name):
     # maNguoiDuyet -> NguoiDuyet ; maTaiKhoan -> TaiKhoan
@@ -135,7 +132,7 @@ for e in entities:
     for c in e["columns"]:
         p = pascal(c["name"])
         cfg = f"b.Property(x => x.{p}).HasColumnName(\"{c['name']}\")"
-        if c["type"] == "VARCHAR" and not (c.get("primaryKey") or c.get("foreignKey")):
+        if c["type"] == "VARCHAR":
             cfg += f".HasMaxLength({c['length']})"
         if c["type"] == "DECIMAL":
             pr, sc = str(c["length"]).split(",")

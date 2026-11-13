@@ -16,18 +16,18 @@ public class QuanTriDanhMucController(IDanhMucService danhMucService) : Controll
     // ---------------- Hãng sản xuất ----------------
 
     [HttpPost("hang-san-xuat")]
-    public async Task<ApiResponse<Guid>> TaoHang(LuuHangSanXuatRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await danhMucService.TaoHangAsync(request, ct), "Đã thêm hãng sản xuất");
+    public async Task<ApiResponse<string>> TaoHang(LuuHangSanXuatRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await danhMucService.TaoHangAsync(request, ct), "Đã thêm hãng sản xuất");
 
-    [HttpPut("hang-san-xuat/{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhatHang(Guid id, LuuHangSanXuatRequest request, CancellationToken ct)
+    [HttpPut("hang-san-xuat/{id}")]
+    public async Task<ApiResponse<bool>> CapNhatHang(string id, LuuHangSanXuatRequest request, CancellationToken ct)
     {
         await danhMucService.CapNhatHangAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật hãng sản xuất");
     }
 
-    [HttpDelete("hang-san-xuat/{id:guid}")]
-    public async Task<ApiResponse<bool>> XoaHang(Guid id, CancellationToken ct)
+    [HttpDelete("hang-san-xuat/{id}")]
+    public async Task<ApiResponse<bool>> XoaHang(string id, CancellationToken ct)
     {
         await danhMucService.XoaHangAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa hãng sản xuất");
@@ -36,18 +36,18 @@ public class QuanTriDanhMucController(IDanhMucService danhMucService) : Controll
     // ---------------- Nhóm bệnh ----------------
 
     [HttpPost("nhom-benh")]
-    public async Task<ApiResponse<Guid>> TaoNhomBenh(LuuNhomBenhRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await danhMucService.TaoNhomBenhAsync(request, ct), "Đã thêm nhóm bệnh");
+    public async Task<ApiResponse<string>> TaoNhomBenh(LuuNhomBenhRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await danhMucService.TaoNhomBenhAsync(request, ct), "Đã thêm nhóm bệnh");
 
-    [HttpPut("nhom-benh/{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhatNhomBenh(Guid id, LuuNhomBenhRequest request, CancellationToken ct)
+    [HttpPut("nhom-benh/{id}")]
+    public async Task<ApiResponse<bool>> CapNhatNhomBenh(string id, LuuNhomBenhRequest request, CancellationToken ct)
     {
         await danhMucService.CapNhatNhomBenhAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật nhóm bệnh");
     }
 
-    [HttpDelete("nhom-benh/{id:guid}")]
-    public async Task<ApiResponse<bool>> XoaNhomBenh(Guid id, CancellationToken ct)
+    [HttpDelete("nhom-benh/{id}")]
+    public async Task<ApiResponse<bool>> XoaNhomBenh(string id, CancellationToken ct)
     {
         await danhMucService.XoaNhomBenhAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa nhóm bệnh");

@@ -3,9 +3,6 @@ namespace TiemChung.Domain.Constants;
 /// <summary>Quy tắc của module tiêm chủng mở rộng (đợt tiêm, đăng ký, nhắc lịch).</summary>
 public static class TcmrConstants
 {
-    /// <summary>Tiền tố số phiếu TCMR (phiếu dịch vụ dùng tiền tố khác).</summary>
-    public const string TienToSoDon = "TC";
-
     /// <summary>Đợt đang nhận đăng ký / được hiển thị cho người dân.</summary>
     public static readonly string[] TrangThaiDotMo = [TrangThaiDot.SapDienRa, TrangThaiDot.DangDienRa];
 

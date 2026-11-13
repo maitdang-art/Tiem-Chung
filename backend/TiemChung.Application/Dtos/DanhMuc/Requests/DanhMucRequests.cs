@@ -24,14 +24,14 @@ public record LuuCoSoRequest(
 public class KhungGioQuery
 {
     [Required(ErrorMessage = "Chọn cơ sở y tế.")]
-    public Guid MaCoSo { get; set; }
+    public string MaCoSo { get; set; }
 
     public DateOnly? TuNgay { get; set; }
     public DateOnly? DenNgay { get; set; }
 }
 
 public record TaoKhungGioRequest(
-    [Required(ErrorMessage = "Chọn cơ sở y tế.")] Guid MaCoSo,
+    [Required(ErrorMessage = "Chọn cơ sở y tế.")] string MaCoSo,
     [Required(ErrorMessage = "Chọn ngày.")] DateOnly Ngay,
     [Required(ErrorMessage = "Chọn giờ bắt đầu.")] TimeOnly GioBatDau,
     [Required(ErrorMessage = "Chọn giờ kết thúc.")] TimeOnly GioKetThuc,
@@ -42,7 +42,7 @@ public record TaoKhungGioRequest(
 /// DsThu (0 = Chủ nhật … 6 = Thứ 7) để trống nghĩa là mọi ngày. Khung trùng giờ với khung đã có được bỏ qua.
 /// </summary>
 public record SinhKhungGioRequest(
-    [Required(ErrorMessage = "Chọn cơ sở y tế.")] Guid MaCoSo,
+    [Required(ErrorMessage = "Chọn cơ sở y tế.")] string MaCoSo,
     [Required(ErrorMessage = "Chọn ngày bắt đầu.")] DateOnly TuNgay,
     [Required(ErrorMessage = "Chọn ngày kết thúc.")] DateOnly DenNgay,
     [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một giờ bắt đầu.")] List<TimeOnly> DsGioBatDau,

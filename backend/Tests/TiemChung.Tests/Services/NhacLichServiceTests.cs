@@ -17,7 +17,7 @@ public class NhacLichServiceTests : TcmrTestBase
         _service = new NhacLichService(Db, TaoThongBaoService());
     }
 
-    private Task<int> DemNhacTheoPhieuAsync(Guid maPhieu) =>
+    private Task<int> DemNhacTheoPhieuAsync(string maPhieu) =>
         Db.ThongBao.CountAsync(t => t.MaPhieu == maPhieu && t.LoaiThongBao == LoaiThongBao.NhacLichTiem);
 
     [Fact]
@@ -45,7 +45,7 @@ public class NhacLichServiceTests : TcmrTestBase
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = tk.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = khungGio.MaCoSo, MaKhungGio = khungGio.MaKhungGio,
-            SoDon = MaHienThi.Tao("DV"), TongTien = hexaxim.Gia, TrangThai = TrangThaiPhieu.DaDuyet,
+            TongTien = hexaxim.Gia, TrangThai = TrangThaiPhieu.DaDuyet,
             TrangThaiThanhToan = TrangThaiThanhToanPhieu.DaThanhToan, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
             DsChiTietPhieuDangKy =
             [

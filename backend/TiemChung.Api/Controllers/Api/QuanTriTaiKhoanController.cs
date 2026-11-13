@@ -18,37 +18,37 @@ public class QuanTriTaiKhoanController(IQuanLyTaiKhoanService taiKhoanService) :
         [FromQuery] TaiKhoanQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<TaiKhoanResponse>>.Ok(await taiKhoanService.LayDanhSachAsync(query, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<TaiKhoanResponse>> ChiTiet(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<TaiKhoanResponse>> ChiTiet(string id, CancellationToken ct) =>
         ApiResponse<TaiKhoanResponse>.Ok(await taiKhoanService.LayAsync(id, ct));
 
     [HttpPost]
-    public async Task<ApiResponse<Guid>> Tao(TaoTaiKhoanRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await taiKhoanService.TaoAsync(request, ct), "Đã tạo tài khoản");
+    public async Task<ApiResponse<string>> Tao(TaoTaiKhoanRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await taiKhoanService.TaoAsync(request, ct), "Đã tạo tài khoản");
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, CapNhatTaiKhoanRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, CapNhatTaiKhoanRequest request, CancellationToken ct)
     {
         await taiKhoanService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật tài khoản");
     }
 
-    [HttpPut("{id:guid}/khoa")]
-    public async Task<ApiResponse<bool>> Khoa(Guid id, CancellationToken ct)
+    [HttpPut("{id}/khoa")]
+    public async Task<ApiResponse<bool>> Khoa(string id, CancellationToken ct)
     {
         await taiKhoanService.KhoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã khóa tài khoản");
     }
 
-    [HttpPut("{id:guid}/mo-khoa")]
-    public async Task<ApiResponse<bool>> MoKhoa(Guid id, CancellationToken ct)
+    [HttpPut("{id}/mo-khoa")]
+    public async Task<ApiResponse<bool>> MoKhoa(string id, CancellationToken ct)
     {
         await taiKhoanService.MoKhoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã mở khóa tài khoản");
     }
 
-    [HttpPut("{id:guid}/dat-lai-mat-khau")]
-    public async Task<ApiResponse<bool>> DatLaiMatKhau(Guid id, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct)
+    [HttpPut("{id}/dat-lai-mat-khau")]
+    public async Task<ApiResponse<bool>> DatLaiMatKhau(string id, DatLaiMatKhauTaiKhoanRequest request, CancellationToken ct)
     {
         await taiKhoanService.DatLaiMatKhauAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã đặt lại mật khẩu");

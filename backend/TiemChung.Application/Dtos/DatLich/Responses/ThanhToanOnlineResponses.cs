@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 namespace TiemChung.Application.Dtos.DatLich.Responses;
 
 /// <summary>Giao dịch vừa tạo + URL chuyển người dùng sang cổng thanh toán.</summary>
-public record TaoThanhToanResponse(Guid MaThanhToan, string UrlThanhToan, string TenCong);
+public record TaoThanhToanResponse(string MaThanhToan, string UrlThanhToan, string TenCong);
 
 public record KetQuaThanhToanResponse(
-    Guid MaThanhToan, Guid MaPhieu, string SoDon, string TrangThai, decimal SoTien, string? MaGiaoDich, DateTime NgayThanhToan);
+    string MaThanhToan, string MaPhieu, string SoDon, string TrangThai, decimal SoTien, string? MaGiaoDich, DateTime NgayThanhToan);
 
 /// <summary>Phản hồi IPN theo đúng định dạng VNPay yêu cầu: {"RspCode":"00","Message":"Confirm Success"}.</summary>
 public record VnPayIpnResponse(

@@ -28,7 +28,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
     public Task<Dictionary<string, int>> DemTheoTrangThaiAsync(DateOnly? ngay, string? tuKhoa, CancellationToken ct = default) =>
         Loc(ngay, tuKhoa).GroupBy(p => p.TrangThai).ToDictionaryAsync(g => g.Key, g => g.Count(), ct);
 
-    public async Task<PhieuTaiCoSoResponse> LayAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<PhieuTaiCoSoResponse> LayAsync(string maPhieu, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         return await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu && p.MaCoSo == coSo)
@@ -36,7 +36,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
                ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký tại cơ sở của bạn.");
     }
 
-    public async Task DuyetAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task DuyetAsync(string maPhieu, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Include(p => p.HoSo).TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
         if (phieu.TrangThai != TrangThaiPhieu.ChoDuyet) throw new ConflictException("Chỉ duyệt được phiếu đang chờ duyệt.");
@@ -50,7 +50,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
             LoaiThongBao.KetQuaDuyet, phieu.MaPhieu), ct);
     }
 
-    public async Task TuChoiAsync(Guid maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default)
+    public async Task TuChoiAsync(string maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy
             .Include(p => p.HoSo).Include(p => p.DsChiTietPhieuDangKy).Include(p => p.DsThanhToan)
@@ -79,7 +79,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
             LoaiThongBao.KetQuaDuyet, phieu.MaPhieu), ct);
     }
 
-    public async Task YeuCauBoSungAsync(Guid maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default)
+    public async Task YeuCauBoSungAsync(string maPhieu, TuChoiPhieuRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Include(p => p.HoSo).TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);
         if (phieu.TrangThai != TrangThaiPhieu.ChoDuyet || phieu.MaKhungGio is null)
@@ -97,7 +97,7 @@ public class TiepNhanService(IAppDbContext db, ICurrentUser currentUser, IThongB
             LoaiThongBao.KetQuaDuyet, phieu.MaPhieu), ct);
     }
 
-    public async Task CheckInAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task CheckInAsync(string maPhieu, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy.Include(p => p.KhungGio).Include(p => p.Dot)
             .TimTaiCoSoAsync(maPhieu, currentUser.CoSoBatBuoc, ct);

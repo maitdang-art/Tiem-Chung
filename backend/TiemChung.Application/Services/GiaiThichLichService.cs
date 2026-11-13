@@ -16,7 +16,7 @@ public class GiaiThichLichService(
 {
     private const int SoLanLichSu = 10;
 
-    public async Task<GiaiThichLichResponse> TaoAsync(Guid maHoSo, TaoGiaiThichLichRequest request, CancellationToken ct = default)
+    public async Task<GiaiThichLichResponse> TaoAsync(string maHoSo, TaoGiaiThichLichRequest request, CancellationToken ct = default)
     {
         await hoSoService.KiemTraQuyenAsync(maHoSo, ct);
         if (request.MaCuocTroChuyen is { } maCuoc) await KiemTraCuocTroChuyenAsync(maCuoc, ct);
@@ -44,7 +44,7 @@ public class GiaiThichLichService(
                 .ToList());
     }
 
-    public async Task<List<GiaiThichLichResponse>> LayLichSuAsync(Guid maHoSo, CancellationToken ct = default)
+    public async Task<List<GiaiThichLichResponse>> LayLichSuAsync(string maHoSo, CancellationToken ct = default)
     {
         await hoSoService.KiemTraQuyenAsync(maHoSo, ct);
         var cacLan = await db.KetQuaGoiYLich.Where(k => k.MaHoSo == maHoSo)
@@ -69,7 +69,7 @@ public class GiaiThichLichService(
             .ToList();
     }
 
-    private async Task KiemTraCuocTroChuyenAsync(Guid maCuocTroChuyen, CancellationToken ct)
+    private async Task KiemTraCuocTroChuyenAsync(string maCuocTroChuyen, CancellationToken ct)
     {
         var ma = currentUser.Id;
         if (!await db.CuocTroChuyen.AnyAsync(c => c.MaCuocTroChuyen == maCuocTroChuyen && c.MaTaiKhoan == ma, ct))
@@ -77,7 +77,7 @@ public class GiaiThichLichService(
     }
 
     /// <summary>Mỗi lần giải thích gọi AI (tốn chi phí) – chặn bấm liên tục.</summary>
-    private async Task KiemTraTanSuatAsync(Guid maHoSo, CancellationToken ct)
+    private async Task KiemTraTanSuatAsync(string maHoSo, CancellationToken ct)
     {
         var moc = DateTime.UtcNow.AddSeconds(-GioiHanChat.SoGiayGiuaHaiLanGiaiThich);
         if (await db.KetQuaGoiYLich.AnyAsync(k => k.MaHoSo == maHoSo && k.NgayTao > moc, ct))

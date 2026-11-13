@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng TaiKhoan (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class TaiKhoan
 {
-    public Guid MaTaiKhoan { get; set; }
-    public Guid MaVaiTro { get; set; }
-    public Guid? MaCoSo { get; set; }
+    public string MaTaiKhoan { get; set; } = null!;
+    public string MaVaiTro { get; set; } = null!;
+    public string? MaCoSo { get; set; }
     public string HoTen { get; set; } = null!;
     public string SoDienThoai { get; set; } = null!;
     public string? Email { get; set; }

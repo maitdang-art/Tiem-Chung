@@ -7,10 +7,10 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IThuNganService
 {
     /// <summary>Ghi nhận thanh toán tại quầy (tiền mặt / chuyển khoản / thẻ); trả về mã thanh toán.</summary>
-    Task<Guid> ThuTienAsync(Guid maPhieu, ThuTienRequest request, CancellationToken ct = default);
+    Task<string> ThuTienAsync(string maPhieu, ThuTienRequest request, CancellationToken ct = default);
 
     /// <summary>Lập hóa đơn (mỗi phiếu một lần) từ các mũi đã tiêm của phiếu dịch vụ đã hoàn thành.</summary>
-    Task<HoaDonResponse> LapHoaDonAsync(Guid maPhieu, LapHoaDonRequest request, CancellationToken ct = default);
+    Task<HoaDonResponse> LapHoaDonAsync(string maPhieu, LapHoaDonRequest request, CancellationToken ct = default);
 
-    Task<HoaDonResponse> LayHoaDonAsync(Guid maPhieu, CancellationToken ct = default);
+    Task<HoaDonResponse> LayHoaDonAsync(string maPhieu, CancellationToken ct = default);
 }

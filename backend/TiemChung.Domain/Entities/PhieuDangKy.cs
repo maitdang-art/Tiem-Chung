@@ -3,13 +3,13 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng PhieuDangKy (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class PhieuDangKy
 {
-    public Guid MaPhieu { get; set; }
-    public Guid MaTaiKhoan { get; set; }
-    public Guid MaHoSo { get; set; }
-    public Guid MaCoSo { get; set; }
-    public Guid? MaKhungGio { get; set; }
-    public Guid? MaDot { get; set; }
-    public Guid? MaNguoiDuyet { get; set; }
+    public string MaPhieu { get; set; } = null!;
+    public string MaTaiKhoan { get; set; } = null!;
+    public string MaHoSo { get; set; } = null!;
+    public string MaCoSo { get; set; } = null!;
+    public string? MaKhungGio { get; set; }
+    public string? MaDot { get; set; }
+    public string? MaNguoiDuyet { get; set; }
     public string SoDon { get; set; } = null!;
     public decimal TongTien { get; set; }
     public string TrangThai { get; set; } = null!;

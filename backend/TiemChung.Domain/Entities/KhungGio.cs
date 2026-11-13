@@ -3,8 +3,8 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng KhungGio (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class KhungGio
 {
-    public Guid MaKhungGio { get; set; }
-    public Guid MaCoSo { get; set; }
+    public string MaKhungGio { get; set; } = null!;
+    public string MaCoSo { get; set; } = null!;
     public DateOnly Ngay { get; set; }
     public TimeOnly GioBatDau { get; set; }
     public TimeOnly GioKetThuc { get; set; }

@@ -3,8 +3,8 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng HoSoBenhNhan (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class HoSoBenhNhan
 {
-    public Guid MaHoSo { get; set; }
-    public Guid MaTaiKhoan { get; set; }
+    public string MaHoSo { get; set; } = null!;
+    public string MaTaiKhoan { get; set; } = null!;
     public string HoTen { get; set; } = null!;
     public DateOnly NgaySinh { get; set; }
     public string GioiTinh { get; set; } = null!;

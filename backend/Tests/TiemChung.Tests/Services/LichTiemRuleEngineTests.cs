@@ -112,4 +112,33 @@ public class LichTiemRuleEngineTests : ServiceTestBase
 
         Assert.Null(await _engine.TinhNgayHenMuiTiepAsync(typhim.MaVaccine, 1, HomNay, new DateOnly(1990, 1, 1)));
     }
+
+    [Fact]
+    public async Task LichTcmr_Tiem5Trong1VaBopv_KhongTinhNhamMuiSoSinhIpvVaDptNhac()
+    {
+        var (_, hoSo) = await TaoNguoiDanMoiAsync(HomNay.AddMonths(-2).AddDays(-3));
+        await GhiMuiDaTiemAsync(hoSo, TimVaccine("Vắc xin 5 trong 1"), HomNay);
+        await GhiMuiDaTiemAsync(hoSo, TimVaccine("Vắc xin bại liệt uống"), HomNay);
+
+        var lich = await _engine.LichTcmrAsync(hoSo.MaHoSo, HomNay);
+
+        string TrangThai(string ten, int mui = 1) => lich.Single(m => m.TenVaccine.StartsWith(ten) && m.MuiThu == mui).TrangThai;
+        Assert.Equal(TrangThaiMuiDeXuat.DaTiem, TrangThai("Vắc xin 5 trong 1"));
+        Assert.Equal(TrangThaiMuiDeXuat.DaTiem, TrangThai("Vắc xin bại liệt uống"));
+        Assert.Equal(TrangThaiMuiDeXuat.QuaHan, TrangThai("Viêm gan B sơ sinh"));
+        Assert.Equal(TrangThaiMuiDeXuat.ChuaDenHan, TrangThai("Vắc xin bại liệt tiêm IPV"));
+        Assert.Equal(TrangThaiMuiDeXuat.ChuaDenHan, TrangThai("Vắc xin DPT nhắc lại"));
+    }
+
+    [Fact]
+    public async Task LichTcmr_HexaximLucHaiThang_KhongThayDuocMuiDptNhacMuoiTamThang()
+    {
+        var (_, hoSo) = await TaoNguoiDanMoiAsync(HomNay.AddMonths(-20));
+        await GhiMuiDaTiemAsync(hoSo, TimVaccine("Hexaxim"), HomNay.AddMonths(-18));
+
+        var lich = await _engine.LichTcmrAsync(hoSo.MaHoSo, HomNay);
+
+        Assert.Equal(TrangThaiMuiDeXuat.DaTiem, lich.Single(m => m.TenVaccine.StartsWith("Vắc xin 5 trong 1") && m.MuiThu == 1).TrangThai);
+        Assert.NotEqual(TrangThaiMuiDeXuat.DaTiem, lich.Single(m => m.TenVaccine.StartsWith("Vắc xin DPT nhắc lại")).TrangThai);
+    }
 }

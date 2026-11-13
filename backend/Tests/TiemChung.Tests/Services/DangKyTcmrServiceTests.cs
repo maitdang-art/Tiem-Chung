@@ -20,7 +20,7 @@ public class DangKyTcmrServiceTests : TcmrTestBase
     }
 
     /// <summary>Gọi đăng ký bằng người dùng đang đăng nhập với các vắc xin chọn theo tên.</summary>
-    private async Task<Guid> GuiDangKyAsync(DotTiemChung dot, HoSoBenhNhan hoSo, params string[] vaccine) =>
+    private async Task<string> GuiDangKyAsync(DotTiemChung dot, HoSoBenhNhan hoSo, params string[] vaccine) =>
         (await _service.DangKyAsync(dot.MaDot, new DangKyDotRequest(hoSo.MaHoSo, vaccine.Select(v => TimVaccine(v).MaVaccine).ToList())))
         .MaPhieu;
 
@@ -73,7 +73,8 @@ public class DangKyTcmrServiceTests : TcmrTestBase
         Assert.Equal(0, phieu.TongTien);
         Assert.Equal(TrangThaiPhieu.DaDuyet, phieu.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.MienPhi, phieu.TrangThaiThanhToan);
-        Assert.StartsWith(TcmrConstants.TienToSoDon, phieu.SoDon);
+        Assert.StartsWith("PDK-MR-", phieu.MaPhieu);
+        Assert.Equal(phieu.MaPhieu, phieu.SoDon);
         Assert.Equal(2, phieu.DsChiTietPhieuDangKy.Count);
         Assert.All(phieu.DsChiTietPhieuDangKy, c =>
         {

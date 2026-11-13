@@ -4,7 +4,7 @@ using TiemChung.Application.Dtos.LichTiem.Responses;
 namespace TiemChung.Application.Dtos.TaiCoSo.Responses;
 
 /// <summary>Một mũi trong phiếu đăng ký.</summary>
-public record ChiTietPhieuResponse(Guid MaChiTiet, Guid MaVaccine, string TenVaccine, int MuiThu, decimal DonGia, string TrangThai);
+public record ChiTietPhieuResponse(string MaChiTiet, string MaVaccine, string TenVaccine, int MuiThu, decimal DonGia, string TrangThai);
 
 /// <summary>Phiếu đăng ký trong hàng chờ của nhân viên (tiếp nhận, khám, tiêm).</summary>
 /// <param name="LoaiPhieu">DICH_VU (theo khung giờ) hoặc TCMR (theo đợt tiêm).</param>
@@ -12,15 +12,15 @@ public record ChiTietPhieuResponse(Guid MaChiTiet, Guid MaVaccine, string TenVac
 /// <param name="NgayHenDen">Bằng NgayHen với phiếu dịch vụ; ngày kết thúc đợt với phiếu TCMR.</param>
 /// <param name="SoTienPhaiTra">Tổng đơn giá các mũi còn tính tiền (không tính mũi tạm hoãn/chống chỉ định/hủy).</param>
 public record PhieuTaiCoSoResponse(
-    Guid MaPhieu, string SoDon, string LoaiPhieu,
-    Guid MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh,
+    string MaPhieu, string SoDon, string LoaiPhieu,
+    string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh,
     string TenNguoiDat, string SdtNguoiDat,
     DateOnly NgayHen, DateOnly NgayHenDen, TimeOnly GioBatDau, TimeOnly GioKetThuc, string? TenDot,
     decimal TongTien, decimal SoTienPhaiTra, string TrangThai, string TrangThaiThanhToan, string? LyDo, bool CoHoaDon,
     DateTime NgayCapNhat, List<ChiTietPhieuResponse> ChiTiet);
 
 /// <summary>Kết quả Rule Engine cho một mũi đang chờ bác sĩ chỉ định.</summary>
-public record KiemTraMuiResponse(Guid MaChiTiet, string? ChongChiDinhVaccine, KiemTraTiemResponse KetQua);
+public record KiemTraMuiResponse(string MaChiTiet, string? ChongChiDinhVaccine, KiemTraTiemResponse KetQua);
 
 /// <summary>Thông tin bác sĩ cần khi khám sàng lọc một phiếu.</summary>
 public record PhieuKhamResponse(
@@ -30,10 +30,10 @@ public record KhamSangLocTomTatResponse(
     string TenBacSi, decimal? CanNang, decimal NhietDo, string? HuyetAp, int? NhipTim, string? KetQuaKham, string KetLuan,
     DateTime ThoiGianKham);
 
-public record LoVaccineResponse(Guid MaLo, string SoLo, DateOnly HanSuDung, int SoLuongTon, string NguonCap);
+public record LoVaccineResponse(string MaLo, string SoLo, DateOnly HanSuDung, int SoLuongTon, string NguonCap);
 
 /// <summary>Các lô dùng được cho một mũi, sắp theo hạn dùng (hết hạn trước dùng trước) – phần tử đầu là lô gợi ý.</summary>
-public record LoChoMuiResponse(Guid MaChiTiet, List<LoVaccineResponse> LoKhaDung);
+public record LoChoMuiResponse(string MaChiTiet, List<LoVaccineResponse> LoKhaDung);
 
 /// <summary>Thông tin điều dưỡng cần khi tiêm một phiếu.</summary>
 /// <param name="DuocTiem">false khi phiếu dịch vụ chưa thanh toán.</param>
@@ -43,11 +43,11 @@ public record PhieuTiemResponse(
 
 /// <summary>Một người đang được theo dõi sau tiêm.</summary>
 public record TheoDoiResponse(
-    Guid MaTheoDoi, Guid MaLichSu, Guid MaPhieu, string SoDon, string HoTen, DateOnly NgaySinh, string TenVaccine, int MuiThu,
+    string MaTheoDoi, string MaLichSu, string MaPhieu, string SoDon, string HoTen, DateOnly NgaySinh, string TenVaccine, int MuiThu,
     string? SoLo, string? ViTriTiem, DateTime ThoiGianBatDau, DateTime ThoiGianDuKienKetThuc, string TenNguoiTheoDoi);
 
 public record HoaDonResponse(
-    Guid MaHoaDon, string SoHoaDon, DateTime NgayLap, string TenNguoiLap,
+    string MaHoaDon, string SoHoaDon, DateTime NgayLap, string TenNguoiLap,
     string SoDon, string TenCoSo, string DiaChiCoSo, string? SdtCoSo,
     string TenKhachHang, string SdtKhachHang, string TenNguoiTiem,
     List<ChiTietPhieuResponse> ChiTiet,
@@ -55,5 +55,5 @@ public record HoaDonResponse(
 
 /// <summary>Kết quả tra cứu hồ sơ của nhân viên.</summary>
 public record HoSoTraCuuResponse(
-    Guid MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh, string QuanHe, string? Cccd,
+    string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh, string QuanHe, string? Cccd,
     string TenChuTaiKhoan, string SdtChuTaiKhoan);

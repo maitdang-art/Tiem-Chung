@@ -32,7 +32,7 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
             .ToPageAsync(query, ct);
     }
 
-    public async Task<Guid> NhapLoAsync(NhapLoRequest request, CancellationToken ct = default)
+    public async Task<string> NhapLoAsync(NhapLoRequest request, CancellationToken ct = default)
     {
         if (!await db.Vaccine.AnyAsync(v => v.MaVaccine == request.MaVaccine, ct))
             throw new BadRequestException("Vaccine không tồn tại.");
@@ -56,7 +56,7 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
         return lo.MaLo;
     }
 
-    public async Task CapNhatAsync(Guid maLo, CapNhatLoRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maLo, CapNhatLoRequest request, CancellationToken ct = default)
     {
         var lo = await TimAsync(maLo, ct);
         if (request.SoLuongTon > request.SoLuongNhap)
@@ -76,7 +76,7 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maLo, CancellationToken ct = default)
+    public async Task XoaAsync(string maLo, CancellationToken ct = default)
     {
         var lo = await TimAsync(maLo, ct);
         if (lo.SoLuongTon != lo.SoLuongNhap || await db.LichSuTiem.AnyAsync(l => l.MaLo == maLo, ct))
@@ -85,7 +85,7 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<CanhBaoKhoResponse> LayCanhBaoAsync(Guid? maCoSo, CancellationToken ct = default)
+    public async Task<CanhBaoKhoResponse> LayCanhBaoAsync(string? maCoSo, CancellationToken ct = default)
     {
         var homNay = GioVietNam.Today;
         var lo = TheoCoSo(maCoSo);
@@ -113,14 +113,14 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
 
     // ---------------- Hỗ trợ ----------------
 
-    private IQueryable<LoVaccine> TheoCoSo(Guid? maCoSo) =>
+    private IQueryable<LoVaccine> TheoCoSo(string? maCoSo) =>
         maCoSo is { } ma ? db.LoVaccine.Where(l => l.MaCoSo == ma) : db.LoVaccine;
 
-    private async Task<LoVaccine> TimAsync(Guid maLo, CancellationToken ct) =>
+    private async Task<LoVaccine> TimAsync(string maLo, CancellationToken ct) =>
         await db.LoVaccine.FirstOrDefaultAsync(l => l.MaLo == maLo, ct)
         ?? throw new NotFoundException("Không tìm thấy lô vaccine.");
 
-    private async Task KiemTraTrungSoLoAsync(Guid? maLo, Guid maVaccine, Guid maCoSo, string soLo, CancellationToken ct)
+    private async Task KiemTraTrungSoLoAsync(string? maLo, string maVaccine, string maCoSo, string soLo, CancellationToken ct)
     {
         if (await db.LoVaccine.AnyAsync(l => l.MaLo != maLo && l.MaVaccine == maVaccine && l.MaCoSo == maCoSo && l.SoLo == soLo, ct))
             throw new ConflictException("Số lô này đã được nhập cho vaccine tại cơ sở.");

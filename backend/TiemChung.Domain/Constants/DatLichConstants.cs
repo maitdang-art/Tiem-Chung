@@ -4,9 +4,6 @@ namespace TiemChung.Domain.Constants;
 
 public static class QuyDinhDatLich
 {
-    /// <summary>Tiền tố số đơn của phiếu đăng ký: TC20261105-001234.</summary>
-    public const string TienToSoDon = "TC";
-
     /// <summary>Số ngày mặc định / tối đa khi người dân xem khung giờ trống của một cơ sở.</summary>
     public const int SoNgayXemKhungGioMacDinh = 14;
     public const int SoNgayXemKhungGioToiDa = 60;

@@ -3,13 +3,13 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng LichSuTiem (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class LichSuTiem
 {
-    public Guid MaLichSu { get; set; }
-    public Guid MaHoSo { get; set; }
-    public Guid MaChiTiet { get; set; }
-    public Guid MaVaccine { get; set; }
-    public Guid? MaLo { get; set; }
-    public Guid? MaDieuDuong { get; set; }
-    public Guid? MaCoSo { get; set; }
+    public string MaLichSu { get; set; } = null!;
+    public string MaHoSo { get; set; } = null!;
+    public string MaChiTiet { get; set; } = null!;
+    public string MaVaccine { get; set; } = null!;
+    public string? MaLo { get; set; }
+    public string? MaDieuDuong { get; set; }
+    public string? MaCoSo { get; set; }
     public int MuiThu { get; set; }
     public DateTime NgayTiem { get; set; }
     public string? ViTriTiem { get; set; }

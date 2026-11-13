@@ -24,7 +24,7 @@ public class AppHub(ICurrentUser currentUser, IAppDbContext db) : Hub
     }
 
     /// <summary>Chỉ nhân viên tư vấn / quản trị hoặc chính chủ cuộc trò chuyện được nghe tin nhắn của cuộc trò chuyện đó.</summary>
-    public async Task ThamGiaCuocTroChuyen(Guid maCuocTroChuyen)
+    public async Task ThamGiaCuocTroChuyen(string maCuocTroChuyen)
     {
         var laNhanVienTuVan = currentUser.VaiTro is VaiTros.LeTanThuNgan or VaiTros.QuanTriVien;
         if (!laNhanVienTuVan && !await db.CuocTroChuyen.AnyAsync(c =>
@@ -33,13 +33,13 @@ public class AppHub(ICurrentUser currentUser, IAppDbContext db) : Hub
         await Groups.AddToGroupAsync(Context.ConnectionId, NhomRealtime.CuocTroChuyen(maCuocTroChuyen));
     }
 
-    public Task RoiCuocTroChuyen(Guid maCuocTroChuyen) =>
+    public Task RoiCuocTroChuyen(string maCuocTroChuyen) =>
         Groups.RemoveFromGroupAsync(Context.ConnectionId, NhomRealtime.CuocTroChuyen(maCuocTroChuyen));
 }
 
 public class SignalRRealtimeNotifier(IHubContext<AppHub> hub) : IRealtimeNotifier
 {
-    public Task GuiChoTaiKhoanAsync(Guid maTaiKhoan, string suKien, object duLieu) =>
+    public Task GuiChoTaiKhoanAsync(string maTaiKhoan, string suKien, object duLieu) =>
         hub.Clients.Group(NhomRealtime.TaiKhoan(maTaiKhoan)).SendAsync(suKien, duLieu);
 
     public Task GuiChoNhomAsync(string nhom, string suKien, object duLieu) =>

@@ -3,10 +3,10 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng CuocTroChuyen (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class CuocTroChuyen
 {
-    public Guid MaCuocTroChuyen { get; set; }
-    public Guid? MaTaiKhoan { get; set; }
-    public Guid? MaHoSo { get; set; }
-    public Guid? MaNhanVien { get; set; }
+    public string MaCuocTroChuyen { get; set; } = null!;
+    public string? MaTaiKhoan { get; set; }
+    public string? MaHoSo { get; set; }
+    public string? MaNhanVien { get; set; }
     public string? MaPhienKhach { get; set; }
     public string CheDo { get; set; } = null!;
     public string TrangThai { get; set; } = null!;

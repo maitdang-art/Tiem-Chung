@@ -9,14 +9,14 @@ public interface IQuanLyKhungGioService
     Task<List<KhungGioResponse>> LayDanhSachAsync(KhungGioQuery query, CancellationToken ct = default);
 
     /// <summary>Tạo một khung giờ; báo 409 nếu chồng lên khung đã có trong ngày.</summary>
-    Task<Guid> TaoAsync(TaoKhungGioRequest request, CancellationToken ct = default);
+    Task<string> TaoAsync(TaoKhungGioRequest request, CancellationToken ct = default);
 
     /// <summary>Sinh khung giờ hàng loạt cho khoảng ngày; khung chồng lên khung đã có (hoặc đã qua giờ) được bỏ qua.</summary>
     Task<SinhKhungGioResponse> SinhHangLoatAsync(SinhKhungGioRequest request, CancellationToken ct = default);
 
     /// <summary>Đổi sức chứa – không được nhỏ hơn số người đã đặt.</summary>
-    Task CapNhatAsync(Guid maKhungGio, CapNhatKhungGioRequest request, CancellationToken ct = default);
+    Task CapNhatAsync(string maKhungGio, CapNhatKhungGioRequest request, CancellationToken ct = default);
 
     /// <summary>Chỉ xóa được khung giờ chưa có ai đặt.</summary>
-    Task XoaAsync(Guid maKhungGio, CancellationToken ct = default);
+    Task XoaAsync(string maKhungGio, CancellationToken ct = default);
 }

@@ -16,7 +16,7 @@ public class CauHinhAiService(IAppDbContext db, ICurrentUser currentUser) : ICau
                 c.MaCauHinh, c.TenCauHinh, c.MoHinhAi, c.PromptHeThong, c.NhietDo, c.DangSuDung, c.NgayCapNhat, c.NguoiCapNhat.HoTen))
             .ToListAsync(ct);
 
-    public async Task<Guid> TaoAsync(LuuCauHinhAiRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(LuuCauHinhAiRequest request, CancellationToken ct = default)
     {
         var cauHinh = new CauHinhAi { DangSuDung = !await db.CauHinhAi.AnyAsync(c => c.DangSuDung, ct) };
         GanDuLieu(cauHinh, request);
@@ -25,14 +25,14 @@ public class CauHinhAiService(IAppDbContext db, ICurrentUser currentUser) : ICau
         return cauHinh.MaCauHinh;
     }
 
-    public async Task CapNhatAsync(Guid maCauHinh, LuuCauHinhAiRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maCauHinh, LuuCauHinhAiRequest request, CancellationToken ct = default)
     {
         var cauHinh = await TimAsync(maCauHinh, ct);
         GanDuLieu(cauHinh, request);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task KichHoatAsync(Guid maCauHinh, CancellationToken ct = default)
+    public async Task KichHoatAsync(string maCauHinh, CancellationToken ct = default)
     {
         var cauHinh = await TimAsync(maCauHinh, ct);
         // Một lần SaveChanges = một giao dịch: tắt cấu hình cũ và bật cấu hình mới cùng lúc
@@ -44,7 +44,7 @@ public class CauHinhAiService(IAppDbContext db, ICurrentUser currentUser) : ICau
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maCauHinh, CancellationToken ct = default)
+    public async Task XoaAsync(string maCauHinh, CancellationToken ct = default)
     {
         var cauHinh = await TimAsync(maCauHinh, ct);
         if (cauHinh.DangSuDung) throw new ConflictException("Không thể xóa cấu hình đang sử dụng. Hãy bật cấu hình khác trước.");
@@ -62,7 +62,7 @@ public class CauHinhAiService(IAppDbContext db, ICurrentUser currentUser) : ICau
         c.NgayCapNhat = DateTime.UtcNow;
     }
 
-    private async Task<CauHinhAi> TimAsync(Guid maCauHinh, CancellationToken ct) =>
+    private async Task<CauHinhAi> TimAsync(string maCauHinh, CancellationToken ct) =>
         await db.CauHinhAi.FirstOrDefaultAsync(c => c.MaCauHinh == maCauHinh, ct)
         ?? throw new NotFoundException("Không tìm thấy cấu hình AI.");
 }

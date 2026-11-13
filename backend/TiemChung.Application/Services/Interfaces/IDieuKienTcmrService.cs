@@ -10,5 +10,5 @@ public interface IDieuKienTcmrService
     /// Các mũi đến hạn/quá hạn theo lịch TCMR (tính tại ngày xét của đợt) có vắc xin trong đợt và qua được
     /// kiểm tra độ tuổi/khoảng cách mũi. Đợt phải được nạp kèm <c>DsDotTiemVaccine</c>.
     /// </summary>
-    Task<List<MuiCoTheTiemResponse>> MuiCoTheTiemAsync(Guid maHoSo, DotTiemChung dot, CancellationToken ct = default);
+    Task<List<MuiCoTheTiemResponse>> MuiCoTheTiemAsync(string maHoSo, DotTiemChung dot, CancellationToken ct = default);
 }

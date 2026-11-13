@@ -171,4 +171,62 @@ public class VaccineServiceTests : ServiceTestBase
             _service.CapNhatHinhAnhAsync(ma, tenTep, kichThuoc, new MemoryStream([1, 2, 3])));
         Assert.Empty(_files.Tep);
     }
+
+    [Fact]
+    public async Task Them_MaVaccineVaMaPhacDo_CoYNghia()
+    {
+        var req = await RequestAsync("Vaccine mã ý nghĩa", soNhomBenh: 1, soMui: 2);
+        var ma = await _service.TaoAsync(req);
+
+        var hang = await Db.HangSanXuat.AsNoTracking().FirstAsync(h => h.MaHang == req.MaHang);
+        Assert.StartsWith($"{req.MaChuongTrinh}-{req.DsMaNhomBenh[0]}-{hang.MaHang}-", ma);
+        var dsMaPhacDo = await Db.PhacDoTiem.Where(p => p.MaVaccine == ma).OrderBy(p => p.MuiThu).Select(p => p.MaPhacDo).ToListAsync();
+        Assert.Equal([$"{ma}-M1", $"{ma}-M2"], dsMaPhacDo);
+    }
+
+    [Fact]
+    public async Task CapNhat_DoiHangSanXuat_BaoLoiVaGiuNguyenMa()
+    {
+        var req = await RequestAsync("Vaccine đổi hãng");
+        var ma = await _service.TaoAsync(req);
+        var hangKhac = await Db.HangSanXuat.FirstAsync(h => h.MaHang != req.MaHang);
+
+        await Assert.ThrowsAsync<BadRequestException>(() => _service.CapNhatAsync(ma, req with { MaHang = hangKhac.MaHang }));
+    }
+
+    [Fact]
+    public async Task CapNhat_SuaPhacDoTaiCho_GiuMaMuiCu()
+    {
+        var req = await RequestAsync("Vaccine sửa phác đồ", soMui: 3);
+        var ma = await _service.TaoAsync(req);
+
+        await _service.CapNhatAsync(ma, req with { DsPhacDo = [new PhacDoRequest(0, 3, "Mũi đầu"), new PhacDoRequest(60, null, null)] });
+
+        Db.ChangeTracker.Clear();
+        var phacDo = await Db.PhacDoTiem.Where(p => p.MaVaccine == ma).OrderBy(p => p.MuiThu).ToListAsync();
+        Assert.Equal([$"{ma}-M1", $"{ma}-M2"], phacDo.Select(p => p.MaPhacDo));
+        Assert.Equal(3, phacDo[0].DoTuoiToiThieu);
+        Assert.Equal(60, phacDo[1].KhoangCachNgay);
+    }
+
+    [Fact]
+    public async Task LuuNhieuVaccineCungLuc_MoiVaccineChiDemNhomBenhCuaMinh()
+    {
+        var hang = await Db.HangSanXuat.FirstAsync();
+        var dichVu = await Db.ChuongTrinhTiemChung.FirstAsync(c => c.LoaiChuongTrinh == LoaiChuongTrinh.DichVu);
+        var nhomBenh = await Db.NhomBenh.OrderBy(n => n.TenNhomBenh).Take(3).ToListAsync();
+        Domain.Entities.Vaccine Tao(string ten, IEnumerable<Domain.Entities.NhomBenh> benh)
+        {
+            var v = new Domain.Entities.Vaccine { TenVaccine = ten, MaHang = hang.MaHang, MaChuongTrinh = dichVu.MaChuongTrinh, TrangThai = true };
+            foreach (var b in benh) v.DsVaccineNhomBenh.Add(new Domain.Entities.VaccineNhomBenh { NhomBenh = b });
+            return v;
+        }
+        var motBenh = Tao("Vaccine 1 bệnh cùng lúc", nhomBenh.Take(1));
+        var baBenh = Tao("Vaccine 3 bệnh cùng lúc", nhomBenh);
+        Db.Vaccine.AddRange(motBenh, baBenh);
+        await Db.SaveChangesAsync();
+
+        Assert.StartsWith($"{dichVu.MaChuongTrinh}-{nhomBenh[0].MaNhomBenh}-{hang.MaHang}-", motBenh.MaVaccine);
+        Assert.StartsWith($"{dichVu.MaChuongTrinh}-3T1-{hang.MaHang}-", baBenh.MaVaccine);
+    }
 }

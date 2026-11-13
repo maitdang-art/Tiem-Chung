@@ -5,9 +5,9 @@ using TiemChung.Domain.Constants;
 namespace TiemChung.Application.Dtos.TroChuyen.Requests;
 
 /// <summary>Bắt đầu cuộc trò chuyện; người dân đã đăng nhập có thể gắn một hồ sơ của mình để AI tra lịch tiêm.</summary>
-public record TaoCuocTroChuyenRequest(Guid? MaHoSo);
+public record TaoCuocTroChuyenRequest(string? MaHoSo);
 
-public record DoiHoSoTroChuyenRequest(Guid? MaHoSo);
+public record DoiHoSoTroChuyenRequest(string? MaHoSo);
 
 public record GuiTinNhanRequest(
     [Required(ErrorMessage = "Nhập nội dung tin nhắn."),

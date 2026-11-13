@@ -21,7 +21,7 @@ public class ThongBaoService(
     private static readonly string[] LoaiGuiEmail =
         [LoaiThongBao.NhacLichTiem, LoaiThongBao.DanDoSauTiem, LoaiThongBao.KetQuaDuyet, LoaiThongBao.MoiTiemTcmr];
 
-    public async Task<Guid> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default)
     {
         var tb = ToEntity(request);
         db.ThongBao.Add(tb);
@@ -41,7 +41,7 @@ public class ThongBaoService(
         return ds.Count;
     }
 
-    public async Task<int> GuiChoLeTanCoSoAsync(Guid maCoSo, string tieuDe, string noiDung, string loaiThongBao, Guid? maPhieu,
+    public async Task<int> GuiChoLeTanCoSoAsync(string maCoSo, string tieuDe, string noiDung, string loaiThongBao, string? maPhieu,
         CancellationToken ct = default)
     {
         var dsLeTan = await db.TaiKhoan
@@ -67,7 +67,7 @@ public class ThongBaoService(
         return db.ThongBao.CountAsync(x => x.MaNguoiNhan == ma && !x.DaDoc, ct);
     }
 
-    public async Task DanhDauDaDocAsync(Guid maThongBao, CancellationToken ct = default)
+    public async Task DanhDauDaDocAsync(string maThongBao, CancellationToken ct = default)
     {
         var ma = currentUser.Id;
         var tb = await db.ThongBao.FirstOrDefaultAsync(x => x.MaThongBao == maThongBao && x.MaNguoiNhan == ma, ct)

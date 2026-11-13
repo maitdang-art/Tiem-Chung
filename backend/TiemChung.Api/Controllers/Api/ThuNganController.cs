@@ -13,15 +13,15 @@ namespace TiemChung.Api.Controllers.Api;
 [Route("api/thu-ngan")]
 public class ThuNganController(IThuNganService thuNganService) : ControllerBase
 {
-    [HttpPost("{maPhieu:guid}/thu-tien")]
-    public async Task<ApiResponse<Guid>> ThuTien(Guid maPhieu, ThuTienRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await thuNganService.ThuTienAsync(maPhieu, request, ct), "Đã thu tiền");
+    [HttpPost("{maPhieu}/thu-tien")]
+    public async Task<ApiResponse<string>> ThuTien(string maPhieu, ThuTienRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await thuNganService.ThuTienAsync(maPhieu, request, ct), "Đã thu tiền");
 
-    [HttpPost("{maPhieu:guid}/hoa-don")]
-    public async Task<ApiResponse<HoaDonResponse>> LapHoaDon(Guid maPhieu, LapHoaDonRequest request, CancellationToken ct) =>
+    [HttpPost("{maPhieu}/hoa-don")]
+    public async Task<ApiResponse<HoaDonResponse>> LapHoaDon(string maPhieu, LapHoaDonRequest request, CancellationToken ct) =>
         ApiResponse<HoaDonResponse>.Ok(await thuNganService.LapHoaDonAsync(maPhieu, request, ct), "Đã lập hóa đơn");
 
-    [HttpGet("{maPhieu:guid}/hoa-don")]
-    public async Task<ApiResponse<HoaDonResponse>> LayHoaDon(Guid maPhieu, CancellationToken ct) =>
+    [HttpGet("{maPhieu}/hoa-don")]
+    public async Task<ApiResponse<HoaDonResponse>> LayHoaDon(string maPhieu, CancellationToken ct) =>
         ApiResponse<HoaDonResponse>.Ok(await thuNganService.LayHoaDonAsync(maPhieu, ct));
 }

@@ -4,11 +4,11 @@ namespace TiemChung.Tests.Infrastructure;
 
 public class FakeCurrentUser : ICurrentUser
 {
-    public Guid? MaTaiKhoan { get; set; }
+    public string? MaTaiKhoan { get; set; }
     public string? VaiTro { get; set; }
-    public Guid? MaCoSo { get; set; }
+    public string? MaCoSo { get; set; }
 
-    public void DangNhap(Guid maTaiKhoan, string vaiTro, Guid? maCoSo = null)
+    public void DangNhap(string maTaiKhoan, string vaiTro, string? maCoSo = null)
     {
         MaTaiKhoan = maTaiKhoan;
         VaiTro = vaiTro;
@@ -20,7 +20,7 @@ public class FakeRealtimeNotifier : IRealtimeNotifier
 {
     public List<(string Nhom, string SuKien, object DuLieu)> DaGui { get; } = [];
 
-    public Task GuiChoTaiKhoanAsync(Guid maTaiKhoan, string suKien, object duLieu)
+    public Task GuiChoTaiKhoanAsync(string maTaiKhoan, string suKien, object duLieu)
     {
         DaGui.Add((NhomRealtime.TaiKhoan(maTaiKhoan), suKien, duLieu));
         return Task.CompletedTask;

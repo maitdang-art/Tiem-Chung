@@ -3,9 +3,9 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng KhamSangLoc (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class KhamSangLoc
 {
-    public Guid MaKham { get; set; }
-    public Guid MaPhieu { get; set; }
-    public Guid MaBacSi { get; set; }
+    public string MaKham { get; set; } = null!;
+    public string MaPhieu { get; set; } = null!;
+    public string MaBacSi { get; set; } = null!;
     public decimal? CanNang { get; set; }
     public decimal NhietDo { get; set; }
     public string? HuyetAp { get; set; }

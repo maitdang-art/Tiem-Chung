@@ -3,8 +3,8 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng CauHinhAi (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class CauHinhAi
 {
-    public Guid MaCauHinh { get; set; }
-    public Guid MaNguoiCapNhat { get; set; }
+    public string MaCauHinh { get; set; } = null!;
+    public string MaNguoiCapNhat { get; set; } = null!;
     public string TenCauHinh { get; set; } = null!;
     public string MoHinhAi { get; set; } = null!;
     public string PromptHeThong { get; set; } = null!;

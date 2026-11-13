@@ -3,8 +3,8 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng TaiLieuAi (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class TaiLieuAi
 {
-    public Guid MaTaiLieu { get; set; }
-    public Guid MaNguoiTao { get; set; }
+    public string MaTaiLieu { get; set; } = null!;
+    public string MaNguoiTao { get; set; } = null!;
     public string TenTaiLieu { get; set; } = null!;
     public string LoaiTaiLieu { get; set; } = null!;
     public string DuongDanFile { get; set; } = null!;

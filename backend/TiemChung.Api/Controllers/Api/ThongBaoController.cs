@@ -19,8 +19,8 @@ public class ThongBaoController(IThongBaoService thongBaoService) : ControllerBa
     public async Task<ApiResponse<int>> DemChuaDoc(CancellationToken ct) =>
         ApiResponse<int>.Ok(await thongBaoService.DemChuaDocAsync(ct));
 
-    [HttpPut("{id:guid}/da-doc")]
-    public async Task<ApiResponse<bool>> DanhDauDaDoc(Guid id, CancellationToken ct)
+    [HttpPut("{id}/da-doc")]
+    public async Task<ApiResponse<bool>> DanhDauDaDoc(string id, CancellationToken ct)
     {
         await thongBaoService.DanhDauDaDocAsync(id, ct);
         return ApiResponse<bool>.Ok(true);

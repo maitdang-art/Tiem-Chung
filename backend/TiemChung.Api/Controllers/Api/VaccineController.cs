@@ -16,7 +16,7 @@ public class VaccineController(IVaccineService vaccineService) : ControllerBase
         [FromQuery] VaccineQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<VaccineTomTatResponse>>.Ok(await vaccineService.TimKiemAsync(query, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ApiResponse<VaccineChiTietResponse>> ChiTiet(Guid id, CancellationToken ct) =>
+    [HttpGet("{id}")]
+    public async Task<ApiResponse<VaccineChiTietResponse>> ChiTiet(string id, CancellationToken ct) =>
         ApiResponse<VaccineChiTietResponse>.Ok(await vaccineService.LayChiTietAsync(id, ct));
 }

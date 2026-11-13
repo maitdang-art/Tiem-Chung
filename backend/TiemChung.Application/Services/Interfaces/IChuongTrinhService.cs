@@ -7,7 +7,7 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IChuongTrinhService
 {
     Task<List<ChuongTrinhResponse>> LayDanhSachAsync(CancellationToken ct = default);
-    Task CapNhatAsync(Guid maChuongTrinh, CapNhatChuongTrinhRequest request, CancellationToken ct = default);
+    Task CapNhatAsync(string maChuongTrinh, CapNhatChuongTrinhRequest request, CancellationToken ct = default);
 
     /// <summary>Vắc xin thuộc chương trình TCMR (lựa chọn khi lập lịch TCMR và tạo đợt tiêm).</summary>
     Task<List<VaccineTcmrResponse>> LayVaccineTcmrAsync(CancellationToken ct = default);

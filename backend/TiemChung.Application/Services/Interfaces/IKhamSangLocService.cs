@@ -10,11 +10,11 @@ public interface IKhamSangLocService
     Task<List<PhieuTaiCoSoResponse>> HangChoAsync(string? tuKhoa, CancellationToken ct = default);
 
     /// <summary>Hồ sơ, sổ tiêm và kết quả Rule Engine cho từng mũi đang chờ chỉ định.</summary>
-    Task<PhieuKhamResponse> LayAsync(Guid maPhieu, CancellationToken ct = default);
+    Task<PhieuKhamResponse> LayAsync(string maPhieu, CancellationToken ct = default);
 
     /// <summary>
     /// Lưu kết quả khám + chỉ định từng mũi. Phiếu → CHO_TIEM nếu có mũi được chỉ định, ngược lại → TAM_HOAN
     /// (ghi nhận hoàn tiền nếu đã thanh toán). Trả về mã lượt khám.
     /// </summary>
-    Task<Guid> KhamAsync(Guid maPhieu, KhamSangLocRequest request, CancellationToken ct = default);
+    Task<string> KhamAsync(string maPhieu, KhamSangLocRequest request, CancellationToken ct = default);
 }

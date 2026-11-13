@@ -10,16 +10,16 @@ public interface IPhieuCuaToiService
     Task<BasePaginationResponse<PhieuTomTatResponse>> LayDanhSachAsync(PhieuCuaToiQuery query, CancellationToken ct = default);
 
     /// <summary>Chi tiết phiếu: người tiêm, cơ sở, lịch hẹn, các mũi, giao dịch thanh toán, kết quả khám sàng lọc.</summary>
-    Task<PhieuChiTietResponse> LayChiTietAsync(Guid maPhieu, CancellationToken ct = default);
+    Task<PhieuChiTietResponse> LayChiTietAsync(string maPhieu, CancellationToken ct = default);
 
     /// <summary>
     /// Người dân hủy phiếu CHO_DUYET/DA_DUYET trước ngày hẹn: trả lại chỗ khung giờ; phiếu đã thanh toán thì ghi nhận hoàn tiền.
     /// </summary>
-    Task HuyAsync(Guid maPhieu, HuyPhieuRequest request, CancellationToken ct = default);
+    Task HuyAsync(string maPhieu, HuyPhieuRequest request, CancellationToken ct = default);
 
     /// <summary>
     /// Đổi khung giờ hẹn của phiếu dịch vụ CHO_DUYET/YEU_CAU_BO_SUNG: giữ chỗ khung giờ mới, trả chỗ cũ,
     /// kiểm tra lại Rule Engine theo ngày mới; phiếu về CHO_DUYET và báo lễ tân cơ sở mới.
     /// </summary>
-    Task DoiLichHenAsync(Guid maPhieu, DoiLichHenRequest request, CancellationToken ct = default);
+    Task DoiLichHenAsync(string maPhieu, DoiLichHenRequest request, CancellationToken ct = default);
 }

@@ -18,8 +18,8 @@ public class QuanTriKhungGioController(IQuanLyKhungGioService khungGioService) :
         ApiResponse<List<KhungGioResponse>>.Ok(await khungGioService.LayDanhSachAsync(query, ct));
 
     [HttpPost]
-    public async Task<ApiResponse<Guid>> Tao(TaoKhungGioRequest request, CancellationToken ct) =>
-        ApiResponse<Guid>.Ok(await khungGioService.TaoAsync(request, ct), "Đã thêm khung giờ");
+    public async Task<ApiResponse<string>> Tao(TaoKhungGioRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await khungGioService.TaoAsync(request, ct), "Đã thêm khung giờ");
 
     [HttpPost("sinh-hang-loat")]
     public async Task<ApiResponse<SinhKhungGioResponse>> SinhHangLoat(SinhKhungGioRequest request, CancellationToken ct)
@@ -29,15 +29,15 @@ public class QuanTriKhungGioController(IQuanLyKhungGioService khungGioService) :
         return ApiResponse<SinhKhungGioResponse>.Ok(ketQua, message);
     }
 
-    [HttpPut("{id:guid}")]
-    public async Task<ApiResponse<bool>> CapNhat(Guid id, CapNhatKhungGioRequest request, CancellationToken ct)
+    [HttpPut("{id}")]
+    public async Task<ApiResponse<bool>> CapNhat(string id, CapNhatKhungGioRequest request, CancellationToken ct)
     {
         await khungGioService.CapNhatAsync(id, request, ct);
         return ApiResponse<bool>.Ok(true, "Đã cập nhật sức chứa");
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ApiResponse<bool>> Xoa(Guid id, CancellationToken ct)
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse<bool>> Xoa(string id, CancellationToken ct)
     {
         await khungGioService.XoaAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã xóa khung giờ");

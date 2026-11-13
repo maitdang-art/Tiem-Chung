@@ -25,7 +25,7 @@ public class KhamSangLocService(
             .ToListAsync(ct);
     }
 
-    public async Task<PhieuKhamResponse> LayAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<PhieuKhamResponse> LayAsync(string maPhieu, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         var phieu = await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu && p.MaCoSo == coSo)
@@ -46,7 +46,7 @@ public class KhamSangLocService(
             phieu, await hoSoService.LayAsync(phieu.MaHoSo, ct), await hoSoService.SoTiemAsync(phieu.MaHoSo, ct), kiemTra);
     }
 
-    public async Task<Guid> KhamAsync(Guid maPhieu, KhamSangLocRequest request, CancellationToken ct = default)
+    public async Task<string> KhamAsync(string maPhieu, KhamSangLocRequest request, CancellationToken ct = default)
     {
         var phieu = await db.PhieuDangKy
             .Include(p => p.HoSo).Include(p => p.DsThanhToan)
@@ -86,7 +86,7 @@ public class KhamSangLocService(
     // ---------------- Hỗ trợ ----------------
 
     /// <summary>Mỗi mũi đang chờ phải có đúng một quyết định, không thừa không thiếu.</summary>
-    private static Dictionary<Guid, string> DocQuyetDinh(KhamSangLocRequest request, List<ChiTietPhieuDangKy> choChiDinh)
+    private static Dictionary<string, string> DocQuyetDinh(KhamSangLocRequest request, List<ChiTietPhieuDangKy> choChiDinh)
     {
         if (choChiDinh.Count == 0) throw new ConflictException("Phiếu không còn mũi nào chờ chỉ định.");
         var quyetDinh = request.ChiDinh.DistinctBy(x => x.MaChiTiet).ToDictionary(x => x.MaChiTiet, x => x.TrangThai);
@@ -99,7 +99,7 @@ public class KhamSangLocService(
     }
 
     private async Task KiemTraQuyetDinhAsync(
-        PhieuDangKy phieu, KhamSangLocRequest request, List<ChiTietPhieuDangKy> choChiDinh, Dictionary<Guid, string> quyetDinh,
+        PhieuDangKy phieu, KhamSangLocRequest request, List<ChiTietPhieuDangKy> choChiDinh, Dictionary<string, string> quyetDinh,
         CancellationToken ct)
     {
         var duocTiem = choChiDinh.Where(c => quyetDinh[c.MaChiTiet] == TrangThaiChiTiet.DuocChiDinh).ToList();

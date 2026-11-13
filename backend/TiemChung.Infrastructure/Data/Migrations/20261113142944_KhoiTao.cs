@@ -12,10 +12,22 @@ namespace TiemChung.Infrastructure.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "BoDemMa",
+                columns: table => new
+                {
+                    tienTo = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    giaTri = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BoDemMa", x => x.tienTo);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ChuongTrinhTiemChung",
                 columns: table => new
                 {
-                    maChuongTrinh = table.Column<Guid>(type: "uuid", nullable: false),
+                    maChuongTrinh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenChuongTrinh = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     loaiChuongTrinh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     mienPhi = table.Column<bool>(type: "boolean", nullable: false),
@@ -34,7 +46,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "CoSoYTe",
                 columns: table => new
                 {
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenCoSo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     diaChi = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     quanHuyen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
@@ -51,7 +63,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "HangSanXuat",
                 columns: table => new
                 {
-                    maHang = table.Column<Guid>(type: "uuid", nullable: false),
+                    maHang = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenHang = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     quocGia = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true)
                 },
@@ -64,7 +76,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "NhomBenh",
                 columns: table => new
                 {
-                    maNhomBenh = table.Column<Guid>(type: "uuid", nullable: false),
+                    maNhomBenh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenNhomBenh = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     moTa = table.Column<string>(type: "text", nullable: true)
                 },
@@ -77,7 +89,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "VaiTro",
                 columns: table => new
                 {
-                    maVaiTro = table.Column<Guid>(type: "uuid", nullable: false),
+                    maVaiTro = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenVaiTro = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     moTa = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true)
                 },
@@ -90,8 +102,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "KhungGio",
                 columns: table => new
                 {
-                    maKhungGio = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: false),
+                    maKhungGio = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     ngay = table.Column<DateOnly>(type: "date", nullable: false),
                     gioBatDau = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
                     gioKetThuc = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
@@ -113,9 +125,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "Vaccine",
                 columns: table => new
                 {
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
-                    maHang = table.Column<Guid>(type: "uuid", nullable: false),
-                    maChuongTrinh = table.Column<Guid>(type: "uuid", nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maHang = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maChuongTrinh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenVaccine = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     nguonGoc = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     doTuoiTu = table.Column<int>(type: "integer", nullable: true),
@@ -148,9 +160,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "TaiKhoan",
                 columns: table => new
                 {
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaiTro = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: true),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaiTro = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     hoTen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     soDienThoai = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: false),
                     email = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
@@ -181,9 +193,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "LichTiemChuongTrinh",
                 columns: table => new
                 {
-                    maLichCt = table.Column<Guid>(type: "uuid", nullable: false),
-                    maChuongTrinh = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maLichCt = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maChuongTrinh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     muiThu = table.Column<int>(type: "integer", nullable: false),
                     doTuoiThang = table.Column<int>(type: "integer", nullable: false),
                     batBuoc = table.Column<bool>(type: "boolean", nullable: false),
@@ -210,9 +222,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "LoVaccine",
                 columns: table => new
                 {
-                    maLo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: false),
+                    maLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     soLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     ngaySanXuat = table.Column<DateOnly>(type: "date", nullable: true),
                     hanSuDung = table.Column<DateOnly>(type: "date", nullable: false),
@@ -244,8 +256,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "PhacDoTiem",
                 columns: table => new
                 {
-                    maPhacDo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maPhacDo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     muiThu = table.Column<int>(type: "integer", nullable: false),
                     khoangCachNgay = table.Column<int>(type: "integer", nullable: false),
                     doTuoiToiThieu = table.Column<int>(type: "integer", nullable: true),
@@ -266,8 +278,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "VaccineNhomBenh",
                 columns: table => new
                 {
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNhomBenh = table.Column<Guid>(type: "uuid", nullable: false)
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNhomBenh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -290,8 +302,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "CauHinhAi",
                 columns: table => new
                 {
-                    maCauHinh = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiCapNhat = table.Column<Guid>(type: "uuid", nullable: false),
+                    maCauHinh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiCapNhat = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenCauHinh = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     moHinhAi = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     promptHeThong = table.Column<string>(type: "text", nullable: false),
@@ -314,10 +326,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "DotTiemChung",
                 columns: table => new
                 {
-                    maDot = table.Column<Guid>(type: "uuid", nullable: false),
-                    maChuongTrinh = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiTao = table.Column<Guid>(type: "uuid", nullable: false),
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maChuongTrinh = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiTao = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenDot = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     ngayBatDau = table.Column<DateOnly>(type: "date", nullable: false),
                     ngayKetThuc = table.Column<DateOnly>(type: "date", nullable: false),
@@ -355,8 +367,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "HoSoBenhNhan",
                 columns: table => new
                 {
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     hoTen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     ngaySinh = table.Column<DateOnly>(type: "date", nullable: false),
                     gioiTinh = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
@@ -382,8 +394,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "RefreshToken",
                 columns: table => new
                 {
-                    maRefreshToken = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
+                    maRefreshToken = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     token = table.Column<string>(type: "text", nullable: false),
                     ngayTao = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ngayHetHan = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -404,8 +416,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "TaiLieuAi",
                 columns: table => new
                 {
-                    maTaiLieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiTao = table.Column<Guid>(type: "uuid", nullable: false),
+                    maTaiLieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiTao = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     tenTaiLieu = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     loaiTaiLieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     duongDanFile = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
@@ -427,8 +439,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "VaccineQuanTam",
                 columns: table => new
                 {
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     ngayThem = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -452,8 +464,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "XacThucOtp",
                 columns: table => new
                 {
-                    maOtp = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
+                    maOtp = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     maCode = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
                     loaiOtp = table.Column<int>(type: "integer", nullable: false),
                     daSuDung = table.Column<bool>(type: "boolean", nullable: false),
@@ -475,8 +487,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "DotTiemVaccine",
                 columns: table => new
                 {
-                    maDot = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     soLuongCap = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -500,10 +512,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "CuocTroChuyen",
                 columns: table => new
                 {
-                    maCuocTroChuyen = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: true),
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: true),
-                    maNhanVien = table.Column<Guid>(type: "uuid", nullable: true),
+                    maCuocTroChuyen = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maNhanVien = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     maPhienKhach = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     cheDo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     trangThai = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
@@ -538,9 +550,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "DanhSachDangKy",
                 columns: table => new
                 {
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     ngayThem = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -570,13 +582,13 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "PhieuDangKy",
                 columns: table => new
                 {
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maTaiKhoan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maKhungGio = table.Column<Guid>(type: "uuid", nullable: true),
-                    maDot = table.Column<Guid>(type: "uuid", nullable: true),
-                    maNguoiDuyet = table.Column<Guid>(type: "uuid", nullable: true),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maKhungGio = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maNguoiDuyet = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     soDon = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     tongTien = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     trangThai = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
@@ -631,10 +643,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "KetQuaGoiYLich",
                 columns: table => new
                 {
-                    maGoiY = table.Column<Guid>(type: "uuid", nullable: false),
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCuocTroChuyen = table.Column<Guid>(type: "uuid", nullable: true),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maGoiY = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCuocTroChuyen = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     muiThu = table.Column<int>(type: "integer", nullable: false),
                     ngayGoiY = table.Column<DateOnly>(type: "date", nullable: false),
                     giaiThichAi = table.Column<string>(type: "text", nullable: true),
@@ -667,9 +679,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "TinNhan",
                 columns: table => new
                 {
-                    maTinNhan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maCuocTroChuyen = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiGui = table.Column<Guid>(type: "uuid", nullable: true),
+                    maTinNhan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCuocTroChuyen = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiGui = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     loaiNguoiGui = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     noiDung = table.Column<string>(type: "text", nullable: false),
                     daDoc = table.Column<bool>(type: "boolean", nullable: false),
@@ -696,9 +708,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "ChiTietPhieuDangKy",
                 columns: table => new
                 {
-                    maChiTiet = table.Column<Guid>(type: "uuid", nullable: false),
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
+                    maChiTiet = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     muiThu = table.Column<int>(type: "integer", nullable: false),
                     donGia = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     trangThai = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false)
@@ -724,9 +736,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "HoaDon",
                 columns: table => new
                 {
-                    maHoaDon = table.Column<Guid>(type: "uuid", nullable: false),
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiLap = table.Column<Guid>(type: "uuid", nullable: false),
+                    maHoaDon = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiLap = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     soHoaDon = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     tongTienTruocThue = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     thueSuat = table.Column<decimal>(type: "numeric(4,2)", precision: 4, scale: 2, nullable: false),
@@ -755,9 +767,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "KhamSangLoc",
                 columns: table => new
                 {
-                    maKham = table.Column<Guid>(type: "uuid", nullable: false),
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maBacSi = table.Column<Guid>(type: "uuid", nullable: false),
+                    maKham = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maBacSi = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     canNang = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
                     nhietDo = table.Column<decimal>(type: "numeric(4,1)", precision: 4, scale: 1, nullable: false),
                     huyetAp = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
@@ -788,9 +800,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "ThanhToan",
                 columns: table => new
                 {
-                    maThanhToan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiThu = table.Column<Guid>(type: "uuid", nullable: true),
+                    maThanhToan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiThu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     phuongThuc = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                     soTien = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     maGiaoDich = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
@@ -819,10 +831,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "ThongBao",
                 columns: table => new
                 {
-                    maThongBao = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiNhan = table.Column<Guid>(type: "uuid", nullable: false),
-                    maPhieu = table.Column<Guid>(type: "uuid", nullable: true),
-                    maDot = table.Column<Guid>(type: "uuid", nullable: true),
+                    maThongBao = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiNhan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     tieuDe = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     noiDung = table.Column<string>(type: "text", nullable: false),
                     loaiThongBao = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
@@ -857,13 +869,13 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "LichSuTiem",
                 columns: table => new
                 {
-                    maLichSu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maHoSo = table.Column<Guid>(type: "uuid", nullable: false),
-                    maChiTiet = table.Column<Guid>(type: "uuid", nullable: false),
-                    maVaccine = table.Column<Guid>(type: "uuid", nullable: false),
-                    maLo = table.Column<Guid>(type: "uuid", nullable: true),
-                    maDieuDuong = table.Column<Guid>(type: "uuid", nullable: true),
-                    maCoSo = table.Column<Guid>(type: "uuid", nullable: true),
+                    maLichSu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maChiTiet = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maDieuDuong = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     muiThu = table.Column<int>(type: "integer", nullable: false),
                     ngayTiem = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     viTriTiem = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
@@ -915,9 +927,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "TheoDoiSauTiem",
                 columns: table => new
                 {
-                    maTheoDoi = table.Column<Guid>(type: "uuid", nullable: false),
-                    maLichSu = table.Column<Guid>(type: "uuid", nullable: false),
-                    maNguoiTheoDoi = table.Column<Guid>(type: "uuid", nullable: false),
+                    maTheoDoi = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maLichSu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiTheoDoi = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     thoiGianBatDau = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     thoiGianKetThuc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     coPhanUng = table.Column<bool>(type: "boolean", nullable: false),
@@ -1266,6 +1278,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "BoDemMa");
+
             migrationBuilder.DropTable(
                 name: "CauHinhAi");
 

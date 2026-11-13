@@ -26,7 +26,7 @@ public class TiemChungService(
             .ToListAsync(ct);
     }
 
-    public async Task<PhieuTiemResponse> LayAsync(Guid maPhieu, CancellationToken ct = default)
+    public async Task<PhieuTiemResponse> LayAsync(string maPhieu, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         var phieu = await db.PhieuDangKy.Where(p => p.MaPhieu == maPhieu && p.MaCoSo == coSo)
@@ -55,7 +55,7 @@ public class TiemChungService(
                 .ToList());
     }
 
-    public async Task<Guid> TiemAsync(Guid maChiTiet, TiemMuiRequest request, CancellationToken ct = default)
+    public async Task<string> TiemAsync(string maChiTiet, TiemMuiRequest request, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         var chiTiet = await TimChiTietAsync(maChiTiet, coSo, ct);
@@ -99,7 +99,7 @@ public class TiemChungService(
         return theoDoi.MaTheoDoi;
     }
 
-    public async Task HuyMuiAsync(Guid maChiTiet, CancellationToken ct = default)
+    public async Task HuyMuiAsync(string maChiTiet, CancellationToken ct = default)
     {
         var chiTiet = await TimChiTietAsync(maChiTiet, currentUser.CoSoBatBuoc, ct);
         chiTiet.TrangThai = TrangThaiChiTiet.DaHuy;
@@ -121,7 +121,7 @@ public class TiemChungService(
             .ToListAsync(ct);
     }
 
-    public async Task KetThucTheoDoiAsync(Guid maTheoDoi, KetThucTheoDoiRequest request, CancellationToken ct = default)
+    public async Task KetThucTheoDoiAsync(string maTheoDoi, KetThucTheoDoiRequest request, CancellationToken ct = default)
     {
         var coSo = currentUser.CoSoBatBuoc;
         var theoDoi = await db.TheoDoiSauTiem.Include(t => t.LichSu).ThenInclude(l => l.ChiTiet)
@@ -152,7 +152,7 @@ public class TiemChungService(
     // ---------------- Hỗ trợ ----------------
 
     /// <summary>Lô còn hàng, còn hạn tại cơ sở, đúng nguồn (TCMR dùng vaccine nhà nước cấp, dịch vụ dùng vaccine mua) – hết hạn trước dùng trước.</summary>
-    private IQueryable<LoVaccine> LoDungDuoc(Guid coSo, bool laDichVu)
+    private IQueryable<LoVaccine> LoDungDuoc(string coSo, bool laDichVu)
     {
         var nguon = laDichVu ? NguonCap.Mua : NguonCap.NhaNuocCap;
         var homNay = GioVietNam.Today;
@@ -162,7 +162,7 @@ public class TiemChungService(
     }
 
     /// <summary>Mũi đã được bác sĩ chỉ định, đang chờ tiêm, thuộc cơ sở của điều dưỡng.</summary>
-    private async Task<ChiTietPhieuDangKy> TimChiTietAsync(Guid maChiTiet, Guid coSo, CancellationToken ct)
+    private async Task<ChiTietPhieuDangKy> TimChiTietAsync(string maChiTiet, string coSo, CancellationToken ct)
     {
         var chiTiet = await db.ChiTietPhieuDangKy
                           .Include(c => c.Vaccine).Include(c => c.Phieu).ThenInclude(p => p.HoSo)
@@ -189,7 +189,7 @@ public class TiemChungService(
     /// Mọi mũi đã có kết cục và mọi mũi đã tiêm đã theo dõi xong → phiếu HOAN_THANH,
     /// ghi nhận hoàn tiền phần không tiêm, gửi dặn dò sau tiêm cho người đặt.
     /// </summary>
-    private async Task HoanThanhNeuXongAsync(Guid maPhieu, CancellationToken ct)
+    private async Task HoanThanhNeuXongAsync(string maPhieu, CancellationToken ct)
     {
         var phieu = await db.PhieuDangKy
             .Include(p => p.HoSo).Include(p => p.CoSo).Include(p => p.DsThanhToan).Include(p => p.DsChiTietPhieuDangKy)

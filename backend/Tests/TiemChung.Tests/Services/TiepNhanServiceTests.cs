@@ -90,7 +90,7 @@ public class TiepNhanServiceTests : TaiCoSoTestBase
     [Fact]
     public async Task NhanVienChuaGanCoSo_Bao403()
     {
-        CurrentUser.DangNhap(Guid.NewGuid(), VaiTros.LeTanThuNgan);
+        CurrentUser.DangNhap("KHONG-TON-TAI", VaiTros.LeTanThuNgan);
 
         await Assert.ThrowsAsync<ForbiddenException>(() => _service.DanhSachAsync(new PhieuTaiCoSoQuery()));
     }

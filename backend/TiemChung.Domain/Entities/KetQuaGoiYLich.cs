@@ -3,10 +3,10 @@ namespace TiemChung.Domain.Entities;
 /// <summary>Bảng KetQuaGoiYLich (sinh tự động từ ERD – không sửa tay).</summary>
 public partial class KetQuaGoiYLich
 {
-    public Guid MaGoiY { get; set; }
-    public Guid MaHoSo { get; set; }
-    public Guid? MaCuocTroChuyen { get; set; }
-    public Guid MaVaccine { get; set; }
+    public string MaGoiY { get; set; } = null!;
+    public string MaHoSo { get; set; } = null!;
+    public string? MaCuocTroChuyen { get; set; }
+    public string MaVaccine { get; set; } = null!;
     public int MuiThu { get; set; }
     public DateOnly NgayGoiY { get; set; }
     public string? GiaiThichAi { get; set; }

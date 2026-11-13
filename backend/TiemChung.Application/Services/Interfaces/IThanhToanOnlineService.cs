@@ -6,7 +6,7 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IThanhToanOnlineService
 {
     /// <summary>Tạo giao dịch DANG_XU_LY cho phiếu chưa thanh toán của người dân và trả URL sang cổng thanh toán.</summary>
-    Task<TaoThanhToanResponse> TaoAsync(Guid maPhieu, string diaChiIp, CancellationToken ct = default);
+    Task<TaoThanhToanResponse> TaoAsync(string maPhieu, string diaChiIp, CancellationToken ct = default);
 
     /// <summary>
     /// Trang kết quả (return URL) gửi lại tham số cổng trả về: kiểm tra chữ ký rồi ghi kết quả.

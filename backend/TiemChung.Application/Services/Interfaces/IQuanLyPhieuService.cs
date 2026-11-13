@@ -7,10 +7,10 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IQuanLyPhieuService
 {
     Task<BasePaginationResponse<PhieuQuanTriResponse>> LayDanhSachAsync(QuanLyPhieuQuery query, CancellationToken ct = default);
-    Task<PhieuQuanTriChiTietResponse> LayChiTietAsync(Guid maPhieu, CancellationToken ct = default);
+    Task<PhieuQuanTriChiTietResponse> LayChiTietAsync(string maPhieu, CancellationToken ct = default);
 
     /// <summary>
     /// Hủy phiếu chưa kết thúc: hủy các mũi chưa tiêm, trả chỗ khung giờ, ghi nhận hoàn phần tiền chưa tiêm, báo người dân.
     /// </summary>
-    Task HuyAsync(Guid maPhieu, HuyPhieuQuanTriRequest request, CancellationToken ct = default);
+    Task HuyAsync(string maPhieu, HuyPhieuQuanTriRequest request, CancellationToken ct = default);
 }

@@ -27,7 +27,7 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         return q.OrderByDescending(d => d.NgayBatDau).ThenBy(d => d.TenDot).Select(DotTiemQuyTac.ToResponse).ToPageAsync(query, ct);
     }
 
-    public async Task<DotTiemResponse> LayAsync(Guid maDot, CancellationToken ct = default) =>
+    public async Task<DotTiemResponse> LayAsync(string maDot, CancellationToken ct = default) =>
         await db.DotTiemChung.Where(d => d.MaDot == maDot).Select(DotTiemQuyTac.ToResponse).FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
 
@@ -36,12 +36,12 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
             .Select(c => new CoSoLuaChonResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.QuanHuyen))
             .ToListAsync(ct);
 
-    public async Task<Guid> TaoAsync(LuuDotTiemRequest request, CancellationToken ct = default)
+    public async Task<string> TaoAsync(LuuDotTiemRequest request, CancellationToken ct = default)
     {
         await KiemTraDuLieuAsync(request, ct);
         KiemTraNgayBatDau(request.NgayBatDau);
         var maChuongTrinh = await db.ChuongTrinhTiemChung.Where(c => c.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr)
-                                .Select(c => (Guid?)c.MaChuongTrinh).FirstOrDefaultAsync(ct)
+                                .Select(c => (string?)c.MaChuongTrinh).FirstOrDefaultAsync(ct)
                             ?? throw new NotFoundException("Chưa có chương trình tiêm chủng mở rộng.");
 
         var dot = new DotTiemChung { MaChuongTrinh = maChuongTrinh, MaNguoiTao = currentUser.Id, TrangThai = TrangThaiDot.SapDienRa };
@@ -53,12 +53,16 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         return dot.MaDot;
     }
 
-    public async Task CapNhatAsync(Guid maDot, LuuDotTiemRequest request, CancellationToken ct = default)
+    public async Task CapNhatAsync(string maDot, LuuDotTiemRequest request, CancellationToken ct = default)
     {
         var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
                   ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
         if (dot.TrangThai is TrangThaiDot.DaKetThuc or TrangThaiDot.DaHuy)
             throw new ConflictException("Đợt tiêm đã kết thúc hoặc đã hủy nên không thể sửa.");
+        if (request.MaCoSo != dot.MaCoSo
+            || request.NgayBatDau.Year != dot.NgayBatDau.Year || request.NgayBatDau.Month != dot.NgayBatDau.Month)
+            throw new BadRequestException(
+                "Không thể đổi cơ sở hoặc tháng bắt đầu của đợt vì chúng là một phần mã đợt. Hãy hủy đợt và tạo đợt mới.");
         await KiemTraDuLieuAsync(request, ct);
         if (request.NgayBatDau != dot.NgayBatDau) KiemTraNgayBatDau(request.NgayBatDau);
         await KiemTraThayDoiKhiDaCoDangKyAsync(dot, request, ct);
@@ -76,7 +80,7 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task XoaAsync(Guid maDot, CancellationToken ct = default)
+    public async Task XoaAsync(string maDot, CancellationToken ct = default)
     {
         var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
                   ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
@@ -88,7 +92,7 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task DoiTrangThaiAsync(Guid maDot, DoiTrangThaiDotRequest request, CancellationToken ct = default)
+    public async Task DoiTrangThaiAsync(string maDot, DoiTrangThaiDotRequest request, CancellationToken ct = default)
     {
         var dot = await db.DotTiemChung.Include(d => d.CoSo).FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
                   ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
@@ -110,7 +114,7 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
     }
 
     public async Task<BasePaginationResponse<DangKyDotResponse>> LayDangKyAsync(
-        Guid maDot, DangKyDotQuery query, CancellationToken ct = default)
+        string maDot, DangKyDotQuery query, CancellationToken ct = default)
     {
         if (!await db.DotTiemChung.AnyAsync(d => d.MaDot == maDot, ct)) throw new NotFoundException("Không tìm thấy đợt tiêm.");
 

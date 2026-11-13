@@ -11,21 +11,21 @@ public interface ITroChuyenService
 {
     Task<CuocTroChuyenResponse> TaoAsync(TaoCuocTroChuyenRequest request, string? maPhienKhach, CancellationToken ct = default);
     Task<List<CuocTroChuyenResponse>> LayCuaToiAsync(string? maPhienKhach, CancellationToken ct = default);
-    Task<ChiTietCuocTroChuyenResponse> LayAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
+    Task<ChiTietCuocTroChuyenResponse> LayAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
 
     /// <summary>
     /// Lưu tin nhắn; chế độ AI thì trả lời bằng AI, tin "Gặp nhân viên" thì chuyển sang nhân viên,
     /// chế độ nhân viên thì chỉ chuyển tin tới nhân viên (AI không trả lời).
     /// </summary>
-    Task<GuiTinNhanResponse> GuiTinNhanAsync(Guid maCuocTroChuyen, GuiTinNhanRequest request, string? maPhienKhach,
+    Task<GuiTinNhanResponse> GuiTinNhanAsync(string maCuocTroChuyen, GuiTinNhanRequest request, string? maPhienKhach,
         CancellationToken ct = default);
 
     /// <summary>Chuyển sang nhân viên tư vấn (bắt buộc đăng nhập).</summary>
-    Task<CuocTroChuyenResponse> GapNhanVienAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
+    Task<CuocTroChuyenResponse> GapNhanVienAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
 
-    Task<CuocTroChuyenResponse> DoiHoSoAsync(Guid maCuocTroChuyen, DoiHoSoTroChuyenRequest request, string? maPhienKhach,
+    Task<CuocTroChuyenResponse> DoiHoSoAsync(string maCuocTroChuyen, DoiHoSoTroChuyenRequest request, string? maPhienKhach,
         CancellationToken ct = default);
 
     /// <summary>Đánh dấu đã đọc các tin của AI/nhân viên.</summary>
-    Task DanhDauDaDocAsync(Guid maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
+    Task DanhDauDaDocAsync(string maCuocTroChuyen, string? maPhienKhach, CancellationToken ct = default);
 }
