@@ -47,16 +47,30 @@ export const NGUON_CAP: StatusMap = {
   MUA: { label: 'Mua', color: 'blue' },
 }
 
+/** Đơn vị tính của vaccine / lô (lọ, bơm tiêm nạp sẵn…). */
+export const DON_VI_TINH: StatusMap = {
+  LO: { label: 'Lọ', color: 'default' },
+  BOM_TIEM: { label: 'Bơm tiêm nạp sẵn', color: 'default' },
+  ONG: { label: 'Ống', color: 'default' },
+  TUYP: { label: 'Tuýp', color: 'default' },
+}
+
+/** Đường dùng của vaccine – quyết định vị trí tiêm hợp lệ. */
+export const DUONG_DUNG: StatusMap = {
+  TIEM_BAP: { label: 'Tiêm bắp', color: 'blue' },
+  TIEM_DUOI_DA: { label: 'Tiêm dưới da', color: 'cyan' },
+  TIEM_TRONG_DA: { label: 'Tiêm trong da', color: 'purple' },
+  UONG: { label: 'Uống', color: 'green' },
+}
+
 export const TRANG_THAI_PHIEU: StatusMap = {
-  CHO_DUYET: { label: 'Chờ duyệt', color: 'gold' },
-  YEU_CAU_BO_SUNG: { label: 'Yêu cầu bổ sung', color: 'orange' },
-  DA_DUYET: { label: 'Đã duyệt', color: 'blue' },
-  TU_CHOI: { label: 'Từ chối', color: 'red' },
+  DA_DAT_LICH: { label: 'Đã đặt lịch', color: 'blue' },
   CHO_KHAM: { label: 'Chờ khám', color: 'cyan' },
   CHO_TIEM: { label: 'Chờ tiêm', color: 'geekblue' },
   TAM_HOAN: { label: 'Tạm hoãn', color: 'orange' },
   HOAN_THANH: { label: 'Hoàn thành', color: 'green' },
   DA_HUY: { label: 'Đã hủy', color: 'default' },
+  QUA_HAN: { label: 'Quá hạn', color: 'red' },
 }
 
 export const TRANG_THAI_THANH_TOAN_PHIEU: StatusMap = {
@@ -124,7 +138,7 @@ export const TRANG_THAI_MUI_DE_XUAT: StatusMap = {
 }
 
 export const LOAI_THONG_BAO: StatusMap = {
-  KET_QUA_DUYET_DON: { label: 'Kết quả duyệt phiếu', color: 'blue' },
+  KET_QUA_DUYET_DON: { label: 'Lịch hẹn', color: 'blue' },
   NHAC_LICH_TIEM: { label: 'Nhắc lịch tiêm', color: 'gold' },
   MOI_TIEM_TCMR: { label: 'Mời tiêm TCMR', color: 'green' },
   DAN_DO_SAU_TIEM: { label: 'Dặn dò sau tiêm', color: 'cyan' },

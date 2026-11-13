@@ -40,6 +40,13 @@ export interface VaccineChiTiet extends VaccineTomTat {
   chongChiDinh: string | null
   moTa: string | null
   dsPhacDo: PhacDo[]
+  /** DON_VI_TINH – đơn vị đóng gói mặc định khi nhập lô */
+  donViTinh: string
+  soLieuMoiDonVi: number
+  /** Thể tích một liều (ml) */
+  lieuLuong: number
+  /** DUONG_DUNG */
+  duongDung: string
 }
 
 export interface VaccineQuery extends BaseQuery {
@@ -72,4 +79,12 @@ export interface LuuVaccineRequest {
   trangThai: boolean
   dsMaNhomBenh: string[]
   dsPhacDo: PhacDoRequest[]
+  /** LO | BOM_TIEM | ONG | TUYP (mặc định BOM_TIEM) */
+  donViTinh: string
+  /** 1..100 (mặc định 1) */
+  soLieuMoiDonVi: number
+  /** ml, 0.01..10 (mặc định 0.5) */
+  lieuLuong: number
+  /** TIEM_BAP | TIEM_DUOI_DA | TIEM_TRONG_DA | UONG (mặc định TIEM_BAP) */
+  duongDung: string
 }

@@ -1,6 +1,6 @@
-import { DeleteOutlined, EditOutlined, ImportOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, ImportOutlined, StopOutlined } from '@ant-design/icons'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Alert, App, Button, Card, Col, Flex, Input, Row, Segmented, Select, Space, Statistic, Table, Tag, type TableColumnsType } from 'antd'
+import { Alert, App, Button, Card, Col, Flex, Input, Row, Segmented, Select, Space, Statistic, Table, Tag, Tooltip, type TableColumnsType } from 'antd'
 import { useState } from 'react'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -8,6 +8,7 @@ import { CANH_BAO_KHO } from '@/constants/danh-muc'
 import { NGUON_CAP } from '@/constants/status'
 import { useCoSoQuanTri } from '@/hooks/use-danh-muc'
 import { useVaccineOptions } from '@/hooks/use-vaccine'
+import { BaoHuyModal } from '@/pages/admin/kho-vaccine/components/bao-huy-modal'
 import { LoFormModal } from '@/pages/admin/kho-vaccine/components/lo-form-modal'
 import { KHO_KEYS, useKhoMutations } from '@/pages/admin/kho-vaccine/hooks/use-kho-mutations'
 import quanTriKhoService from '@/services/quan-tri-kho-service'
@@ -25,6 +26,7 @@ export default function AdminKhoVaccinePage() {
   const { modal } = App.useApp()
   const [query, setQuery] = useState<KhoVaccineQuery>({ currentPage: 1, perPage: 10 })
   const [modalState, setModalState] = useState<ModalState>({ open: false })
+  const [loBaoHuy, setLoBaoHuy] = useState<LoVaccine | null>(null)
   const coSo = useCoSoQuanTri()
   const vaccine = useVaccineOptions()
   const { remove } = useKhoMutations()
@@ -45,7 +47,7 @@ export default function AdminKhoVaccinePage() {
   const xacNhanXoa = (lo: LoVaccine) =>
     modal.confirm({
       title: `Xóa lô ${lo.soLo}?`,
-      content: 'Chỉ xóa được lô nhập nhầm, chưa xuất dùng liều nào.',
+      content: 'Chỉ xóa được lô nhập nhầm, chưa xuất dùng hay báo hủy liều nào.',
       okText: 'Xóa',
       okButtonProps: { danger: true },
       onOk: () => remove.mutateAsync(lo.maLo),
@@ -54,6 +56,7 @@ export default function AdminKhoVaccinePage() {
   const columns: TableColumnsType<LoVaccine> = [
     { title: 'Vaccine', dataIndex: 'tenVaccine' },
     { title: 'Số lô', dataIndex: 'soLo', width: 130 },
+    { title: 'Quy cách', dataIndex: 'quyCach', width: 130, responsive: ['md'] },
     { title: 'Cơ sở', dataIndex: 'tenCoSo', responsive: ['lg'] },
     { title: 'Nguồn', dataIndex: 'nguonCap', width: 130, render: (v: string) => <StatusTag map={NGUON_CAP} value={v} /> },
     {
@@ -70,9 +73,9 @@ export default function AdminKhoVaccinePage() {
     },
     { title: 'Ngày nhập', dataIndex: 'ngayNhap', width: 110, render: formatNgay, responsive: ['xl'] },
     {
-      title: 'Tồn / nhập',
+      title: 'Tồn / Nhập (liều)',
       key: 'ton',
-      width: 120,
+      width: 140,
       align: 'right',
       render: (_, lo) => (
         <span style={{ color: lo.soLuongTon === 0 ? '#8c8c8c' : lo.soLuongTon <= CANH_BAO_KHO.tonThap ? '#d46b08' : undefined }}>
@@ -81,12 +84,31 @@ export default function AdminKhoVaccinePage() {
       ),
     },
     {
+      title: 'Đã hủy',
+      dataIndex: 'soLieuHuy',
+      width: 90,
+      align: 'right',
+      render: (v: number, lo) =>
+        v > 0 ? (
+          <Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{lo.lyDoHuy ?? 'Không ghi lý do'}</span>}>
+            <span style={{ color: '#cf1322', cursor: 'help', textDecoration: 'underline dotted' }}>{v}</span>
+          </Tooltip>
+        ) : (
+          <span style={{ color: '#8c8c8c' }}>0</span>
+        ),
+    },
+    {
       title: '',
       key: 'actions',
-      width: 100,
+      width: 140,
       render: (_, lo) => (
-        <Space>
-          <Button type="text" icon={<EditOutlined />} onClick={() => setModalState({ open: true, lo })} />
+        <Space size={0}>
+          <Tooltip title="Sửa ngày">
+            <Button type="text" icon={<EditOutlined />} onClick={() => setModalState({ open: true, lo })} />
+          </Tooltip>
+          <Tooltip title="Báo hủy liều">
+            <Button type="text" icon={<StopOutlined />} disabled={lo.soLuongTon === 0} onClick={() => setLoBaoHuy(lo)} />
+          </Tooltip>
           <Button
             type="text"
             danger
@@ -191,6 +213,7 @@ export default function AdminKhoVaccinePage() {
         lo={modalState.open ? modalState.lo : null}
         onClose={() => setModalState({ open: false })}
       />
+      <BaoHuyModal lo={loBaoHuy} onClose={() => setLoBaoHuy(null)} />
     </>
   )
 }

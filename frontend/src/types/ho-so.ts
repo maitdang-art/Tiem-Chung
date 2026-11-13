@@ -6,11 +6,15 @@ export interface HoSo {
   tuoiThang: number
   gioiTinh: string
   quanHe: string
-  cccd: string | null
+  /** Số định danh cá nhân / CCCD (12 số) */
+  soDinhDanh: string | null
   diaChi: string | null
   tienSuBenh: string | null
   diUng: string | null
   ngayTao: string
+  /** Người liên hệ ghi tại quầy (hồ sơ đăng ký tại cơ sở) */
+  hoTenNguoiLienHe?: string | null
+  sdtNguoiLienHe?: string | null
 }
 
 export interface LuuHoSoRequest {
@@ -18,10 +22,19 @@ export interface LuuHoSoRequest {
   ngaySinh: string
   gioiTinh: string
   quanHe: string
-  cccd?: string | null
+  soDinhDanh?: string | null
   diaChi?: string | null
   tienSuBenh?: string | null
   diUng?: string | null
+}
+
+/** Liên kết hồ sơ đã đăng ký tại quầy vào tài khoản: cần số định danh hoặc mã liên kết; ngày sinh phải khớp. */
+export interface LienKetHoSoRequest {
+  soDinhDanh?: string | null
+  maLienKet?: string | null
+  /** YYYY-MM-DD */
+  ngaySinh: string
+  quanHe: string
 }
 
 /** Một dòng trong sổ tiêm chủng điện tử. */

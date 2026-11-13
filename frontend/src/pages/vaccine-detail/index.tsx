@@ -5,12 +5,12 @@ import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
 import { QuanTamButton } from '@/components/vaccine/quan-tam-button'
 import { ThemVaoGioButton } from '@/components/vaccine/them-vao-gio-button'
-import { LOAI_CHUONG_TRINH } from '@/constants/status'
+import { DON_VI_TINH, DUONG_DUNG, LOAI_CHUONG_TRINH } from '@/constants/status'
 import { useVaccine } from '@/hooks/use-vaccine'
 import { VaccineImage } from '@/pages/vaccine/components/vaccine-card'
 import { PATHS } from '@/routes/paths'
 import type { PhacDo } from '@/types/vaccine'
-import { formatDoTuoi, formatTien, formatTuoi } from '@/utils/format'
+import { formatDoTuoi, formatLieuLuong, formatTien, formatTuoi } from '@/utils/format'
 
 const phacDoColumns: TableColumnsType<PhacDo> = [
   { title: 'Mũi', dataIndex: 'muiThu', width: 70, align: 'center' },
@@ -69,6 +69,14 @@ export default function VaccineDetailPage() {
                   { label: 'Nguồn gốc', children: v.nguonGoc ?? '—' },
                   { label: 'Độ tuổi tiêm', children: formatDoTuoi(v.doTuoiTu, v.doTuoiDen) },
                   { label: 'Số mũi', children: v.soMui },
+                  {
+                    label: 'Quy cách',
+                    children: v.donViTinh
+                      ? `${DON_VI_TINH[v.donViTinh]?.label ?? v.donViTinh} ${v.soLieuMoiDonVi} liều`
+                      : '—',
+                  },
+                  { label: 'Liều lượng', children: formatLieuLuong(v.lieuLuong) || '—' },
+                  { label: 'Đường dùng', children: v.duongDung ? <StatusTag map={DUONG_DUNG} value={v.duongDung} /> : '—' },
                   {
                     label: 'Phòng bệnh',
                     span: 'filled',

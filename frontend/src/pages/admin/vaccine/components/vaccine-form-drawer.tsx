@@ -20,6 +20,7 @@ import {
 } from 'antd'
 import { useEffect, useState } from 'react'
 import { ANH_VACCINE } from '@/constants/danh-muc'
+import { DON_VI_TINH, DUONG_DUNG, toOptions } from '@/constants/status'
 import { useChuongTrinh, useHangSanXuat, useNhomBenh } from '@/hooks/use-danh-muc'
 import { VACCINE_KEYS } from '@/hooks/use-vaccine'
 import { useVaccineMutations } from '@/pages/admin/vaccine/hooks/use-vaccine-mutations'
@@ -35,7 +36,16 @@ interface Props {
   onClose: () => void
 }
 
-const MAC_DINH: Partial<LuuVaccineRequest> = { trangThai: true, gia: 0, dsMaNhomBenh: [], dsPhacDo: [{ khoangCachNgay: 0 }] }
+const MAC_DINH: Partial<LuuVaccineRequest> = {
+  trangThai: true,
+  gia: 0,
+  dsMaNhomBenh: [],
+  dsPhacDo: [{ khoangCachNgay: 0 }],
+  donViTinh: 'BOM_TIEM',
+  soLieuMoiDonVi: 1,
+  lieuLuong: 0.5,
+  duongDung: 'TIEM_BAP',
+}
 
 export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
   const { message } = App.useApp()
@@ -153,6 +163,29 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
             <Col xs={24} md={8}>
               <Form.Item name="trangThai" label="Đang cung cấp" valuePropName="checked">
                 <Switch />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Divider titlePlacement="start">Quy cách & cách dùng</Divider>
+          <Row gutter={16}>
+            <Col xs={12} md={6}>
+              <Form.Item name="donViTinh" label="Đơn vị tính" tooltip="Mặc định khi nhập lô vaccine" rules={[{ required: true }]}>
+                <Select options={toOptions(DON_VI_TINH)} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} md={6}>
+              <Form.Item name="soLieuMoiDonVi" label="Số liều mỗi đơn vị" rules={[{ required: true, message: 'Nhập số liều' }]}>
+                <InputNumber min={1} max={100} precision={0} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} md={6}>
+              <Form.Item name="lieuLuong" label="Liều lượng" rules={[{ required: true, message: 'Nhập liều lượng' }]}>
+                <InputNumber min={0.01} max={10} step={0.1} precision={2} suffix="ml" style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} md={6}>
+              <Form.Item name="duongDung" label="Đường dùng" rules={[{ required: true }]}>
+                <Select options={toOptions(DUONG_DUNG)} />
               </Form.Item>
             </Col>
           </Row>

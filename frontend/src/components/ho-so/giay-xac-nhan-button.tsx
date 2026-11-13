@@ -36,10 +36,10 @@ export function GiayXacNhanButton({ hoSo, soTiem }: Props) {
           Họ và tên người được tiêm: <strong>{hoSo.hoTen}</strong>
           <br />
           Ngày sinh: {formatNgay(hoSo.ngaySinh)} &nbsp;·&nbsp; Giới tính: {GIOI_TINH[hoSo.gioiTinh]?.label ?? hoSo.gioiTinh}
-          {hoSo.cccd && (
+          {hoSo.soDinhDanh && (
             <>
               <br />
-              Mã định danh: {hoSo.cccd}
+              Số định danh cá nhân: {hoSo.soDinhDanh}
             </>
           )}
           {hoSo.diaChi && (

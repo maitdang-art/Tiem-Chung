@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Card, Col, Empty, Input, Row, Table, type TableColumnsType } from 'antd'
+import { Card, Col, Empty, Input, Row, Table, Tag, Typography, type TableColumnsType } from 'antd'
 import { useState } from 'react'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -17,11 +17,18 @@ const columns: TableColumnsType<HoSoTraCuu> = [
   { title: 'Họ tên', dataIndex: 'hoTen' },
   { title: 'Ngày sinh', dataIndex: 'ngaySinh', width: 110, render: formatNgay },
   {
-    title: 'Chủ tài khoản',
-    key: 'chuTaiKhoan',
+    title: 'Liên hệ',
+    key: 'lienHe',
     render: (_, h) => (
       <>
-        {h.tenChuTaiKhoan} · {h.sdtChuTaiKhoan} <StatusTag map={QUAN_HE} value={h.quanHe} />
+        {[h.tenLienHe, h.sdtLienHe].filter(Boolean).join(' · ') || '—'}{' '}
+        {h.coTaiKhoan ? <StatusTag map={QUAN_HE} value={h.quanHe} /> : <Tag color="orange">Chưa có tài khoản</Tag>}
+        {h.soDinhDanh && (
+          <>
+            <br />
+            <Typography.Text type="secondary">Số định danh: {h.soDinhDanh}</Typography.Text>
+          </>
+        )}
       </>
     ),
   },
@@ -41,7 +48,7 @@ export default function TraCuuHoSoPage() {
     <>
       <PageHeader
         title="Tra cứu hồ sơ"
-        description="Tìm người tiêm theo họ tên, số điện thoại chủ tài khoản hoặc CCCD; xem sổ tiêm và lịch tiêm đề xuất."
+        description="Tìm người tiêm theo họ tên, số định danh, số điện thoại tài khoản hoặc số điện thoại liên hệ; xem sổ tiêm và lịch tiêm đề xuất."
       />
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={10}>
@@ -49,7 +56,7 @@ export default function TraCuuHoSoPage() {
             <Input.Search
               allowClear
               enterButton="Tìm"
-              placeholder="Họ tên, SĐT hoặc CCCD"
+              placeholder="Họ tên, SĐT hoặc số định danh"
               style={{ marginBottom: 16 }}
               onSearch={(v) => {
                 setTuKhoa(v.trim())

@@ -95,12 +95,24 @@ export default function PhieuChiTietPage() {
         {p.duocThanhToan && (
           <Alert type="info" showIcon title="Bạn có thể thanh toán online ngay hoặc thanh toán tại quầy khi đến tiêm." />
         )}
+        {p.trangThai === 'DA_DAT_LICH' && (
+          <Alert
+            type="success"
+            showIcon
+            title="Lịch hẹn đã được ghi nhận. Vui lòng đến cơ sở đúng ngày hẹn và check-in tại quầy tiếp nhận."
+            description={
+              p.duocDoiLich || p.duocHuy ? 'Bạn có thể đổi lịch hoặc hủy phiếu trước ngày hẹn.' : undefined
+            }
+          />
+        )}
+        {p.trangThai === 'QUA_HAN' && (
+          <Alert type="error" showIcon title="Phiếu đã quá hạn do không đến tiêm theo lịch hẹn. Vui lòng đặt lịch mới nếu vẫn có nhu cầu." />
+        )}
         {p.lyDo && (
           <Alert
             type="warning"
             showIcon
-            title={p.trangThai === 'YEU_CAU_BO_SUNG' ? `Cơ sở yêu cầu bổ sung: ${p.lyDo}` : `Lý do: ${p.lyDo}`}
-            description={p.trangThai === 'YEU_CAU_BO_SUNG' ? 'Bấm "Đổi lịch hẹn" để chọn khung giờ khác; phiếu sẽ được gửi duyệt lại.' : undefined}
+            title={`Lý do: ${p.lyDo}`}
           />
         )}
         <Card title="Thông tin lịch hẹn">

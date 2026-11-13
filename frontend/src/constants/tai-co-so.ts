@@ -29,7 +29,8 @@ export const NHIET_DO_SOT = 37.5
 export const THUE_SUAT_MAC_DINH = 5
 
 /** Phiếu dịch vụ còn thu tiền tại quầy được. */
-export const PHIEU_DUOC_THU_TIEN = ['CHO_DUYET', 'DA_DUYET', 'CHO_KHAM', 'CHO_TIEM']
+/** Thu tiền tại quầy chỉ khi khách đã check-in (bước 3). */
+export const PHIEU_DUOC_THU_TIEN = ['CHO_KHAM', 'CHO_TIEM']
 
 /** Chu kỳ tự làm mới hàng chờ (ms). */
 export const HANG_CHO_REFETCH_MS = 15_000

@@ -30,3 +30,6 @@ export function formatDoTuoi(tu: number | null | undefined, den: number | null |
 
 /** Ngày dạng YYYY-MM-DD (DateOnly) cho API. */
 export const toDateOnly = (d: dayjs.Dayjs) => d.format('YYYY-MM-DD')
+
+/** Thể tích một liều: 0.5 -> "0.5 ml" */
+export const formatLieuLuong = (ml: number | null | undefined) => (ml ? `${Number(ml)} ml` : '')

@@ -1,24 +1,33 @@
 import { Button, Card, Flex, Popconfirm, Select, Typography } from 'antd'
 import { useState } from 'react'
 import { StatusTag } from '@/components/commons/status-tag'
-import { TRANG_THAI_CHI_TIET, VI_TRI_TIEM, toOptions } from '@/constants/status'
+import { DUONG_DUNG, TRANG_THAI_CHI_TIET, VI_TRI_TIEM, toOptions } from '@/constants/status'
 import { useTiemChungMutations } from '@/pages/staff/tiem-chung/hooks/use-tiem-chung'
-import type { ChiTietPhieu, LoVaccine } from '@/types/tai-co-so'
-import { formatNgay } from '@/utils/format'
+import type { ChiTietPhieu, LoChoMui } from '@/types/tai-co-so'
+import { formatLieuLuong, formatNgay } from '@/utils/format'
 
 interface Props {
   chiTiet: ChiTietPhieu
-  /** Lô dùng được, phần tử đầu là lô gợi ý (hết hạn sớm nhất). */
-  loKhaDung: LoVaccine[]
+  /** Lô dùng được (phần tử đầu là lô gợi ý) + đường dùng, liều lượng của vaccine. */
+  loChoMui?: LoChoMui
   /** false khi phiếu dịch vụ chưa thanh toán. */
   duocTiem: boolean
 }
 
 /** Một mũi trong phiếu: chọn lô + vị trí rồi xác nhận tiêm, hoặc ghi nhận không tiêm. */
-export function MuiTiemCard({ chiTiet, loKhaDung, duocTiem }: Props) {
+/** Vaccine uống chỉ chọn "Uống"; vaccine tiêm không được chọn "Uống". */
+const viTriHopLe = (duongDung?: string) =>
+  toOptions(VI_TRI_TIEM).filter((o) => (duongDung === 'UONG' ? o.value === 'UONG' : o.value !== 'UONG'))
+
+export function MuiTiemCard({ chiTiet, loChoMui, duocTiem }: Props) {
   const { tiem, huyMui } = useTiemChungMutations()
+  const loKhaDung = loChoMui?.loKhaDung ?? []
+  const duongDung = loChoMui?.duongDung
   const [maLo, setMaLo] = useState<string | undefined>(loKhaDung[0]?.maLo)
-  const [viTri, setViTri] = useState<string>()
+  const [viTri, setViTri] = useState<string | undefined>(duongDung === 'UONG' ? 'UONG' : undefined)
+  const cachDung = [formatLieuLuong(loChoMui?.lieuLuong), duongDung && (DUONG_DUNG[duongDung]?.label ?? duongDung)]
+    .filter(Boolean)
+    .join(' · ')
   const choTiem = chiTiet.trangThai === 'DUOC_CHI_DINH'
 
   return (
@@ -27,6 +36,11 @@ export function MuiTiemCard({ chiTiet, loKhaDung, duocTiem }: Props) {
       title={`${chiTiet.tenVaccine} – mũi ${chiTiet.muiThu}`}
       extra={<StatusTag map={TRANG_THAI_CHI_TIET} value={chiTiet.trangThai} />}
     >
+      {cachDung && (
+        <Typography.Paragraph type="secondary" style={{ marginBottom: choTiem ? 8 : 0 }}>
+          Liều lượng: {cachDung}
+        </Typography.Paragraph>
+      )}
       {choTiem && (
         <Flex gap={8} wrap align="center">
           <Select
@@ -39,7 +53,7 @@ export function MuiTiemCard({ chiTiet, loKhaDung, duocTiem }: Props) {
               label: `${l.soLo} · HSD ${formatNgay(l.hanSuDung)} · còn ${l.soLuongTon}${i === 0 ? ' (gợi ý)' : ''}`,
             }))}
           />
-          <Select style={{ width: 160 }} placeholder="Vị trí tiêm" value={viTri} onChange={setViTri} options={toOptions(VI_TRI_TIEM)} />
+          <Select style={{ width: 160 }} placeholder="Vị trí tiêm" value={viTri} onChange={setViTri} options={viTriHopLe(duongDung)} />
           <Button
             type="primary"
             disabled={!duocTiem || !maLo || !viTri}

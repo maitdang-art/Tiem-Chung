@@ -1,6 +1,6 @@
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import quanTriKhoService from '@/services/quan-tri-kho-service'
-import type { CapNhatLoRequest, NhapLoRequest } from '@/types/kho-vaccine'
+import type { BaoHuyLieuRequest, CapNhatLoRequest, NhapLoRequest } from '@/types/kho-vaccine'
 
 export const KHO_KEYS = {
   all: ['kho-vaccine'] as const,
@@ -16,6 +16,10 @@ export function useKhoMutations() {
     invalidateQueries,
   })
   const remove = useBaseMutation({ mutationFn: (id: string) => quanTriKhoService.delete(id), invalidateQueries })
+  const baoHuy = useBaseMutation({
+    mutationFn: ({ id, data }: { id: string; data: BaoHuyLieuRequest }) => quanTriKhoService.baoHuy(id, data),
+    invalidateQueries,
+  })
 
-  return { nhapLo, update, remove }
+  return { nhapLo, update, remove, baoHuy }
 }

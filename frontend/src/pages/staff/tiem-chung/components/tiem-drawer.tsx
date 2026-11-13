@@ -13,7 +13,7 @@ interface Props {
 
 export function TiemDrawer({ maPhieu, onClose }: Props) {
   const { data, isLoading } = usePhieuTiem(maPhieu)
-  const loTheoMui = Object.fromEntries((data?.lo ?? []).map((l) => [l.maChiTiet, l.loKhaDung]))
+  const loTheoMui = Object.fromEntries((data?.lo ?? []).map((l) => [l.maChiTiet, l]))
 
   return (
     <Drawer open={!!maPhieu} onClose={onClose} size={820} title="Thực hiện tiêm" destroyOnHidden>
@@ -55,7 +55,7 @@ export function TiemDrawer({ maPhieu, onClose }: Props) {
               <MuiTiemCard
                 key={`${c.maChiTiet}-${c.trangThai}`}
                 chiTiet={c}
-                loKhaDung={loTheoMui[c.maChiTiet] ?? []}
+                loChoMui={loTheoMui[c.maChiTiet]}
                 duocTiem={data.duocTiem}
               />
             ))}

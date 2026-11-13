@@ -128,6 +128,10 @@ export interface LoChoMui {
   maChiTiet: string
   /** Sắp theo hạn dùng – phần tử đầu là lô gợi ý (hết hạn sớm nhất). */
   loKhaDung: LoVaccine[]
+  /** DUONG_DUNG – vị trí tiêm phải khớp (UONG chỉ chọn "Uống"). */
+  duongDung: string
+  /** Thể tích một liều (ml). */
+  lieuLuong: number
 }
 
 export interface PhieuTiem {
@@ -176,7 +180,47 @@ export interface HoSoTraCuu {
   tuoiThang: number
   gioiTinh: string
   quanHe: string
-  cccd: string | null
-  tenChuTaiKhoan: string
-  sdtChuTaiKhoan: string
+  soDinhDanh: string | null
+  /** Chủ tài khoản, hoặc người liên hệ ghi tại quầy khi hồ sơ chưa có tài khoản. */
+  tenLienHe: string | null
+  sdtLienHe: string | null
+  coTaiKhoan: boolean
+}
+
+/** Khung giờ hôm nay của cơ sở – lễ tân chọn khi đăng ký tại quầy. */
+export interface KhungGioHomNay {
+  maKhungGio: string
+  /** HH:mm:ss */
+  gioBatDau: string
+  gioKetThuc: string
+  conLai: number
+}
+
+/** Tạo hồ sơ cho khách đến quầy (chưa cần tài khoản). */
+export interface TaoHoSoTaiQuayRequest {
+  hoTen: string
+  /** YYYY-MM-DD */
+  ngaySinh: string
+  gioiTinh: string
+  soDinhDanh?: string | null
+  hoTenNguoiLienHe: string
+  sdtNguoiLienHe: string
+  diaChi?: string | null
+  tienSuBenh?: string | null
+  diUng?: string | null
+}
+
+export interface DangKyTaiQuayRequest {
+  maHoSo: string
+  dsMaVaccine: string[]
+  /** Chỉ vaccine dịch vụ; bỏ trống = hệ thống chọn khung giờ hiện tại / gần nhất. */
+  maKhungGio?: string | null
+}
+
+export interface DangKyTaiQuayResponse {
+  maPhieu: string
+  soDon: string
+  tongTien: number
+  /** In cho khách để sau này liên kết hồ sơ vào tài khoản (null nếu hồ sơ đã có tài khoản). */
+  maLienKet: string | null
 }

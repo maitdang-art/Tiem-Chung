@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons'
 import { App, Avatar, Button, Card, Col, Empty, Flex, Row, Spin, Typography } from 'antd'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -7,6 +7,7 @@ import { StatusTag } from '@/components/commons/status-tag'
 import { QUAN_HE } from '@/constants/status'
 import { useHoSoList } from '@/hooks/use-ho-so'
 import { HoSoFormModal } from '@/pages/ho-so/components/ho-so-form-modal'
+import { LienKetHoSoModal } from '@/pages/ho-so/components/lien-ket-ho-so-modal'
 import { useHoSoMutations } from '@/pages/ho-so/hooks/use-ho-so-mutations'
 import { PATHS, toPath } from '@/routes/paths'
 import type { HoSo } from '@/types/ho-so'
@@ -20,6 +21,7 @@ export default function HoSoPage() {
   const { data, isLoading } = useHoSoList()
   const { remove } = useHoSoMutations()
   const [modalState, setModalState] = useState<ModalState>({ open: false })
+  const [moLienKet, setMoLienKet] = useState(false)
 
   const xacNhanXoa = (h: HoSo) =>
     modal.confirm({
@@ -36,9 +38,14 @@ export default function HoSoPage() {
         title="Hồ sơ người tiêm"
         description="Quản lý hồ sơ của bạn và người thân; xem sổ tiêm chủng và lịch tiêm đề xuất của từng người."
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalState({ open: true, hoSo: null })}>
-            Thêm hồ sơ
-          </Button>
+          <>
+            <Button icon={<LinkOutlined />} onClick={() => setMoLienKet(true)}>
+              Liên kết hồ sơ đã đăng ký tại cơ sở
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalState({ open: true, hoSo: null })}>
+              Thêm hồ sơ
+            </Button>
+          </>
         }
       />
       <Spin spinning={isLoading}>
@@ -75,6 +82,7 @@ export default function HoSoPage() {
         hoSo={modalState.open ? modalState.hoSo : null}
         onClose={() => setModalState({ open: false })}
       />
+      <LienKetHoSoModal open={moLienKet} onClose={() => setMoLienKet(false)} />
     </>
   )
 }

@@ -23,7 +23,17 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
   useEffect(() => {
     if (!open) return
     form.resetFields()
-    if (hoSo) form.setFieldsValue({ ...hoSo, ngaySinh: dayjs(hoSo.ngaySinh) })
+    if (hoSo)
+      form.setFieldsValue({
+        hoTen: hoSo.hoTen,
+        ngaySinh: dayjs(hoSo.ngaySinh),
+        gioiTinh: hoSo.gioiTinh,
+        quanHe: hoSo.quanHe,
+        soDinhDanh: hoSo.soDinhDanh,
+        diaChi: hoSo.diaChi,
+        tienSuBenh: hoSo.tienSuBenh,
+        diUng: hoSo.diUng,
+      })
   }, [open, hoSo, form])
 
   const onFinish = (v: FormValues) => {
@@ -56,8 +66,12 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
         <Form.Item name="quanHe" label="Quan hệ với chủ tài khoản">
           <Select options={toOptions(QUAN_HE)} />
         </Form.Item>
-        <Form.Item name="cccd" label="Mã định danh / CCCD" rules={[{ pattern: /^\d{12}$/, message: 'Gồm 12 chữ số' }]}>
-          <Input />
+        <Form.Item
+          name="soDinhDanh"
+          label="Số định danh cá nhân / CCCD"
+          rules={[{ pattern: /^\d{12}$/, message: 'Gồm 12 chữ số' }]}
+        >
+          <Input maxLength={12} />
         </Form.Item>
         <Form.Item name="diaChi" label="Địa chỉ">
           <Input />

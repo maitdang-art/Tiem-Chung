@@ -49,7 +49,7 @@ export function XacNhanStep({ hoSo, dsVaccine, lich, loading, error, onQuayLai, 
       <Alert
         type="info"
         showIcon
-        title="Phiếu sẽ ở trạng thái chờ cơ sở duyệt. Bạn có thể thanh toán online ngay sau khi đặt hoặc thanh toán tại quầy khi đến tiêm."
+        title="Lịch hẹn được ghi nhận ngay sau khi đặt (không cần chờ duyệt). Bạn có thể thanh toán online ngay sau khi đặt hoặc thanh toán tại quầy khi đến tiêm."
       />
       {error != null && <Alert type="error" showIcon title="Không đặt được lịch" description={getApiErrorMessage(error)} />}
       <Flex justify="space-between">

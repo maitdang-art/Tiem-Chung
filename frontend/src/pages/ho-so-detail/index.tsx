@@ -45,7 +45,7 @@ export default function HoSoDetailPage() {
             items={[
               { label: 'Giới tính', children: <StatusTag map={GIOI_TINH} value={h.gioiTinh} /> },
               { label: 'Quan hệ', children: <StatusTag map={QUAN_HE} value={h.quanHe} /> },
-              { label: 'Mã định danh', children: h.cccd ?? '—' },
+              { label: 'Số định danh', children: h.soDinhDanh ?? '—' },
               { label: 'Địa chỉ', children: h.diaChi ?? '—' },
               { label: 'Tiền sử bệnh', children: h.tienSuBenh || '—' },
               { label: 'Dị ứng', children: h.diUng || '—' },

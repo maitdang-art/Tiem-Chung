@@ -15,7 +15,7 @@ export function DatLichThanhCong({ ketQua }: { ketQua: DatLichResponse }) {
     <Result
       status="success"
       title="Đặt lịch thành công"
-      subTitle={`Số phiếu ${ketQua.soDon} · Tổng tiền ${formatTien(ketQua.tongTien)}. Phiếu đang chờ cơ sở duyệt.`}
+      subTitle={`Số phiếu ${ketQua.soDon} · Tổng tiền ${formatTien(ketQua.tongTien)}. Vui lòng đến cơ sở đúng ngày hẹn và check-in tại quầy tiếp nhận.`}
       extra={[
         <Button
           key="online"

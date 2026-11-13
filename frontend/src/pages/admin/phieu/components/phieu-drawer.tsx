@@ -11,7 +11,7 @@ import quanLyPhieuService from '@/services/quan-ly-phieu-service'
 import type { ThanhToanPhieu } from '@/types/phieu-cua-toi'
 import { formatGio, formatNgay, formatNgayGio, formatTien } from '@/utils/format'
 
-const PHIEU_DA_KET_THUC = ['HOAN_THANH', 'DA_HUY', 'TU_CHOI']
+const PHIEU_DA_KET_THUC = ['HOAN_THANH', 'DA_HUY', 'QUA_HAN']
 
 const thanhToanColumns: TableColumnsType<ThanhToanPhieu> = [
   { title: 'Thời gian', dataIndex: 'ngayThanhToan', render: formatNgayGio },

@@ -1,7 +1,7 @@
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import { HO_SO_KEYS } from '@/hooks/use-ho-so'
 import hoSoService from '@/services/ho-so-service'
-import type { LuuHoSoRequest } from '@/types/ho-so'
+import type { LienKetHoSoRequest, LuuHoSoRequest } from '@/types/ho-so'
 
 export function useHoSoMutations() {
   const invalidateQueries = [HO_SO_KEYS.all]
@@ -12,6 +12,7 @@ export function useHoSoMutations() {
     invalidateQueries,
   })
   const remove = useBaseMutation({ mutationFn: (id: string) => hoSoService.delete(id), invalidateQueries })
+  const lienKet = useBaseMutation({ mutationFn: (data: LienKetHoSoRequest) => hoSoService.lienKet(data), invalidateQueries })
 
-  return { create, update, remove }
+  return { create, update, remove, lienKet }
 }

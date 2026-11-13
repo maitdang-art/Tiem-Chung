@@ -202,12 +202,36 @@ interface Buoc {
 }
 
 const QUY_TRINH_DICH_VU: Buoc[] = [
-  { ten: 'Tạo tài khoản & hồ sơ', mo: 'Đăng ký tài khoản, thêm hồ sơ cho bản thân và người thân; nhập các mũi đã tiêm từ sổ giấy.', ai: 'Người dân' },
-  { ten: 'Chọn vaccine', mo: 'Thêm vaccine vào danh sách tiêm. Hệ thống kiểm tra độ tuổi, mũi thứ mấy và khoảng cách với mũi trước.', ai: 'Người dân · Hệ thống' },
-  { ten: 'Đặt lịch hẹn', mo: 'Chọn cơ sở y tế và khung giờ còn chỗ. Phiếu đăng ký được tạo ở trạng thái chờ duyệt.', ai: 'Người dân' },
-  { ten: 'Duyệt phiếu & check-in', mo: 'Lễ tân duyệt phiếu (hoặc yêu cầu bổ sung). Đúng ngày hẹn, người tiêm check-in tại quầy.', ai: 'Lễ tân' },
-  { ten: 'Khám sàng lọc & thanh toán', mo: 'Bác sĩ đo sinh hiệu, khám và chỉ định từng mũi. Thu ngân thu tiền các mũi được chỉ định.', ai: 'Bác sĩ · Thu ngân' },
-  { ten: 'Tiêm & theo dõi 30 phút', mo: 'Điều dưỡng tiêm theo lô vaccine, theo dõi phản ứng sau tiêm; sổ tiêm tự cập nhật và nhắc mũi kế tiếp.', ai: 'Điều dưỡng · Hệ thống' },
+  {
+    ten: 'Đăng ký tại quầy lễ tân',
+    mo: 'Đã đặt lịch online: đưa mã phiếu để check-in. Chưa đặt: lễ tân tạo hồ sơ và đăng ký ngay tại quầy, không cần tài khoản.',
+    ai: 'Lễ tân',
+  },
+  {
+    ten: 'Khám sàng lọc & tư vấn',
+    mo: 'Bác sĩ đo sinh hiệu, hỏi tiền sử, khám và chỉ định từng mũi: tiêm, tạm hoãn hoặc chống chỉ định.',
+    ai: 'Bác sĩ',
+  },
+  {
+    ten: 'Nộp tiền tại quầy thu ngân',
+    mo: 'Chỉ tính các mũi được chỉ định. Đã thanh toán online thì bỏ qua bước này; mũi bị tạm hoãn được hoàn tiền.',
+    ai: 'Thu ngân',
+  },
+  {
+    ten: 'Tiêm tại phòng tiêm',
+    mo: 'Điều dưỡng đối chiếu thông tin, chọn lô vaccine còn hạn và tiêm đúng đường dùng, đúng liều.',
+    ai: 'Điều dưỡng',
+  },
+  {
+    ten: 'Theo dõi sau tiêm 30 phút',
+    mo: 'Nghỉ tại khu vực theo dõi; mọi phản ứng sau tiêm đều được ghi nhận và xử trí kịp thời.',
+    ai: 'Điều dưỡng',
+  },
+  {
+    ten: 'Kiểm tra & hướng dẫn tại nhà',
+    mo: 'Kiểm tra sức khỏe trước khi về, hướng dẫn theo dõi 24–48 giờ; sổ tiêm tự cập nhật và nhắc mũi kế tiếp.',
+    ai: 'Điều dưỡng · Hệ thống',
+  },
 ]
 
 const QUY_TRINH_TCMR: Buoc[] = [
@@ -232,7 +256,7 @@ function QuyTrinh() {
             Từ đặt lịch đến <b>sổ tiêm điện tử</b>
           </>
         }
-        lead="Mỗi bước đều có người phụ trách rõ ràng và được hệ thống ghi nhận, giúp việc tiêm chủng minh bạch và an toàn."
+        lead="6 bước tại cơ sở, mỗi bước có người phụ trách và được hệ thống ghi nhận. Đặt lịch và thanh toán online trước để đến nơi chỉ cần check-in."
       />
       <Flex justify="center" style={{ marginBottom: 24 }}>
         <Segmented
@@ -515,12 +539,16 @@ const HOI_DAP = [
     dap: 'Mang theo sổ tiêm chủng (nếu có) hoặc giấy tờ tùy thân, ăn uống đầy đủ trước khi tiêm và báo cho bác sĩ tiền sử dị ứng, bệnh lý đang mắc hoặc phản ứng ở lần tiêm trước.',
   },
   {
-    hoi: 'Đặt lịch tiêm dịch vụ có phải chờ duyệt không?',
-    dap: 'Có. Sau khi đặt, phiếu ở trạng thái chờ duyệt; lễ tân sẽ duyệt hoặc yêu cầu bổ sung thông tin. Bạn nhận thông báo khi trạng thái phiếu thay đổi. Đăng ký đợt tiêm chủng mở rộng thì được xác nhận ngay.',
+    hoi: 'Đặt lịch xong có phải chờ duyệt không?',
+    dap: 'Không. Đặt xong là có lịch hẹn ngay; đến đúng ngày, bạn đưa mã phiếu cho lễ tân để check-in. Hệ thống nhắc lịch trước ngày hẹn. Nếu không đến, lịch hẹn tự chuyển sang quá hạn và tiền đã trả online được hoàn lại.',
   },
   {
     hoi: 'Tôi có thể đổi lịch hoặc hủy phiếu không?',
-    dap: 'Phiếu tiêm dịch vụ chưa được duyệt có thể đổi sang khung giờ khác. Phiếu có thể hủy trước ngày hẹn tiêm trong mục “Phiếu đăng ký của tôi”.',
+    dap: 'Có, trước ngày hẹn bạn có thể đổi sang khung giờ khác hoặc hủy lịch trong mục “Phiếu đăng ký của tôi”. Tiền đã thanh toán online sẽ được hoàn lại khi hủy.',
+  },
+  {
+    hoi: 'Tôi không có tài khoản, đến tiêm trực tiếp được không?',
+    dap: 'Được. Lễ tân sẽ tạo hồ sơ và đăng ký ngay tại quầy. Phiếu tiêm có in mã liên kết – sau này bạn tạo tài khoản trên website và dùng mã đó (hoặc số định danh) để nhận lại toàn bộ sổ tiêm.',
   },
   {
     hoi: 'Tiêm chủng mở rộng có mất phí không?',

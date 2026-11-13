@@ -63,7 +63,7 @@ export default function PhieuCuaToiPage() {
     <>
       <PageHeader
         title="Phiếu đăng ký của tôi"
-        description="Theo dõi lịch hẹn, trạng thái duyệt và thanh toán của các phiếu tiêm dịch vụ và tiêm chủng mở rộng."
+        description="Theo dõi lịch hẹn, trạng thái và thanh toán của các phiếu tiêm dịch vụ và tiêm chủng mở rộng."
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(PATHS.GIO_TIEM)}>
             Đặt lịch mới
