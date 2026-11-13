@@ -43,7 +43,7 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
 
         // TT-HC-01: Trung tâm (TT) / Trạm y tế (TYT) – viết tắt phường/quận – STT
         CoSoYTe x => await DemAsync(
-            $"{(VietTat.KhongDau(x.TenCoSo).Contains("TRAM") ? "TYT" : "TT")}-{VietTat.ChuCaiDau(x.QuanHuyen)}", 2),
+            $"{(VietTat.KhongDau(x.TenCoSo).StartsWith("TRAM") ? "TYT" : "TT")}-{VietTat.ChuCaiDau(x.QuanHuyen)}", 2),
 
         // ND-00005 (người dân) / NV-00003 (nhân viên, quản trị) – người dân và nhân viên không đổi qua lại được
         TaiKhoan x => await DemAsync(Cha(e, nameof(TaiKhoan.MaVaiTro)) == "ND" ? "ND" : "NV", 5),

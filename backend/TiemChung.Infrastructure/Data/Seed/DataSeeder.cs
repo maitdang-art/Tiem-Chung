@@ -23,6 +23,7 @@ public static class DataSeeder
         var (tcmr, dichVu) = SeedChuongTrinh(db);
         var coSo = SeedCoSo(db);
         var tk = SeedTaiKhoan(db, vaiTro, coSo.TrungTam, coSo.Tram, matKhau);
+        SeedNhanVienCacCoSoKhac(db, vaiTro, coSo, matKhau);
         var vaccine = SeedVaccine(db, tcmr, dichVu);
         SeedLichTcmr(db, tcmr, vaccine);
         SeedKho(db, vaccine, coSo);
@@ -119,6 +120,29 @@ public static class DataSeeder
             Tao(VaiTros.BacSi, "BS. Phạm Quốc Bảo", "0900000013", "bacsi.tk@tiemchung.local", tram),
             Tao(VaiTros.DieuDuong, "ĐD. Võ Thị Mai", "0900000014", "dieuduong.tk@tiemchung.local", tram));
         return new TaiKhoanMau(quanTri, nguoiDan);
+    }
+
+    /// <summary>
+    /// Mỗi cơ sở còn lại có đủ lễ tân, bác sĩ, điều dưỡng để phiếu đặt ở đâu cũng có người tiếp nhận.
+    /// SĐT 09000001xx (lễ tân), 09000002xx (bác sĩ), 09000003xx (điều dưỡng), xx = thứ tự cơ sở.
+    /// </summary>
+    private static void SeedNhanVienCacCoSoKhac(AppDbContext db, Dictionary<string, VaiTro> vaiTro, CoSoMau coSo, string matKhau)
+    {
+        var khac = coSo.DsTrungTam.Concat(coSo.DsTram).Where(c => c != coSo.TrungTam && c != coSo.Tram).ToList();
+        foreach (var (cs, i) in khac.Select((c, i) => (c, i + 1)))
+        {
+            var ten = cs.TenCoSo.Replace(" (mẫu)", "").Replace("Trung tâm Tiêm chủng ", "").Replace("Trạm Y tế phường ", "Trạm ");
+            foreach (var (vt, nhom, tenVt) in new[]
+                     {
+                         (VaiTros.LeTanThuNgan, 1, "Lễ tân"), (VaiTros.BacSi, 2, "BS."), (VaiTros.DieuDuong, 3, "ĐD."),
+                     })
+                db.TaiKhoan.Add(new TaiKhoan
+                {
+                    VaiTro = vaiTro[vt], CoSo = cs, HoTen = $"{tenVt} {ten}", SoDienThoai = $"0900000{nhom}{i:D2}",
+                    Email = $"nv{nhom}{i:D2}@tiemchung.local", MatKhau = matKhau, TrangThai = TrangThaiTaiKhoan.HoatDong,
+                    NgayTao = DateTime.UtcNow,
+                });
+        }
     }
 
     private static Dictionary<string, Vaccine> SeedVaccine(AppDbContext db, ChuongTrinhTiemChung tcmr, ChuongTrinhTiemChung dichVu)
