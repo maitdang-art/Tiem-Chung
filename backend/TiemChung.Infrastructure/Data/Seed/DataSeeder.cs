@@ -21,13 +21,13 @@ public static class DataSeeder
 
         var vaiTro = SeedVaiTro(db);
         var (tcmr, dichVu) = SeedChuongTrinh(db);
-        var (trungTam, tram) = SeedCoSo(db);
-        var tk = SeedTaiKhoan(db, vaiTro, trungTam, tram, matKhau);
+        var coSo = SeedCoSo(db);
+        var tk = SeedTaiKhoan(db, vaiTro, coSo.TrungTam, coSo.Tram, matKhau);
         var vaccine = SeedVaccine(db, tcmr, dichVu);
         SeedLichTcmr(db, tcmr, vaccine);
-        SeedKho(db, vaccine, trungTam, tram);
-        SeedKhungGio(db, trungTam);
-        SeedDotTcmr(db, tcmr, tram, vaccine, tk.QuanTri);
+        SeedKho(db, vaccine, coSo);
+        foreach (var trungTam in coSo.DsTrungTam) SeedKhungGio(db, trungTam);
+        SeedDotTcmr(db, tcmr, coSo.DsTram, vaccine, tk.QuanTri);
         SeedHoSoMau(db, tk.NguoiDan);
         SeedCauHinhAi(db, tk.QuanTri);
         await db.SaveChangesAsync(ct);
@@ -65,25 +65,36 @@ public static class DataSeeder
         return (tcmr, dichVu);
     }
 
-    private static (CoSoYTe TrungTam, CoSoYTe Tram) SeedCoSo(AppDbContext db)
+    private record CoSoMau(CoSoYTe TrungTam, CoSoYTe Tram, List<CoSoYTe> DsTrungTam, List<CoSoYTe> DsTram);
+
+    /// <summary>Cơ sở mẫu: trung tâm tiêm dịch vụ và trạm y tế phường tổ chức tiêm chủng mở rộng (địa chỉ minh họa).</summary>
+    private static CoSoMau SeedCoSo(AppDbContext db)
     {
-        var trungTam = new CoSoYTe
+        CoSoYTe Tao(string ten, string diaChi, string quan, string sdt, string gio) => new()
         {
-            TenCoSo = "Trung tâm Tiêm chủng Hải Châu (mẫu)", DiaChi = "123 Lê Duẩn, phường Hải Châu, Đà Nẵng", QuanHuyen = "Hải Châu",
-            SoDienThoai = "02363000001", GioLamViec = "7h30–17h00, Thứ 2 – Chủ nhật", TrangThai = true,
+            TenCoSo = $"{ten} (mẫu)", DiaChi = diaChi, QuanHuyen = quan, SoDienThoai = sdt, GioLamViec = gio, TrangThai = true,
         };
-        var tram = new CoSoYTe
+        const string gioTrungTam = "7h30–17h00, Thứ 2 – Chủ nhật";
+        const string gioTram = "7h00–11h00; tiêm chủng mở rộng theo đợt hằng tháng";
+
+        var dsTrungTam = new List<CoSoYTe>
         {
-            TenCoSo = "Trạm Y tế phường Thanh Khê (mẫu)", DiaChi = "45 Hà Huy Tập, phường Thanh Khê, Đà Nẵng", QuanHuyen = "Thanh Khê",
-            SoDienThoai = "02363000002", GioLamViec = "7h00–11h00; tiêm chủng mở rộng theo đợt hằng tháng", TrangThai = true,
+            Tao("Trung tâm Tiêm chủng Hải Châu", "123 Lê Duẩn, phường Hải Châu, Đà Nẵng", "Hải Châu", "02363000001", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Hòa Khánh", "10 Âu Cơ, phường Hòa Khánh, Đà Nẵng", "Liên Chiểu", "02363000003", "7h30–17h00, Thứ 2 – Thứ 7"),
+            Tao("Trung tâm Tiêm chủng Sơn Trà", "88 Ngô Quyền, phường An Hải, Đà Nẵng", "Sơn Trà", "02363000004", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Cẩm Lệ", "25 Ông Ích Đường, phường Cẩm Lệ, Đà Nẵng", "Cẩm Lệ", "02363000005", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Ngũ Hành Sơn", "150 Lê Văn Hiến, phường Ngũ Hành Sơn, Đà Nẵng", "Ngũ Hành Sơn", "02363000006", "7h30–17h00, Thứ 2 – Thứ 7"),
         };
-        var hoaKhanh = new CoSoYTe
+        var dsTram = new List<CoSoYTe>
         {
-            TenCoSo = "Trung tâm Tiêm chủng Hòa Khánh (mẫu)", DiaChi = "10 Âu Cơ, phường Hòa Khánh, Đà Nẵng", QuanHuyen = "Liên Chiểu",
-            SoDienThoai = "02363000003", GioLamViec = "7h30–17h00, Thứ 2 – Thứ 7", TrangThai = true,
+            Tao("Trạm Y tế phường Thanh Khê", "45 Hà Huy Tập, phường Thanh Khê, Đà Nẵng", "Thanh Khê", "02363000002", gioTram),
+            Tao("Trạm Y tế phường Hải Châu", "12 Trần Quốc Toản, phường Hải Châu, Đà Nẵng", "Hải Châu", "02363000007", gioTram),
+            Tao("Trạm Y tế phường An Khê", "30 Trường Chinh, phường An Khê, Đà Nẵng", "Thanh Khê", "02363000008", gioTram),
+            Tao("Trạm Y tế phường Hòa Cường", "70 Núi Thành, phường Hòa Cường, Đà Nẵng", "Hải Châu", "02363000009", gioTram),
         };
-        db.CoSoYTe.AddRange(trungTam, tram, hoaKhanh);
-        return (trungTam, tram);
+        db.CoSoYTe.AddRange(dsTrungTam);
+        db.CoSoYTe.AddRange(dsTram);
+        return new CoSoMau(dsTrungTam[0], dsTram[0], dsTrungTam, dsTram);
     }
 
     private record TaiKhoanMau(TaiKhoan QuanTri, TaiKhoan NguoiDan);
@@ -143,22 +154,23 @@ public static class DataSeeder
             ChuongTrinh = tcmr, Vaccine = vaccine[l.Vaccine], MuiThu = l.MuiThu, DoTuoiThang = l.TuoiThang, BatBuoc = true, GhiChu = l.GhiChu,
         }));
 
-    private static void SeedKho(AppDbContext db, Dictionary<string, Vaccine> vaccine, CoSoYTe trungTam, CoSoYTe tram)
+    /// <summary>Mỗi trung tâm có lô vaccine dịch vụ, mỗi trạm y tế có lô vaccine TCMR.</summary>
+    private static void SeedKho(AppDbContext db, Dictionary<string, Vaccine> vaccine, CoSoMau coSo)
     {
         var homNay = GioVietNam.Today;
         var stt = 0;
         foreach (var m in DanhMucMau.Vaccine)
-        {
-            stt++;
-            var tcmr = m.Tcmr;
-            db.LoVaccine.Add(new LoVaccine
+            foreach (var noi in m.Tcmr ? coSo.DsTram : coSo.DsTrungTam)
             {
-                Vaccine = vaccine[m.Ten], CoSo = tcmr ? tram : trungTam, SoLo = $"LOT{homNay:yyMM}{stt:D3}",
-                NgaySanXuat = homNay.AddMonths(-3), HanSuDung = homNay.AddMonths(15), NgayNhap = homNay.AddDays(-10),
-                NguonCap = tcmr ? NguonCap.NhaNuocCap : NguonCap.Mua, SoLuongNhap = 200, SoLuongTon = 200,
-                QuyCachDongGoi = tcmr ? "Lọ 10 liều" : "Bơm tiêm nạp sẵn 1 liều", SoLieuMoiLo = tcmr ? 10 : 1,
-            });
-        }
+                stt++;
+                db.LoVaccine.Add(new LoVaccine
+                {
+                    Vaccine = vaccine[m.Ten], CoSo = noi, SoLo = $"LOT{homNay:yyMM}{stt:D3}",
+                    NgaySanXuat = homNay.AddMonths(-3), HanSuDung = homNay.AddMonths(15), NgayNhap = homNay.AddDays(-10),
+                    NguonCap = m.Tcmr ? NguonCap.NhaNuocCap : NguonCap.Mua, SoLuongNhap = 200, SoLuongTon = 200,
+                    QuyCachDongGoi = m.Tcmr ? "Lọ 10 liều" : "Bơm tiêm nạp sẵn 1 liều", SoLieuMoiLo = m.Tcmr ? 10 : 1,
+                });
+            }
     }
 
     /// <summary>Khung giờ 14 ngày tới tại trung tâm dịch vụ: mỗi giờ 1 ca, tối đa 10 người.</summary>
@@ -176,24 +188,29 @@ public static class DataSeeder
         }
     }
 
+    /// <summary>Mỗi trạm y tế có 1 đợt TCMR sắp diễn ra, cách nhau 1 tuần (trạm đầu tiên: sau 7 ngày).</summary>
     private static void SeedDotTcmr(
-        AppDbContext db, ChuongTrinhTiemChung tcmr, CoSoYTe tram, Dictionary<string, Vaccine> vaccine, TaiKhoan quanTri)
+        AppDbContext db, ChuongTrinhTiemChung tcmr, List<CoSoYTe> dsTram, Dictionary<string, Vaccine> vaccine, TaiKhoan quanTri)
     {
-        var ngay = GioVietNam.Today.AddDays(7);
-        var dot = new DotTiemChung
-        {
-            ChuongTrinh = tcmr, CoSo = tram, NguoiTao = quanTri,
-            TenDot = $"Tiêm chủng mở rộng tháng {ngay:MM/yyyy} – Trạm Y tế phường Thanh Khê",
-            NgayBatDau = ngay, NgayKetThuc = ngay, GioBatDau = new TimeOnly(7, 30), GioKetThuc = new TimeOnly(11, 0),
-            DoTuoiTuThang = 0, DoTuoiDenThang = 72, SoLuongToiDa = 80, TrangThai = TrangThaiDot.SapDienRa,
-        };
-        db.DotTiemChung.Add(dot);
         string[] trongDot =
         [
             "Vắc xin 5 trong 1 DPT-VGB-Hib (TCMR)", "Vắc xin bại liệt uống bOPV", "Vắc xin bại liệt tiêm IPV",
             "Vắc xin Sởi (MVVAC)", "Vắc xin Sởi – Rubella (MRVAC)", "Vắc xin DPT nhắc lại", "Viêm não Nhật Bản (Jevax)",
         ];
-        db.DotTiemVaccine.AddRange(trongDot.Select(t => new DotTiemVaccine { Dot = dot, Vaccine = vaccine[t], SoLuongCap = 100 }));
+        foreach (var (tram, i) in dsTram.Select((t, i) => (t, i)))
+        {
+            var ngay = GioVietNam.Today.AddDays(7 + 7 * i);
+            var dot = new DotTiemChung
+            {
+                ChuongTrinh = tcmr, CoSo = tram, NguoiTao = quanTri,
+                TenDot = $"Tiêm chủng mở rộng tháng {ngay:MM/yyyy} – {tram.TenCoSo.Replace(" (mẫu)", "")}",
+                NgayBatDau = ngay, NgayKetThuc = i % 2 == 0 ? ngay : ngay.AddDays(1),
+                GioBatDau = new TimeOnly(7, 30), GioKetThuc = new TimeOnly(11, 0),
+                DoTuoiTuThang = 0, DoTuoiDenThang = 72, SoLuongToiDa = 80, TrangThai = TrangThaiDot.SapDienRa,
+            };
+            db.DotTiemChung.Add(dot);
+            db.DotTiemVaccine.AddRange(trongDot.Select(t => new DotTiemVaccine { Dot = dot, Vaccine = vaccine[t], SoLuongCap = 100 }));
+        }
     }
 
     /// <summary>Gia đình chị Lan: bản thân, bé An (vừa đủ 2 tháng – đến lịch TCMR mũi đầu), bé Bình (4 tuổi).</summary>

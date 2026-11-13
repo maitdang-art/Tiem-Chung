@@ -31,7 +31,7 @@ export function DashboardLayout() {
         style={{ borderRight: '1px solid #f0f0f0' }}>
         <Link to={PATHS.HOME}>
           <Flex align="center" justify="center" gap={8} style={{ height: 64 }}>
-            <MedicineBoxFilled style={{ fontSize: 24, color: '#1677ff' }} />
+            <MedicineBoxFilled style={{ fontSize: 24, color: 'var(--tc-color-primary)' }} />
             {!collapsed && <Typography.Text strong>Tiêm chủng Đà Nẵng</Typography.Text>}
           </Flex>
         </Link>

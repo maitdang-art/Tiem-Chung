@@ -7,12 +7,9 @@ import { RouterProvider } from 'react-router'
 import { AuthProvider } from '@/contexts/auth-context'
 import { queryClient } from '@/lib/query-client'
 import { router } from '@/routes'
+import { theme } from '@/configs/theme'
 
 dayjs.locale('vi')
-
-const theme = {
-  token: { colorPrimary: '#1677ff', borderRadius: 8, fontFamily: "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
-}
 
 export default function App() {
   return (

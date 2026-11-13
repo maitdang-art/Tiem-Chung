@@ -23,7 +23,7 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
 
         var coSo = Assert.Single(ds, c => c.TenCoSo.StartsWith("Trung tâm Tiêm chủng Hải Châu"));
         Assert.Equal(GioVietNam.Today.AddDays(1), coSo.NgayTrongGanNhat);
-        Assert.DoesNotContain(ds, c => c.TenCoSo.StartsWith("Trung tâm Tiêm chủng Hòa Khánh")); // không có khung giờ
+        Assert.DoesNotContain(ds, c => c.TenCoSo.StartsWith("Trạm Y tế")); // trạm y tế không có khung giờ dịch vụ
     }
 
     [Fact]

@@ -55,7 +55,7 @@ export default function HoSoPage() {
                 ]}
               >
                 <Flex gap={16} align="center">
-                  <Avatar size={56} icon={<UserOutlined />} style={{ background: h.gioiTinh === 'NU' ? '#eb2f96' : '#1677ff' }} />
+                  <Avatar size={56} icon={<UserOutlined />} style={{ background: h.gioiTinh === 'NU' ? '#eb2f96' : 'var(--tc-color-primary)' }} />
                   <div>
                     <Typography.Title level={5} style={{ margin: 0 }}>
                       {h.hoTen} <StatusTag map={QUAN_HE} value={h.quanHe} />

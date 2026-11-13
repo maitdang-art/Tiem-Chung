@@ -47,7 +47,7 @@ export function UserMenu() {
     <Dropdown menu={{ items, onClick }} trigger={['click']}>
       <Button type="text" style={{ height: 'auto', padding: '4px 8px' }}>
         <Flex align="center" gap={8}>
-          <Avatar size="small" icon={<UserOutlined />} style={{ background: '#1677ff' }} />
+          <Avatar size="small" icon={<UserOutlined />} style={{ background: 'var(--tc-color-primary)' }} />
           <Flex vertical align="flex-start" style={{ lineHeight: 1.2 }}>
             <Typography.Text strong>{user.hoTen}</Typography.Text>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>

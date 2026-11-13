@@ -1,6 +1,7 @@
-import { MedicineBoxFilled } from '@ant-design/icons'
-import { Flex, Layout, Menu, Typography } from 'antd'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { MedicineBoxFilled, MenuOutlined } from '@ant-design/icons'
+import { Button, Drawer, Flex, Menu } from 'antd'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ChatWidget } from '@/components/chat/chat-widget'
 import { GioTiemBadge } from '@/components/gio-tiem/gio-tiem-badge'
 import { NotificationBell } from '@/components/thong-bao/notification-bell'
@@ -9,58 +10,140 @@ import { useAuth } from '@/hooks/use-auth'
 import { UserMenu } from '@/layouts/user-menu'
 import { PATHS } from '@/routes/paths'
 
+const NAM_HIEN_TAI = new Date().getFullYear()
+
 const MENU = [
   { key: PATHS.HOME, label: 'Trang chủ' },
-  { key: PATHS.VACCINE, label: 'Vaccine' },
+  { key: PATHS.VACCINE, label: 'Danh mục vaccine' },
   { key: PATHS.DOT_TIEM, label: 'Tiêm chủng mở rộng' },
   { key: PATHS.TU_VAN, label: 'Tư vấn' },
 ]
+
+export function Logo() {
+  return (
+    <Link to={PATHS.HOME} className="pl-logo">
+      <span className="pl-logo-icon">
+        <MedicineBoxFilled />
+      </span>
+      <span>
+        Tiêm chủng Đà Nẵng
+        <small>Sổ tiêm điện tử · Đặt lịch trực tuyến</small>
+      </span>
+    </Link>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="pl-footer">
+      <div className="pl-footer-inner">
+        <div className="pl-footer-grid">
+          <div>
+            <h4>Tiêm chủng Đà Nẵng</h4>
+            <p>
+              Hệ thống quản lý tiêm chủng cho người dân thành phố Đà Nẵng: sổ tiêm điện tử, đặt lịch tiêm dịch vụ và đăng ký
+              tiêm chủng mở rộng tại trạm y tế phường.
+            </p>
+          </div>
+          <div>
+            <h4>Dịch vụ</h4>
+            <ul>
+              <li><Link to={PATHS.VACCINE}>Danh mục vaccine</Link></li>
+              <li><Link to={PATHS.GIO_TIEM}>Đặt lịch tiêm dịch vụ</Link></li>
+              <li><Link to={PATHS.DOT_TIEM}>Tiêm chủng mở rộng</Link></li>
+              <li><Link to={PATHS.HO_SO}>Sổ tiêm chủng điện tử</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Hỗ trợ</h4>
+            <ul>
+              <li><Link to={PATHS.TU_VAN}>Tư vấn trực tuyến</Link></li>
+              <li><Link to={`${PATHS.HOME}#quy-trinh`}>Quy trình tiêm chủng</Link></li>
+              <li><Link to={`${PATHS.HOME}#hoi-dap`}>Câu hỏi thường gặp</Link></li>
+              <li><Link to={PATHS.DANG_KY}>Đăng ký tài khoản</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lưu ý</h4>
+            <p>
+              Thông tin trên website chỉ mang tính tham khảo. Bác sĩ sẽ khám sàng lọc và chỉ định trước mỗi mũi tiêm. Khi có
+              phản ứng bất thường sau tiêm, hãy đến cơ sở y tế gần nhất.
+            </p>
+          </div>
+        </div>
+        <div className="pl-footer-bottom">
+          <span>© {NAM_HIEN_TAI} Hệ thống tiêm chủng thành phố Đà Nẵng · Đồ án tốt nghiệp</span>
+          <span>Hotline hỗ trợ tiêm chủng: 1900 0000</span>
+        </div>
+      </div>
+      <div className="pl-footer-watermark">Tiêm chủng Đà Nẵng</div>
+    </footer>
+  )
+}
 
 /** Layout cho khách vãng lai và người dân. */
 export function PublicLayout() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const selected = MENU.filter((m) => m.key !== PATHS.HOME && pathname.startsWith(m.key)).map((m) => m.key)
+  const [moMenu, setMoMenu] = useState(false)
+  const laNguoiDan = user?.vaiTro === VAI_TRO.NGUOI_DAN
+  const dangChon = MENU.filter((m) => (m.key === PATHS.HOME ? pathname === m.key : pathname.startsWith(m.key))).map((m) => m.key)
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Header
-        style={{ background: '#fff', borderBottom: '1px solid #f0f0f0', position: 'sticky', top: 0, zIndex: 10, paddingInline: 24 }}
-      >
-        <Flex align="center" gap={24} style={{ height: '100%', maxWidth: 1280, margin: '0 auto' }}>
-          <Link to={PATHS.HOME}>
-            <Flex align="center" gap={8}>
-              <MedicineBoxFilled style={{ fontSize: 24, color: '#1677ff' }} />
-              <Typography.Text strong style={{ fontSize: 16, whiteSpace: 'nowrap' }}>
-                Tiêm chủng Đà Nẵng
-              </Typography.Text>
-            </Flex>
-          </Link>
-          <Menu
-            mode="horizontal"
-            items={MENU}
-            selectedKeys={pathname === PATHS.HOME ? [PATHS.HOME] : selected}
-            onClick={({ key }) => navigate(key)}
-            style={{ flex: 1, minWidth: 0, borderBottom: 'none' }}
-          />
-          <Flex align="center" gap={8}>
-            {user?.vaiTro === VAI_TRO.NGUOI_DAN && <GioTiemBadge />}
+    <Flex vertical style={{ minHeight: '100vh' }}>
+      <header className="pl-header">
+        <div className="pl-header-inner">
+          <Logo />
+          <nav className="pl-nav">
+            {MENU.map((m) => (
+              <NavLink key={m.key} to={m.key} end={m.key === PATHS.HOME} className={({ isActive }) => (isActive ? 'active' : '')}>
+                {m.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="pl-actions">
+            {laNguoiDan && <GioTiemBadge />}
             {user && <NotificationBell />}
-            <UserMenu />
-          </Flex>
-        </Flex>
-      </Layout.Header>
-      <Layout.Content style={{ padding: 24 }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <Outlet />
+            <span className="pl-hide-mobile">
+              <UserMenu />
+            </span>
+            {(!user || laNguoiDan) && (
+              <Button type="primary" shape="round" className="pl-hide-mobile" onClick={() => navigate(PATHS.GIO_TIEM)}>
+                Đặt lịch tiêm
+              </Button>
+            )}
+            <Button className="pl-menu-btn" shape="circle" icon={<MenuOutlined />} onClick={() => setMoMenu(true)} />
+          </div>
         </div>
-      </Layout.Content>
-      <Layout.Footer style={{ textAlign: 'center', color: '#8c8c8c' }}>
-        Hệ thống tiêm chủng thành phố Đà Nẵng · Đồ án tốt nghiệp · Thông tin AI chỉ mang tính tham khảo, không thay thế tư vấn của
-        cán bộ y tế.
-      </Layout.Footer>
+      </header>
+
+      <Drawer open={moMenu} onClose={() => setMoMenu(false)} size={300} title={<Logo />}>
+        <Menu
+          mode="inline"
+          items={MENU}
+          selectedKeys={dangChon}
+          onClick={({ key }) => {
+            setMoMenu(false)
+            navigate(key)
+          }}
+          style={{ borderInlineEnd: 'none' }}
+        />
+        <Flex vertical gap={12} style={{ marginTop: 16 }}>
+          <UserMenu />
+          {(!user || laNguoiDan) && (
+            <Button type="primary" shape="round" block onClick={() => (setMoMenu(false), navigate(PATHS.GIO_TIEM))}>
+              Đặt lịch tiêm
+            </Button>
+          )}
+        </Flex>
+      </Drawer>
+
+      <main className="pl-content" style={{ flex: 1 }}>
+        <Outlet />
+      </main>
+      <Footer />
       <ChatWidget />
-    </Layout>
+    </Flex>
   )
 }

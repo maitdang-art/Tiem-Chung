@@ -9,7 +9,7 @@ import { formatNgayGio } from '@/utils/format'
 const AVATAR: Record<string, { icon: ReactNode; color: string; ten: string }> = {
   [LOAI_NGUOI_GUI.NGUOI_DUNG]: { icon: <UserOutlined />, color: '#8c8c8c', ten: 'Người dân' },
   [LOAI_NGUOI_GUI.AI]: { icon: <RobotOutlined />, color: '#722ed1', ten: 'Trợ lý AI' },
-  [LOAI_NGUOI_GUI.NHAN_VIEN]: { icon: <CustomerServiceOutlined />, color: '#1677ff', ten: 'Nhân viên tư vấn' },
+  [LOAI_NGUOI_GUI.NHAN_VIEN]: { icon: <CustomerServiceOutlined />, color: 'var(--tc-color-primary)', ten: 'Nhân viên tư vấn' },
 }
 
 interface Props {
@@ -45,7 +45,7 @@ function BongTin({ loai, ten, noiDung, thoiGian, phai, mo }: {
         )}
         <div
           style={{
-            background: phai ? '#1677ff' : '#f5f5f5',
+            background: phai ? 'var(--tc-color-primary)' : '#f5f5f5',
             color: phai ? '#fff' : 'rgba(0,0,0,0.88)',
             padding: '8px 12px',
             borderRadius: 12,
