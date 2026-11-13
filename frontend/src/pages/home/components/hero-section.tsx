@@ -3,7 +3,6 @@ import {
   BellOutlined,
   CalendarOutlined,
   CheckCircleFilled,
-  SafetyCertificateOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
 import { Button, Flex } from 'antd'
@@ -13,36 +12,6 @@ import { PATHS } from '@/routes/paths'
 import type { TrangChuTongQuan } from '@/types/trang-chu'
 
 const fmt = (n: number | undefined) => (n === undefined ? '…' : n.toLocaleString('vi-VN'))
-
-/** Minh họa "sổ tiêm điện tử" – mô phỏng giao diện, không phải dữ liệu thật. */
-function SoTiemMinhHoa() {
-  const muiTiem = [
-    { ten: 'Viêm gan B sơ sinh', ngay: 'Đã tiêm', mau: '#2bb673' },
-    { ten: '6 trong 1 – mũi 1', ngay: 'Đã tiêm', mau: '#2bb673' },
-    { ten: '6 trong 1 – mũi 2', ngay: 'Đến hạn 14/12', mau: '#f2a33a' },
-    { ten: 'Phế cầu – mũi 2', ngay: 'Dự kiến 28/12', mau: '#b9cdd1' },
-  ]
-  return (
-    <div className="lp-so-tiem">
-      <Flex justify="space-between" align="center" style={{ marginBottom: 10 }}>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--c-chu-phu)' }}>Sổ tiêm chủng điện tử</div>
-          <div style={{ fontWeight: 700 }}>Bé Gia An · 4 tháng tuổi</div>
-        </div>
-        <span className="lp-round-icon" style={{ background: 'var(--c-aqua)', color: 'var(--c-chinh)' }}>
-          <SafetyCertificateOutlined />
-        </span>
-      </Flex>
-      {muiTiem.map((m) => (
-        <div key={m.ten} className="lp-so-tiem-row">
-          <span className="lp-dot" style={{ background: m.mau }} />
-          <span style={{ flex: 1, fontWeight: 500 }}>{m.ten}</span>
-          <span style={{ color: 'var(--c-chu-phu)' }}>{m.ngay}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
   const navigate = useNavigate()
@@ -96,8 +65,12 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
           <Link to={PATHS.GIO_TIEM} className="lp-mini-card" style={{ background: 'var(--c-dao)' }}>
             <Flex justify="space-between" align="center">
               <strong>Đặt lịch 24/7</strong>
-              <span className="lp-round-icon">
-                <CalendarOutlined />
+              <span className="lp-avatars">
+                <img src="/images/bac-si-nu.jpg" alt="" />
+                <img src="/images/dieu-duong.jpg" alt="" />
+                <span className="lp-round-icon" style={{ marginLeft: -10, border: '2px solid #fff' }}>
+                  <CalendarOutlined />
+                </span>
               </span>
             </Flex>
             <span>Chọn cơ sở, khung giờ phù hợp – không phải xếp hàng chờ.</span>
@@ -114,7 +87,7 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
         </div>
       </div>
 
-      <div className="lp-hero-right">
+      <div className="lp-hero-right co-anh" style={{ backgroundImage: 'url(/images/hero-tiem-cho-be.jpg)', backgroundPosition: 'center top' }}>
         <div className="lp-float" style={{ top: 26, right: 22 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-vang)', color: '#a86b00' }}>
             <BellOutlined />
@@ -125,11 +98,9 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
           </div>
         </div>
 
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingTop: 48 }}>
-          <SoTiemMinhHoa />
-        </div>
+        <div style={{ flex: 1 }} />
 
-        <div className="lp-float" style={{ left: 22, bottom: 112 }}>
+        <div className="lp-float" style={{ right: 22, bottom: 118 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-bac-ha)', color: '#16794b' }}>
             <CheckCircleFilled />
           </span>

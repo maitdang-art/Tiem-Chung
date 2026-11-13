@@ -1,7 +1,6 @@
 import {
   AlertOutlined,
   ArrowRightOutlined,
-  AuditOutlined,
   BellOutlined,
   BookOutlined,
   CalendarOutlined,
@@ -11,7 +10,6 @@ import {
   EnvironmentOutlined,
   ExperimentOutlined,
   FileProtectOutlined,
-  HeartOutlined,
   MedicineBoxOutlined,
   PhoneOutlined,
   SafetyCertificateOutlined,
@@ -313,6 +311,7 @@ function TinhNang() {
             <CommentOutlined />
           </span>
         </Flex>
+        <img className="lp-panel-photo" src="/images/tu-van-bac-si.jpg" alt="Bác sĩ tư vấn cho người dân" />
         <p className="lp-lead">
           Thắc mắc về lịch tiêm, phản ứng sau tiêm hay cách đặt lịch? Nhắn tin để được nhân viên y tế của hệ thống hỗ trợ.
         </p>
@@ -370,29 +369,24 @@ function CamKet() {
         ))}
       </div>
       <div className="lp-mosaic">
-        <div className="lp-tile tall" style={{ background: 'linear-gradient(160deg,#1a8796,#0f6b7a)', color: '#fff' }}>
-          <SafetyCertificateOutlined style={{ color: '#fff' }} />
-          Khám sàng lọc trước tiêm
+        <div className="lp-photo tall" style={{ backgroundImage: 'url(/images/be-gai-tiem.jpg)', gridRow: 'span 2' }}>
+          <span>Tiêm an toàn cho trẻ</span>
         </div>
-        <div className="lp-tile" style={{ background: 'var(--c-dao)' }}>
-          <ExperimentOutlined />
-          Quản lý lô vaccine
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/ong-tiem-lo-vaccine.jpg)' }}>
+          <span>Đúng liều</span>
         </div>
-        <div className="lp-tile" style={{ background: 'var(--c-oai-huong)' }}>
-          <ClockCircleOutlined />
-          Theo dõi 30 phút
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/lo-vaccine.jpg)' }}>
+          <span>Quản lý theo lô</span>
         </div>
-        <div className="lp-tile wide" style={{ background: 'var(--c-bac-ha)' }}>
-          <AuditOutlined />
-          Kiểm tra điều kiện tiêm tự động theo sổ tiêm
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/bac-si-kham-be.jpg)', gridColumn: 'span 2' }}>
+          <span>Khám sàng lọc trước tiêm</span>
         </div>
-        <div className="lp-tile wide" style={{ background: 'var(--c-vang)' }}>
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/be-trai-tiem.jpg)', gridColumn: 'span 2' }}>
+          <span>Theo dõi 30 phút sau tiêm</span>
+        </div>
+        <div className="lp-tile" style={{ background: 'var(--c-vang)' }}>
           <BellOutlined />
-          Nhắc lịch mũi tiếp theo đúng hạn
-        </div>
-        <div className="lp-tile" style={{ background: 'var(--c-aqua)' }}>
-          <HeartOutlined />
-          Hỗ trợ tận tâm
+          Nhắc lịch mũi tiếp theo
         </div>
       </div>
     </section>
@@ -575,15 +569,16 @@ function HoiDap() {
 function KeuGoi() {
   const navigate = useNavigate()
   return (
-    <section className="lp-cta">
+    <section className="lp-cta co-anh">
+      <div>
       <span className="lp-eyebrow">Bắt đầu ngay hôm nay</span>
-      <h2 className="lp-h2" style={{ maxWidth: 640, margin: '14px auto 10px' }}>
+      <h2 className="lp-h2" style={{ margin: '14px 0 10px' }}>
         Chủ động lịch tiêm cho <b>cả gia đình</b>
       </h2>
-      <p className="lp-lead" style={{ maxWidth: 560, margin: '0 auto 24px' }}>
+      <p className="lp-lead" style={{ marginBottom: 24 }}>
         Tạo tài khoản miễn phí để có sổ tiêm điện tử, nhận nhắc lịch và đặt lịch tiêm chỉ trong vài phút.
       </p>
-      <Flex gap={12} justify="center" wrap>
+      <Flex gap={12} wrap>
         <Button type="primary" size="large" shape="round" onClick={() => navigate(PATHS.DANG_KY)}>
           Tạo tài khoản
         </Button>
@@ -591,6 +586,8 @@ function KeuGoi() {
           Tra cứu vaccine
         </Button>
       </Flex>
+      </div>
+      <img className="lp-cta-img" src="/images/me-va-be.jpg" alt="Mẹ đưa bé đi tiêm chủng" />
     </section>
   )
 }
