@@ -369,8 +369,8 @@ function CamKet() {
         ))}
       </div>
       <div className="lp-mosaic">
-        <div className="lp-photo tall" style={{ backgroundImage: 'url(/images/be-gai-tiem.jpg)', gridRow: 'span 2' }}>
-          <span>Tiêm an toàn cho trẻ</span>
+        <div className="lp-photo tall" style={{ backgroundImage: 'url(/images/kham-cho-be.jpg)', gridRow: 'span 2' }}>
+          <span>Chăm sóc tận tình cho trẻ</span>
         </div>
         <div className="lp-photo" style={{ backgroundImage: 'url(/images/ong-tiem-lo-vaccine.jpg)' }}>
           <span>Đúng liều</span>
@@ -378,11 +378,11 @@ function CamKet() {
         <div className="lp-photo" style={{ backgroundImage: 'url(/images/lo-vaccine.jpg)' }}>
           <span>Quản lý theo lô</span>
         </div>
-        <div className="lp-photo" style={{ backgroundImage: 'url(/images/bac-si-kham-be.jpg)', gridColumn: 'span 2' }}>
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/bac-si-kham-tai-nha.jpg)', gridColumn: 'span 2' }}>
           <span>Khám sàng lọc trước tiêm</span>
         </div>
-        <div className="lp-photo" style={{ backgroundImage: 'url(/images/be-trai-tiem.jpg)', gridColumn: 'span 2' }}>
-          <span>Theo dõi 30 phút sau tiêm</span>
+        <div className="lp-photo" style={{ backgroundImage: 'url(/images/tiem-chung-cong-dong.jpg)', gridColumn: 'span 2' }}>
+          <span>Tiêm chủng mở rộng tại phường</span>
         </div>
         <div className="lp-tile" style={{ background: 'var(--c-vang)' }}>
           <BellOutlined />
@@ -463,15 +463,16 @@ function CoSo() {
   const { data, isLoading } = useTrangChu()
   return (
     <section id="co-so" style={{ scrollMarginTop: 90 }}>
-      <SectionHead
-        eyebrow="Mạng lưới cơ sở"
-        title={
-          <>
-            Cơ sở <b>tiêm chủng</b> tại Đà Nẵng
-          </>
-        }
-        lead="Trung tâm tiêm chủng phục vụ tiêm dịch vụ; trạm y tế phường tổ chức các đợt tiêm chủng mở rộng."
-      />
+      <div className="lp-banner-dn">
+        <span className="lp-eyebrow">Mạng lưới cơ sở</span>
+        <h2 className="lp-h2">
+          Cơ sở <b>tiêm chủng</b> tại Đà Nẵng
+        </h2>
+        <p className="lp-lead">
+          {data ? `${data.soCoSo} cơ sở đang hoạt động. ` : ''}Trung tâm tiêm chủng phục vụ tiêm dịch vụ; trạm y tế phường tổ
+          chức các đợt tiêm chủng mở rộng.
+        </p>
+      </div>
       {isLoading ? (
         <Skeleton active />
       ) : (
@@ -587,7 +588,7 @@ function KeuGoi() {
         </Button>
       </Flex>
       </div>
-      <img className="lp-cta-img" src="/images/me-va-be.jpg" alt="Mẹ đưa bé đi tiêm chủng" />
+      <img className="lp-cta-img" src="/images/cta-me-va-be.jpg" alt="Mẹ đưa bé đi tiêm chủng" />
     </section>
   )
 }

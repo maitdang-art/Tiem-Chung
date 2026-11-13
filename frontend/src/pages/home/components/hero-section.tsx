@@ -87,7 +87,7 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
         </div>
       </div>
 
-      <div className="lp-hero-right co-anh" style={{ backgroundImage: 'url(/images/hero-tiem-cho-be.jpg)', backgroundPosition: 'center top' }}>
+      <div className="lp-hero-right co-anh" style={{ backgroundImage: 'url(/images/hero-me-va-be.jpg)', backgroundPosition: 'center 30%' }}>
         <div className="lp-float" style={{ top: 26, right: 22 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-vang)', color: '#a86b00' }}>
             <BellOutlined />
