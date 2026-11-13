@@ -6,7 +6,7 @@ namespace TiemChung.Application.Services.Interfaces;
 public interface IThongBaoService
 {
     /// <summary>Lưu thông báo và đẩy ngay tới trình duyệt người nhận (sự kiện SignalR "thongBaoMoi").</summary>
-    Task<string> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default);
+    Task<string?> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default);
 
     /// <summary>Gửi cùng một thông báo cho nhiều người (mời tiêm TCMR…).</summary>
     Task<int> TaoNhieuAsync(IEnumerable<TaoThongBaoRequest> requests, CancellationToken ct = default);

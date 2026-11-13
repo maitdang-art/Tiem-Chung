@@ -4,12 +4,12 @@ namespace TiemChung.Domain.Entities;
 public partial class PhieuDangKy
 {
     public string MaPhieu { get; set; } = null!;
-    public string MaTaiKhoan { get; set; } = null!;
+    public string? MaTaiKhoan { get; set; }
     public string MaHoSo { get; set; } = null!;
     public string MaCoSo { get; set; } = null!;
     public string? MaKhungGio { get; set; }
     public string? MaDot { get; set; }
-    public string? MaNguoiDuyet { get; set; }
+    public string? MaNguoiTiepNhan { get; set; }
     public string SoDon { get; set; } = null!;
     public decimal TongTien { get; set; }
     public string TrangThai { get; set; } = null!;
@@ -18,12 +18,12 @@ public partial class PhieuDangKy
     public DateTime NgayTao { get; set; }
     public DateTime NgayCapNhat { get; set; }
 
-    public TaiKhoan TaiKhoan { get; set; } = null!;
+    public TaiKhoan? TaiKhoan { get; set; }
     public HoSoBenhNhan HoSo { get; set; } = null!;
     public CoSoYTe CoSo { get; set; } = null!;
     public KhungGio? KhungGio { get; set; }
     public DotTiemChung? Dot { get; set; }
-    public TaiKhoan? NguoiDuyet { get; set; }
+    public TaiKhoan? NguoiTiepNhan { get; set; }
 
     public ICollection<ChiTietPhieuDangKy> DsChiTietPhieuDangKy { get; set; } = new List<ChiTietPhieuDangKy>();
     public ICollection<KhamSangLoc> DsKhamSangLoc { get; set; } = new List<KhamSangLoc>();

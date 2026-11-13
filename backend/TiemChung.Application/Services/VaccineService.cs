@@ -156,6 +156,10 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         v.ChongChiDinh = r.ChongChiDinh?.Trim();
         v.MoTa = r.MoTa?.Trim();
         v.TrangThai = r.TrangThai;
+        v.DonViTinh = r.DonViTinh;
+        v.SoLieuMoiDonVi = r.SoLieuMoiDonVi;
+        v.LieuLuong = r.LieuLuong;
+        v.DuongDung = r.DuongDung;
         v.SoMui = r.DsPhacDo.Count;
 
         // Nhóm bệnh: khóa chính ghép (vaccine, nhóm bệnh) nên chỉ xóa/thêm phần thay đổi
@@ -191,5 +195,6 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         v.DsVaccineNhomBenh.OrderBy(n => n.NhomBenh.TenNhomBenh)
             .Select(n => new NhomBenhTomTatResponse(n.MaNhomBenh, n.NhomBenh.TenNhomBenh)).ToList(),
         v.DsPhacDoTiem.OrderBy(p => p.MuiThu)
-            .Select(p => new PhacDoResponse(p.MaPhacDo, p.MuiThu, p.KhoangCachNgay, p.DoTuoiToiThieu, p.GhiChu)).ToList());
+            .Select(p => new PhacDoResponse(p.MaPhacDo, p.MuiThu, p.KhoangCachNgay, p.DoTuoiToiThieu, p.GhiChu)).ToList(),
+        v.DonViTinh, v.SoLieuMoiDonVi, v.LieuLuong, v.DuongDung);
 }

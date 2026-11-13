@@ -13,8 +13,32 @@ public class PhieuTaiCoSoQuery : BaseQuery
     public string? TrangThai { get; set; }
 }
 
-public record TuChoiPhieuRequest(
-    [Required(ErrorMessage = "Nhập lý do từ chối."), StringLength(500)] string LyDo);
+/// <summary>Lễ tân hủy lịch hẹn chưa đến (khách báo không đến, sai thông tin…).</summary>
+public record HuyPhieuTaiCoSoRequest(
+    [Required(ErrorMessage = "Nhập lý do hủy."), StringLength(500)] string LyDo);
+
+/// <summary>Khách đến quầy chưa có hồ sơ: lễ tân tạo hồ sơ (chưa cần tài khoản) – bước 1 "đăng ký tại quầy".</summary>
+public record TaoHoSoTaiQuayRequest(
+    [Required(ErrorMessage = "Nhập họ tên."), StringLength(100)] string HoTen,
+    [Required(ErrorMessage = "Chọn ngày sinh.")] DateOnly NgaySinh,
+    [Required, RegularExpression("^(NAM|NU)$", ErrorMessage = "Giới tính không hợp lệ.")] string GioiTinh,
+    [RegularExpression(@"^\d{12}$", ErrorMessage = "Số định danh cá nhân / CCCD gồm 12 chữ số.")] string? SoDinhDanh,
+    [Required(ErrorMessage = "Nhập họ tên người liên hệ / người giám hộ."), StringLength(100)] string HoTenNguoiLienHe,
+    [Required(ErrorMessage = "Nhập số điện thoại liên hệ."),
+     RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại gồm 10 số, bắt đầu bằng 0.")] string SdtNguoiLienHe,
+    [StringLength(255)] string? DiaChi,
+    string? TienSuBenh,
+    string? DiUng);
+
+/// <summary>
+/// Đăng ký tiêm tại quầy cho hồ sơ có sẵn: phiếu tạo xong vào thẳng CHO_KHAM.
+/// Vaccine dịch vụ → gắn khung giờ hôm nay (bỏ trống = khung giờ hiện tại / gần nhất còn chỗ);
+/// vaccine TCMR → gắn đợt tiêm đang diễn ra tại cơ sở.
+/// </summary>
+public record DangKyTaiQuayRequest(
+    [Required(ErrorMessage = "Chọn người tiêm.")] string MaHoSo,
+    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vaccine.")] List<string> DsMaVaccine,
+    string? MaKhungGio);
 
 public record ThuTienRequest(
     [Required, RegularExpression("^(TIEN_MAT|CHUYEN_KHOAN|THE)$", ErrorMessage = "Phương thức thanh toán không hợp lệ.")]

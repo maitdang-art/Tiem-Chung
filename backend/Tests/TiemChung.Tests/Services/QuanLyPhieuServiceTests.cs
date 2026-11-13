@@ -35,7 +35,7 @@ public class QuanLyPhieuServiceTests : TaiCoSoTestBase
     public async Task Huy_PhieuDaThanhToan_HuyMuiTraChoGhiNhanHoanTien()
     {
         var v = await TaoVaccineAsync(gia: 400_000);
-        var phieu = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.DaDuyet, daThanhToan: true);
+        var phieu = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.DaDatLich, daThanhToan: true);
 
         await _service.HuyAsync(phieu.MaPhieu, new HuyPhieuQuanTriRequest("Cơ sở tạm ngừng tiêm"));
 

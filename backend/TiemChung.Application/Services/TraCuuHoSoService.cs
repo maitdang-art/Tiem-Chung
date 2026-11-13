@@ -15,12 +15,17 @@ public class TraCuuHoSoService(IAppDbContext db) : ITraCuuHoSoService
 
         var k = query.Filter.Trim().ToLower();
         return await db.HoSoBenhNhan
-            .Where(h => h.HoTen.ToLower().Contains(k) || h.TaiKhoan.SoDienThoai.Contains(k)
-                        || (h.Cccd != null && h.Cccd.Contains(k)) || (h.TaiKhoan.Cccd != null && h.TaiKhoan.Cccd.Contains(k)))
+            .Where(h => h.HoTen.ToLower().Contains(k)
+                        || (h.SoDinhDanh != null && h.SoDinhDanh.Contains(k))
+                        || (h.SdtNguoiLienHe != null && h.SdtNguoiLienHe.Contains(k))
+                        || (h.TaiKhoan != null && (h.TaiKhoan.SoDienThoai.Contains(k)
+                                                   || (h.TaiKhoan.Cccd != null && h.TaiKhoan.Cccd.Contains(k)))))
             .OrderBy(h => h.HoTen).ThenBy(h => h.NgaySinh)
             .Select(h => new HoSoTraCuuResponse(
-                h.MaHoSo, h.HoTen, h.NgaySinh, GioVietNam.TuoiThang(h.NgaySinh, GioVietNam.Today), h.GioiTinh, h.QuanHe, h.Cccd,
-                h.TaiKhoan.HoTen, h.TaiKhoan.SoDienThoai))
+                h.MaHoSo, h.HoTen, h.NgaySinh, GioVietNam.TuoiThang(h.NgaySinh, GioVietNam.Today), h.GioiTinh, h.QuanHe, h.SoDinhDanh,
+                h.TaiKhoan != null ? h.TaiKhoan.HoTen : h.HoTenNguoiLienHe,
+                h.TaiKhoan != null ? h.TaiKhoan.SoDienThoai : h.SdtNguoiLienHe,
+                h.MaTaiKhoan != null))
             .ToPageAsync(query, ct);
     }
 }

@@ -24,7 +24,7 @@ def pascal(s):
 # ---- cột bắt buộc lấy từ file mô tả (cột "Bắt buộc": Có/Không) ----
 MD_TABLE = {"hoSoNguoiTiem": "HoSoBenhNhan", "donDangKy": "PhieuDangKy",
             "chiTietDon": "ChiTietPhieuDangKy", "maOtp": "XacThucOtp"}
-MD_COL = {"maDon": "maPhieu", "maDinhDanh": "cccd"}
+MD_COL = {"maDon": "maPhieu"}
 required = {}
 table = None
 for line in open(MD, encoding="utf-8"):
@@ -38,8 +38,6 @@ for line in open(MD, encoding="utf-8"):
 # Bảng/cột mới chưa có trong file mô tả
 for c in ("maHoaDon", "maPhieu", "maNguoiLap", "soHoaDon", "tongTienTruocThue", "thueSuat", "tienThue", "tongThanhToan", "ngayLap"):
     required[("HoaDon", c)] = True
-required[("LoVaccine", "quyCachDongGoi")] = False
-required[("LoVaccine", "soLieuMoiLo")] = True
 
 CS = {"VARCHAR": "string", "TEXT": "string", "INT": "int", "DECIMAL": "decimal", "BOOLEAN": "bool",
       "DATE": "DateOnly", "TIME": "TimeOnly", "TIMESTAMP": "DateTime"}

@@ -34,6 +34,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
             throw new ConflictException("Tài khoản đã có hồ sơ của bản thân.");
 
         var hoSo = new HoSoBenhNhan { MaTaiKhoan = ma, NgayTao = DateTime.UtcNow };
+        await KiemTraSoDinhDanhAsync(db, request.SoDinhDanh, null, ct);
         GanDuLieu(hoSo, request);
         db.HoSoBenhNhan.Add(hoSo);
         await db.SaveChangesAsync(ct);
@@ -44,6 +45,9 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
     {
         var hoSo = await TimCoQuyenAsync(maHoSo, ct);
         KiemTraNgaySinh(request.NgaySinh);
+        if (request.NgaySinh != hoSo.NgaySinh && await db.LichSuTiem.AnyAsync(l => l.MaHoSo == maHoSo, ct))
+            throw new ConflictException("Hồ sơ đã có lịch sử tiêm nên không thể đổi ngày sinh. Vui lòng liên hệ cơ sở y tế.");
+        await KiemTraSoDinhDanhAsync(db, request.SoDinhDanh, maHoSo, ct);
         GanDuLieu(hoSo, request);
         await db.SaveChangesAsync(ct);
     }
@@ -57,6 +61,39 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         await db.DanhSachDangKy.Where(x => x.MaHoSo == maHoSo).ExecuteDeleteAsync(ct);
         db.HoSoBenhNhan.Remove(hoSo);
         await db.SaveChangesAsync(ct);
+    }
+
+    public async Task<string> LienKetAsync(LienKetHoSoRequest request, CancellationToken ct = default)
+    {
+        var soDinhDanh = string.IsNullOrWhiteSpace(request.SoDinhDanh) ? null : request.SoDinhDanh.Trim();
+        var maLienKet = string.IsNullOrWhiteSpace(request.MaLienKet) ? null : request.MaLienKet.Trim().ToUpperInvariant();
+        if (soDinhDanh is null && maLienKet is null)
+            throw new BadRequestException("Nhập số định danh hoặc mã liên kết in trên phiếu đăng ký tại quầy.");
+
+        var khongKhop = new NotFoundException("Không tìm thấy hồ sơ phù hợp. Vui lòng kiểm tra lại thông tin hoặc liên hệ cơ sở y tế.");
+        var hoSo = await db.HoSoBenhNhan.FirstOrDefaultAsync(h => h.MaTaiKhoan == null
+                       && (soDinhDanh != null ? h.SoDinhDanh == soDinhDanh : h.MaLienKet == maLienKet), ct)
+                   ?? throw khongKhop;
+        // Dữ liệu sức khỏe: phải khớp ngày sinh và (mã liên kết hoặc SĐT người liên hệ) mới được nhận hồ sơ
+        if (hoSo.NgaySinh != request.NgaySinh) throw khongKhop;
+        var ma = currentUser.Id;
+        var sdtTaiKhoan = await db.TaiKhoan.Where(t => t.MaTaiKhoan == ma).Select(t => t.SoDienThoai).FirstAsync(ct);
+        var dungMaLienKet = maLienKet is not null && hoSo.MaLienKet == maLienKet;
+        if (!dungMaLienKet && hoSo.SdtNguoiLienHe != sdtTaiKhoan)
+            throw new ForbiddenException(
+                "Số điện thoại tài khoản khác số điện thoại liên hệ đã đăng ký tại cơ sở. Vui lòng nhập mã liên kết in trên phiếu.");
+        if (request.QuanHe == QuanHe.BanThan &&
+            await db.HoSoBenhNhan.AnyAsync(h => h.MaTaiKhoan == ma && h.QuanHe == QuanHe.BanThan, ct))
+            throw new ConflictException("Tài khoản đã có hồ sơ của bản thân.");
+
+        hoSo.MaTaiKhoan = ma;
+        hoSo.QuanHe = request.QuanHe;
+        hoSo.MaLienKet = null;
+        // Phiếu đăng ký tại quầy của hồ sơ này chuyển về tài khoản để người dân xem lại
+        await db.PhieuDangKy.Where(p => p.MaHoSo == hoSo.MaHoSo && p.MaTaiKhoan == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.MaTaiKhoan, ma), ct);
+        await db.SaveChangesAsync(ct);
+        return hoSo.MaHoSo;
     }
 
     public async Task<List<MuiDaTiemResponse>> SoTiemAsync(string maHoSo, CancellationToken ct = default)
@@ -93,7 +130,19 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         return hoSo;
     }
 
-    private static void KiemTraNgaySinh(DateOnly ngaySinh)
+    /// <summary>Số định danh không trùng giữa các hồ sơ; trùng hồ sơ tạo tại quầy thì hướng dẫn liên kết.</summary>
+    internal static async Task KiemTraSoDinhDanhAsync(IAppDbContext db, string? soDinhDanh, string? boQuaMaHoSo, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(soDinhDanh)) return;
+        var trung = await db.HoSoBenhNhan.Where(h => h.SoDinhDanh == soDinhDanh.Trim() && h.MaHoSo != boQuaMaHoSo)
+            .Select(h => new { h.MaTaiKhoan }).FirstOrDefaultAsync(ct);
+        if (trung is null) return;
+        throw new ConflictException(trung.MaTaiKhoan is null
+            ? "Đã có hồ sơ tiêm chủng với số định danh này (đăng ký tại cơ sở y tế). Hãy dùng chức năng \"Liên kết hồ sơ\" để nhận sổ tiêm."
+            : "Số định danh này đã được dùng cho một hồ sơ khác.");
+    }
+
+    internal static void KiemTraNgaySinh(DateOnly ngaySinh)
     {
         if (ngaySinh > GioVietNam.Today) throw new BadRequestException("Ngày sinh không được ở tương lai.");
         if (ngaySinh < GioVietNam.Today.AddYears(-120)) throw new BadRequestException("Ngày sinh không hợp lệ.");
@@ -105,13 +154,13 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         h.NgaySinh = r.NgaySinh;
         h.GioiTinh = r.GioiTinh;
         h.QuanHe = r.QuanHe;
-        h.Cccd = string.IsNullOrWhiteSpace(r.Cccd) ? null : r.Cccd.Trim();
+        h.SoDinhDanh = string.IsNullOrWhiteSpace(r.SoDinhDanh) ? null : r.SoDinhDanh.Trim();
         h.DiaChi = r.DiaChi?.Trim();
         h.TienSuBenh = r.TienSuBenh?.Trim();
         h.DiUng = r.DiUng?.Trim();
     }
 
-    private static HoSoResponse ToResponse(HoSoBenhNhan h) => new(
+    internal static HoSoResponse ToResponse(HoSoBenhNhan h) => new(
         h.MaHoSo, h.HoTen, h.NgaySinh, GioVietNam.TuoiThang(h.NgaySinh, GioVietNam.Today), h.GioiTinh, h.QuanHe,
-        h.Cccd, h.DiaChi, h.TienSuBenh, h.DiUng, h.NgayTao);
+        h.SoDinhDanh, h.DiaChi, h.TienSuBenh, h.DiUng, h.NgayTao, h.HoTenNguoiLienHe, h.SdtNguoiLienHe);
 }

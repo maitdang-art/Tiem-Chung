@@ -241,4 +241,19 @@ public class TiemChungServiceTests : TaiCoSoTestBase
         DangNhap(DieuDuongMau);
         return (phieu, await _service.TiemAsync(phieu.DsChiTietPhieuDangKy.Single().MaChiTiet, TiemBapTay));
     }
+
+    [Fact]
+    public async Task Tiem_VaccineUongChonViTriTiem_BaoLoi_ChonUong_ThanhCong()
+    {
+        var v = await TaoVaccineAsync(duongDung: DuongDung.Uong);
+        await TaoLoAsync(v, GioVietNam.Today.AddMonths(6));
+        var phieu = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.ChoTiem, TrangThaiChiTiet.DuocChiDinh, daThanhToan: true);
+        var maChiTiet = phieu.DsChiTietPhieuDangKy.Single().MaChiTiet;
+        DangNhap(DieuDuongMau);
+
+        await Assert.ThrowsAsync<BadRequestException>(() => _service.TiemAsync(maChiTiet, TiemBapTay));
+        var maTheoDoi = await _service.TiemAsync(maChiTiet, TiemBapTay with { ViTriTiem = ViTriTiem.Uong });
+
+        Assert.False(string.IsNullOrEmpty(maTheoDoi));
+    }
 }

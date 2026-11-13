@@ -15,7 +15,7 @@ public class ThongKeServiceTests : ServiceTestBase
 
     public ThongKeServiceTests(TestDatabase database) : base(database)
     {
-        _service = new ThongKeService(Db, new QuanLyKhoService(Db));
+        _service = new ThongKeService(Db, new QuanLyKhoService(Db, CurrentUser));
     }
 
     private static DateTime Utc(DateOnly ngay) => DateTime.SpecifyKind(ngay.ToDateTime(new TimeOnly(3, 0)), DateTimeKind.Utc);

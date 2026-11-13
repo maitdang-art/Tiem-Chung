@@ -438,11 +438,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("maHoSo");
 
-                    b.Property<string>("Cccd")
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)")
-                        .HasColumnName("cccd");
-
                     b.Property<string>("DiUng")
                         .HasColumnType("text")
                         .HasColumnName("diUng");
@@ -464,8 +459,17 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("hoTen");
 
+                    b.Property<string>("HoTenNguoiLienHe")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("hoTenNguoiLienHe");
+
+                    b.Property<string>("MaLienKet")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("maLienKet");
+
                     b.Property<string>("MaTaiKhoan")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
@@ -484,13 +488,31 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("quanHe");
 
+                    b.Property<string>("SdtNguoiLienHe")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("sdtNguoiLienHe");
+
+                    b.Property<string>("SoDinhDanh")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("soDinhDanh");
+
                     b.Property<string>("TienSuBenh")
                         .HasColumnType("text")
                         .HasColumnName("tienSuBenh");
 
                     b.HasKey("MaHoSo");
 
+                    b.HasIndex("MaLienKet")
+                        .IsUnique()
+                        .HasFilter("\"maLienKet\" IS NOT NULL");
+
                     b.HasIndex("MaTaiKhoan");
+
+                    b.HasIndex("SoDinhDanh")
+                        .IsUnique()
+                        .HasFilter("\"soDinhDanh\" IS NOT NULL");
 
                     b.ToTable("HoSoBenhNhan", (string)null);
                 });
@@ -852,9 +874,19 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("maLo");
 
+                    b.Property<string>("DonViTinh")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("donViTinh");
+
                     b.Property<DateOnly>("HanSuDung")
                         .HasColumnType("date")
                         .HasColumnName("hanSuDung");
+
+                    b.Property<string>("LyDoHuy")
+                        .HasColumnType("text")
+                        .HasColumnName("lyDoHuy");
 
                     b.Property<string>("MaCoSo")
                         .IsRequired()
@@ -882,14 +914,13 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("nguonCap");
 
-                    b.Property<string>("QuyCachDongGoi")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("quyCachDongGoi");
-
-                    b.Property<int>("SoLieuMoiLo")
+                    b.Property<int>("SoLieuHuy")
                         .HasColumnType("integer")
-                        .HasColumnName("soLieuMoiLo");
+                        .HasColumnName("soLieuHuy");
+
+                    b.Property<int>("SoLieuMoiDonVi")
+                        .HasColumnType("integer")
+                        .HasColumnName("soLieuMoiDonVi");
 
                     b.Property<string>("SoLo")
                         .IsRequired()
@@ -909,7 +940,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
                     b.HasIndex("MaCoSo");
 
-                    b.HasIndex("MaVaccine");
+                    b.HasIndex("MaVaccine", "SoLo");
 
                     b.ToTable("LoVaccine", (string)null);
                 });
@@ -1008,13 +1039,12 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("maKhungGio");
 
-                    b.Property<string>("MaNguoiDuyet")
+                    b.Property<string>("MaNguoiTiepNhan")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
-                        .HasColumnName("maNguoiDuyet");
+                        .HasColumnName("maNguoiTiepNhan");
 
                     b.Property<string>("MaTaiKhoan")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("maTaiKhoan");
@@ -1060,7 +1090,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
                     b.HasIndex("MaKhungGio");
 
-                    b.HasIndex("MaNguoiDuyet");
+                    b.HasIndex("MaNguoiTiepNhan");
 
                     b.HasIndex("MaTaiKhoan");
 
@@ -1491,6 +1521,18 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("doTuoiTu");
 
+                    b.Property<string>("DonViTinh")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("donViTinh");
+
+                    b.Property<string>("DuongDung")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("duongDung");
+
                     b.Property<decimal>("Gia")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
@@ -1500,6 +1542,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("hinhAnh");
+
+                    b.Property<decimal>("LieuLuong")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("lieuLuong");
 
                     b.Property<string>("MaChuongTrinh")
                         .IsRequired()
@@ -1521,6 +1568,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("nguonGoc");
+
+                    b.Property<int>("SoLieuMoiDonVi")
+                        .HasColumnType("integer")
+                        .HasColumnName("soLieuMoiDonVi");
 
                     b.Property<int>("SoMui")
                         .HasColumnType("integer")
@@ -1805,8 +1856,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "TaiKhoan")
                         .WithMany("DsHoSoBenhNhan")
                         .HasForeignKey("MaTaiKhoan")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("TaiKhoan");
                 });
@@ -2007,16 +2057,15 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasForeignKey("MaKhungGio")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "NguoiDuyet")
+                    b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "NguoiTiepNhan")
                         .WithMany()
-                        .HasForeignKey("MaNguoiDuyet")
+                        .HasForeignKey("MaNguoiTiepNhan")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "TaiKhoan")
                         .WithMany()
                         .HasForeignKey("MaTaiKhoan")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CoSo");
 
@@ -2026,7 +2075,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
                     b.Navigation("KhungGio");
 
-                    b.Navigation("NguoiDuyet");
+                    b.Navigation("NguoiTiepNhan");
 
                     b.Navigation("TaiKhoan");
                 });

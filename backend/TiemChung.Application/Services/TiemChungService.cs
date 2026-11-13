@@ -43,6 +43,8 @@ public class TiemChungService(
         var laDichVu = phieu.LoaiPhieu == LoaiChuongTrinh.DichVu;
         var choTiem = phieu.ChiTiet.Where(c => c.TrangThai == TrangThaiChiTiet.DuocChiDinh).ToList();
         var maVaccine = choTiem.Select(c => c.MaVaccine).Distinct().ToList();
+        var thongTinVaccine = await db.Vaccine.Where(v => maVaccine.Contains(v.MaVaccine))
+            .ToDictionaryAsync(v => v.MaVaccine, v => new { v.DuongDung, v.LieuLuong }, ct);
         var lo = await LoDungDuoc(coSo, laDichVu)
             .Where(l => maVaccine.Contains(l.MaVaccine))
             .Select(l => new { l.MaVaccine, Lo = new LoVaccineResponse(l.MaLo, l.SoLo, l.HanSuDung, l.SoLuongTon, l.NguonCap) })
@@ -51,7 +53,9 @@ public class TiemChungService(
         return new PhieuTiemResponse(
             phieu, hoSo.TienSuBenh, hoSo.DiUng, kham,
             DuocTiem: !laDichVu || phieu.TrangThaiThanhToan == TrangThaiThanhToanPhieu.DaThanhToan,
-            choTiem.Select(c => new LoChoMuiResponse(c.MaChiTiet, lo.Where(x => x.MaVaccine == c.MaVaccine).Select(x => x.Lo).ToList()))
+            choTiem.Select(c => new LoChoMuiResponse(
+                    c.MaChiTiet, lo.Where(x => x.MaVaccine == c.MaVaccine).Select(x => x.Lo).ToList(),
+                    thongTinVaccine[c.MaVaccine].DuongDung, thongTinVaccine[c.MaVaccine].LieuLuong))
                 .ToList());
     }
 
@@ -62,6 +66,10 @@ public class TiemChungService(
         var phieu = chiTiet.Phieu;
         if (phieu.LaDichVu() && phieu.TrangThaiThanhToan != TrangThaiThanhToanPhieu.DaThanhToan)
             throw new ConflictException("Phiếu dịch vụ chưa thanh toán. Đề nghị người tiêm thanh toán tại quầy thu ngân trước khi tiêm.");
+        if (!ViTriTiem.KhopDuongDung(request.ViTriTiem, chiTiet.Vaccine.DuongDung))
+            throw new BadRequestException(chiTiet.Vaccine.DuongDung == DuongDung.Uong
+                ? $"{chiTiet.Vaccine.TenVaccine} là vaccine uống – chọn vị trí \"Uống\"."
+                : $"{chiTiet.Vaccine.TenVaccine} là vaccine tiêm – không chọn vị trí \"Uống\".");
 
         var loPhuHop = LoDungDuoc(coSo, phieu.LaDichVu()).Where(l => l.MaVaccine == chiTiet.MaVaccine);
         var lo = request.MaLo is { } maLo

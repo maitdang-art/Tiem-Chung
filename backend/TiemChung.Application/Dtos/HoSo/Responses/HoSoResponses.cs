@@ -2,7 +2,8 @@ namespace TiemChung.Application.Dtos.HoSo.Responses;
 
 public record HoSoResponse(
     string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh, string QuanHe,
-    string? Cccd, string? DiaChi, string? TienSuBenh, string? DiUng, DateTime NgayTao);
+    string? SoDinhDanh, string? DiaChi, string? TienSuBenh, string? DiUng, DateTime NgayTao,
+    string? HoTenNguoiLienHe = null, string? SdtNguoiLienHe = null);
 
 /// <summary>Một dòng trong sổ tiêm chủng điện tử.</summary>
 public record MuiDaTiemResponse(

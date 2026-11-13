@@ -43,7 +43,7 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
 
     /// <summary>Phiếu dịch vụ 1 vaccine, giữ 1 chỗ của khung giờ.</summary>
     protected async Task<PhieuDangKy> TaoPhieuDichVuAsync(
-        HoSoBenhNhan hoSo, KhungGio khungGio, Vaccine vaccine, string trangThai = TrangThaiPhieu.ChoDuyet,
+        HoSoBenhNhan hoSo, KhungGio khungGio, Vaccine vaccine, string trangThai = TrangThaiPhieu.DaDatLich,
         string trangThaiThanhToan = TrangThaiThanhToanPhieu.ChuaThanhToan)
     {
         var phieu = new PhieuDangKy
@@ -71,7 +71,7 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = dot.MaCoSo, MaDot = dot.MaDot,
-            TongTien = 0, TrangThai = TrangThaiPhieu.DaDuyet,
+            TongTien = 0, TrangThai = TrangThaiPhieu.DaDatLich,
             TrangThaiThanhToan = TrangThaiThanhToanPhieu.MienPhi, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
             DsChiTietPhieuDangKy =
             [

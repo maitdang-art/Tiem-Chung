@@ -24,12 +24,15 @@ internal static class PhieuTaiCoSo
         await query.FirstOrDefaultAsync(p => p.MaPhieu == maPhieu && p.MaCoSo == maCoSo, ct)
         ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký tại cơ sở của bạn.");
 
-    /// <summary>Tìm theo số đơn, SĐT người đặt hoặc họ tên người tiêm.</summary>
+    /// <summary>Tìm theo số đơn, họ tên / số định danh người tiêm, SĐT người đặt hoặc người liên hệ.</summary>
     public static IQueryable<PhieuDangKy> LocTuKhoa(this IQueryable<PhieuDangKy> query, string? tuKhoa)
     {
         if (string.IsNullOrWhiteSpace(tuKhoa)) return query;
         var k = tuKhoa.Trim().ToLower();
-        return query.Where(p => p.SoDon.ToLower().Contains(k) || p.TaiKhoan.SoDienThoai.Contains(k) || p.HoSo.HoTen.ToLower().Contains(k));
+        return query.Where(p => p.SoDon.ToLower().Contains(k) || p.HoSo.HoTen.ToLower().Contains(k)
+                                 || (p.TaiKhoan != null && p.TaiKhoan.SoDienThoai.Contains(k))
+                                 || (p.HoSo.SdtNguoiLienHe != null && p.HoSo.SdtNguoiLienHe.Contains(k))
+                                 || (p.HoSo.SoDinhDanh != null && p.HoSo.SoDinhDanh.Contains(k)));
     }
 
     /// <summary>Khoảng ngày được check-in (cần nạp KhungGio/Dot).</summary>
@@ -41,7 +44,8 @@ internal static class PhieuTaiCoSo
     public static Expression<Func<PhieuDangKy, PhieuTaiCoSoResponse>> ToResponse(IAppDbContext db) => p => new PhieuTaiCoSoResponse(
         p.MaPhieu, p.SoDon, p.MaKhungGio != null ? LoaiChuongTrinh.DichVu : LoaiChuongTrinh.Tcmr,
         p.MaHoSo, p.HoSo.HoTen, p.HoSo.NgaySinh, GioVietNam.TuoiThang(p.HoSo.NgaySinh, GioVietNam.Today), p.HoSo.GioiTinh,
-        p.TaiKhoan.HoTen, p.TaiKhoan.SoDienThoai,
+        p.TaiKhoan != null ? p.TaiKhoan.HoTen : p.HoSo.HoTenNguoiLienHe ?? "",
+        p.TaiKhoan != null ? p.TaiKhoan.SoDienThoai : p.HoSo.SdtNguoiLienHe ?? "",
         p.KhungGio != null ? p.KhungGio.Ngay : p.Dot!.NgayBatDau,
         p.KhungGio != null ? p.KhungGio.Ngay : p.Dot!.NgayKetThuc,
         p.KhungGio != null ? p.KhungGio.GioBatDau : p.Dot!.GioBatDau,

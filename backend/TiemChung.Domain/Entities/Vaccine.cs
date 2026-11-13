@@ -11,6 +11,10 @@ public partial class Vaccine
     public int? DoTuoiTu { get; set; }
     public int? DoTuoiDen { get; set; }
     public int SoMui { get; set; }
+    public string DonViTinh { get; set; } = null!;
+    public int SoLieuMoiDonVi { get; set; }
+    public decimal LieuLuong { get; set; }
+    public string DuongDung { get; set; } = null!;
     public decimal Gia { get; set; }
     public string? ChongChiDinh { get; set; }
     public string? MoTa { get; set; }

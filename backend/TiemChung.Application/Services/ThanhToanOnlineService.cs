@@ -116,27 +116,27 @@ public class ThanhToanOnlineService(
     }
 
     /// <summary>
-    /// Phiếu chuyển DA_THANH_TOAN (trạng thái duyệt giữ nguyên). Nếu tiền về khi phiếu đã hủy hoặc đã được thanh toán
-    /// bằng giao dịch khác thì ghi nhận giao dịch này cần hoàn tiền.
+    /// Phiếu chuyển DA_THANH_TOAN. Nếu tiền về khi phiếu không còn được thanh toán (đã hủy, quá hạn, tạm hoãn, đã tiêm xong…)
+    /// hoặc đã được thanh toán bằng giao dịch khác thì ghi nhận giao dịch này cần hoàn tiền.
     /// </summary>
     private async Task GhiNhanDaThanhToanAsync(string maPhieu, string maThanhToan, DateTime bayGio, CancellationToken ct)
     {
         var capNhatPhieu = await db.PhieuDangKy
-            .Where(p => p.MaPhieu == maPhieu && p.TrangThai != TrangThaiPhieu.DaHuy
+            .Where(p => p.MaPhieu == maPhieu && QuyDinhDatLich.PhieuDuocThanhToanOnline.Contains(p.TrangThai)
                         && p.TrangThaiThanhToan == TrangThaiThanhToanPhieu.ChuaThanhToan)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(p => p.TrangThaiThanhToan, TrangThaiThanhToanPhieu.DaThanhToan)
                 .SetProperty(p => p.NgayCapNhat, bayGio), ct);
         if (capNhatPhieu == 1) return;
 
-        logger.LogWarning("Giao dịch {MaThanhToan} thành công nhưng phiếu {MaPhieu} đã hủy hoặc đã thanh toán – ghi nhận hoàn tiền",
+        logger.LogWarning("Giao dịch {MaThanhToan} thành công nhưng phiếu {MaPhieu} không còn được thanh toán – ghi nhận hoàn tiền",
             maThanhToan, maPhieu);
         await db.ThanhToan.Where(t => t.MaThanhToan == maThanhToan)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(t => t.TrangThai, TrangThaiThanhToan.DaHoanTien)
                 .SetProperty(t => t.SoTienHoan, t => (decimal?)t.SoTien), ct);
         await db.PhieuDangKy
-            .Where(p => p.MaPhieu == maPhieu && p.TrangThai == TrangThaiPhieu.DaHuy
+            .Where(p => p.MaPhieu == maPhieu && !QuyDinhDatLich.PhieuDuocThanhToanOnline.Contains(p.TrangThai)
                         && p.TrangThaiThanhToan == TrangThaiThanhToanPhieu.ChuaThanhToan)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThaiThanhToan, TrangThaiThanhToanPhieu.HoanTien), ct);
     }

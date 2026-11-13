@@ -125,7 +125,9 @@ public class PhieuCuaToiService(
                         .FirstOrDefaultAsync(p => p.MaPhieu == maPhieu && p.MaTaiKhoan == ma, ct)
                     ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký.");
         if (phieu.MaKhungGio is not { } maKhungGioCu || !QuyDinhDatLich.PhieuDuocDoiLich.Contains(phieu.TrangThai))
-            throw new ConflictException("Chỉ đổi lịch được phiếu tiêm dịch vụ chưa được duyệt.");
+            throw new ConflictException("Chỉ đổi lịch được phiếu tiêm dịch vụ chưa đến cơ sở.");
+        if (await db.KhungGio.AnyAsync(k => k.MaKhungGio == maKhungGioCu && k.Ngay <= GioVietNam.Today, ct))
+            throw new ConflictException("Chỉ đổi lịch được trước ngày hẹn. Vui lòng liên hệ cơ sở y tế.");
         if (maKhungGioCu == request.MaKhungGio) throw new BadRequestException("Vui lòng chọn khung giờ khác khung giờ hiện tại.");
 
         var khungGio = await db.KhungGio.Where(k => k.MaKhungGio == request.MaKhungGio)
@@ -154,13 +156,12 @@ public class PhieuCuaToiService(
 
         phieu.MaKhungGio = request.MaKhungGio;
         phieu.MaCoSo = khungGio.MaCoSo;
-        phieu.TrangThai = TrangThaiPhieu.ChoDuyet;
         phieu.LyDo = null;
         phieu.NgayCapNhat = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Người dân đã cập nhật lịch hẹn",
-            $"Phiếu {phieu.SoDon} đổi sang ngày {khungGio.Ngay:dd/MM/yyyy}, đang chờ duyệt lại.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
+        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Người dân đã đổi lịch hẹn",
+            $"Phiếu {phieu.SoDon} đổi sang ngày {khungGio.Ngay:dd/MM/yyyy}.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
     }
 }

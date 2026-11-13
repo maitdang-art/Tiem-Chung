@@ -12,5 +12,6 @@ public record ThongBaoResponse(
     string? MaPhieu, string? MaDot);
 
 /// <summary>Dữ liệu để module khác tạo thông báo.</summary>
+/// <summary>MaNguoiNhan trống (hồ sơ đăng ký tại quầy chưa có tài khoản) thì không gửi.</summary>
 public record TaoThongBaoRequest(
-    string MaNguoiNhan, string TieuDe, string NoiDung, string LoaiThongBao, string? MaPhieu = null, string? MaDot = null);
+    string? MaNguoiNhan, string TieuDe, string NoiDung, string LoaiThongBao, string? MaPhieu = null, string? MaDot = null);

@@ -13,6 +13,9 @@ public interface IHoSoService
     Task CapNhatAsync(string maHoSo, LuuHoSoRequest request, CancellationToken ct = default);
     Task XoaAsync(string maHoSo, CancellationToken ct = default);
 
+    /// <summary>Nhận hồ sơ đã tạo tại quầy (chưa có tài khoản) về tài khoản hiện tại – giữ nguyên toàn bộ sổ tiêm.</summary>
+    Task<string> LienKetAsync(LienKetHoSoRequest request, CancellationToken ct = default);
+
     /// <summary>Sổ tiêm chủng điện tử: các mũi đã tiêm, mới nhất trước.</summary>
     Task<List<MuiDaTiemResponse>> SoTiemAsync(string maHoSo, CancellationToken ct = default);
 

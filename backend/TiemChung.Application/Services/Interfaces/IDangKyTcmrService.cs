@@ -14,6 +14,13 @@ public interface IDangKyTcmrService
 
     Task<KetQuaDangKyTcmrResponse> DangKyAsync(string maDot, DangKyDotRequest request, CancellationToken ct = default);
 
+    /// <summary>
+    /// Tạo phiếu TCMR cho một hồ sơ (dùng chung cho người dân đăng ký online và lễ tân đăng ký tại quầy).
+    /// <paramref name="maNguoiTiepNhan"/> có giá trị = đăng ký tại quầy: phiếu vào thẳng CHO_KHAM.
+    /// </summary>
+    Task<KetQuaDangKyTcmrResponse> TaoPhieuAsync(
+        string maDot, string maHoSo, List<string> dsMaVaccine, string? maNguoiTiepNhan, CancellationToken ct = default);
+
     /// <summary>Hủy phiếu TCMR của tôi trước ngày diễn ra đợt.</summary>
     Task HuyAsync(string maPhieu, HuyDangKyRequest request, CancellationToken ct = default);
 }

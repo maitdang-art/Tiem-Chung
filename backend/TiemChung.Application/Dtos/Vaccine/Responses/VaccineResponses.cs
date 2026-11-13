@@ -14,4 +14,5 @@ public record VaccineChiTietResponse(
     string MaVaccine, string TenVaccine, string MaHang, string TenHang, string? QuocGiaHang, string MaChuongTrinh,
     string TenChuongTrinh, string LoaiChuongTrinh, string? NguonGoc, int? DoTuoiTu, int? DoTuoiDen, int SoMui, decimal Gia,
     string? ChongChiDinh, string? MoTa, string? HinhAnh, bool TrangThai,
-    List<NhomBenhTomTatResponse> DsNhomBenh, List<PhacDoResponse> DsPhacDo);
+    List<NhomBenhTomTatResponse> DsNhomBenh, List<PhacDoResponse> DsPhacDo,
+    string DonViTinh, int SoLieuMoiDonVi, decimal LieuLuong, string DuongDung);

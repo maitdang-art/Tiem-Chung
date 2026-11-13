@@ -1,3 +1,4 @@
+using TiemChung.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Exceptions;
 using TiemChung.Application.Common.Utilities;
@@ -92,5 +93,81 @@ public class HoSoServiceTests : ServiceTestBase
         var lich = await _service.LichDeXuatAsync(TimHoSo("Trần Gia An").MaHoSo);
 
         Assert.Contains(lich, m => m.TenVaccine.StartsWith("Vắc xin 5 trong 1") && m.MuiThu == 1 && m.TrangThai == "DEN_HAN");
+    }
+
+    /// <summary>Hồ sơ lễ tân tạo tại quầy (chưa có tài khoản) kèm một phiếu tại quầy.</summary>
+    private async Task<HoSoBenhNhan> TaoHoSoTaiQuayAsync(string sdtLienHe, string? soDinhDanh = null)
+    {
+        var hoSo = new HoSoBenhNhan
+        {
+            HoTen = "Bé tại quầy", NgaySinh = new DateOnly(2024, 5, 1), GioiTinh = GioiTinh.Nam, QuanHe = QuanHe.Khac,
+            SoDinhDanh = soDinhDanh, HoTenNguoiLienHe = "Mẹ bé", SdtNguoiLienHe = sdtLienHe,
+            MaLienKet = $"LK{Random.Shared.Next(100_000, 999_999)}", NgayTao = DateTime.UtcNow,
+        };
+        Db.HoSoBenhNhan.Add(hoSo);
+        await Db.SaveChangesAsync();
+        Db.ChangeTracker.Clear();
+        return hoSo;
+    }
+
+    private static string SoDinhDanhMoi() => $"0480{Random.Shared.Next(10_000_000, 99_999_999)}";
+
+    [Fact]
+    public async Task LienKet_SoDinhDanhNgaySinhVaSdtKhop_NhanHoSo()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        var soDinhDanh = SoDinhDanhMoi();
+        var hoSo = await TaoHoSoTaiQuayAsync(tk.SoDienThoai, soDinhDanh);
+        DangNhap(tk);
+
+        var ma = await _service.LienKetAsync(new LienKetHoSoRequest(soDinhDanh, null, hoSo.NgaySinh, QuanHe.Con));
+
+        Assert.Equal(hoSo.MaHoSo, ma);
+        Assert.StartsWith("HS-", ma);
+        var sau = await Db.HoSoBenhNhan.AsNoTracking().FirstAsync(h => h.MaHoSo == ma);
+        Assert.Equal(tk.MaTaiKhoan, sau.MaTaiKhoan);
+        Assert.Equal(QuanHe.Con, sau.QuanHe);
+        Assert.Null(sau.MaLienKet);
+        Assert.Contains(await _service.LayCuaToiAsync(), h => h.MaHoSo == ma);
+    }
+
+    [Fact]
+    public async Task LienKet_SaiNgaySinh_Bao404()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        var soDinhDanh = SoDinhDanhMoi();
+        var hoSo = await TaoHoSoTaiQuayAsync(tk.SoDienThoai, soDinhDanh);
+        DangNhap(tk);
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            _service.LienKetAsync(new LienKetHoSoRequest(soDinhDanh, null, hoSo.NgaySinh.AddDays(1), QuanHe.Con)));
+    }
+
+    [Fact]
+    public async Task LienKet_SdtKhac_CanMaLienKet()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        var soDinhDanh = SoDinhDanhMoi();
+        var hoSo = await TaoHoSoTaiQuayAsync("0999999999", soDinhDanh);
+        DangNhap(tk);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            _service.LienKetAsync(new LienKetHoSoRequest(soDinhDanh, null, hoSo.NgaySinh, QuanHe.Con)));
+        var ma = await _service.LienKetAsync(new LienKetHoSoRequest(null, hoSo.MaLienKet, hoSo.NgaySinh, QuanHe.Con));
+
+        Assert.Equal(hoSo.MaHoSo, ma);
+    }
+
+    [Fact]
+    public async Task Tao_TrungSoDinhDanhHoSoTaiQuay_HuongDanLienKet()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        var soDinhDanh = SoDinhDanhMoi();
+        await TaoHoSoTaiQuayAsync(tk.SoDienThoai, soDinhDanh);
+        DangNhap(tk);
+
+        var loi = await Assert.ThrowsAsync<ConflictException>(() => _service.TaoAsync(new LuuHoSoRequest(
+            "Bé tại quầy", new DateOnly(2024, 5, 1), GioiTinh.Nam, QuanHe.Con, soDinhDanh, null, null, null)));
+        Assert.Contains("Liên kết hồ sơ", loi.Message);
     }
 }

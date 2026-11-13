@@ -69,19 +69,18 @@ public static class NguonCap
 
 public static class TrangThaiPhieu
 {
-    public const string ChoDuyet = "CHO_DUYET";
-    /// <summary>Lễ tân yêu cầu người dân bổ sung/đổi lịch hẹn; người dân cập nhật xong thì phiếu về CHO_DUYET.</summary>
-    public const string YeuCauBoSung = "YEU_CAU_BO_SUNG";
-    public const string DaDuyet = "DA_DUYET";
-    public const string TuChoi = "TU_CHOI";
-    public const string ChoKham = "CHO_KHAM";      // đã check-in
+    /// <summary>Đã có lịch hẹn (đặt online / đăng ký đợt TCMR), chờ người dân đến – không cần duyệt.</summary>
+    public const string DaDatLich = "DA_DAT_LICH";
+    public const string ChoKham = "CHO_KHAM";      // đã đến quầy: check-in hoặc đăng ký tại quầy
     public const string ChoTiem = "CHO_TIEM";      // khám xong, có ít nhất 1 mũi được chỉ định
     public const string TamHoan = "TAM_HOAN";      // khám xong, không mũi nào tiêm được
     public const string HoanThanh = "HOAN_THANH";
     public const string DaHuy = "DA_HUY";
+    /// <summary>Quá ngày hẹn (hoặc đợt đã kết thúc) mà người dân không đến – hệ thống tự chuyển hằng ngày.</summary>
+    public const string QuaHan = "QUA_HAN";
 
     /// <summary>Phiếu còn giữ chỗ (tính vào số lượng đã đặt của khung giờ/đợt).</summary>
-    public static readonly string[] ConHieuLuc = [ChoDuyet, YeuCauBoSung, DaDuyet, ChoKham, ChoTiem, HoanThanh];
+    public static readonly string[] ConHieuLuc = [DaDatLich, ChoKham, ChoTiem, HoanThanh];
 }
 
 public static class TrangThaiThanhToanPhieu
@@ -129,7 +128,36 @@ public static class KetLuanKham
 
 public static class ViTriTiem
 {
-    public static readonly string[] TatCa = ["BAP_TAY_TRAI", "BAP_TAY_PHAI", "DUI_TRAI", "DUI_PHAI", "UONG"];
+    public const string Uong = "UONG";
+    public static readonly string[] TatCa = ["BAP_TAY_TRAI", "BAP_TAY_PHAI", "DUI_TRAI", "DUI_PHAI", Uong];
+
+    /// <summary>Vị trí phải khớp đường dùng: vaccine uống chỉ chọn "Uống", vaccine tiêm không được chọn "Uống".</summary>
+    public static bool KhopDuongDung(string viTri, string duongDung) => (viTri == Uong) == (duongDung == DuongDung.Uong);
+}
+
+/// <summary>Vaccine.duongDung – đường đưa vaccine vào cơ thể.</summary>
+public static class DuongDung
+{
+    public const string TiemBap = "TIEM_BAP";
+    public const string TiemDuoiDa = "TIEM_DUOI_DA";
+    public const string TiemTrongDa = "TIEM_TRONG_DA";
+    public const string Uong = "UONG";
+    public static readonly string[] TatCa = [TiemBap, TiemDuoiDa, TiemTrongDa, Uong];
+}
+
+/// <summary>Đơn vị đóng gói của vaccine / lô vaccine.</summary>
+public static class DonViTinh
+{
+    public const string Lo = "LO";
+    public const string BomTiem = "BOM_TIEM";
+    public const string Ong = "ONG";
+    public const string Tuyp = "TUYP";
+    public static readonly string[] TatCa = [Lo, BomTiem, Ong, Tuyp];
+
+    public static string Ten(string donVi) => donVi switch
+    {
+        Lo => "lọ", BomTiem => "bơm tiêm", Ong => "ống", Tuyp => "tuýp", _ => donVi,
+    };
 }
 
 public static class TrangThaiLichSu

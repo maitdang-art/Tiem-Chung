@@ -71,7 +71,7 @@ public class DangKyTcmrServiceTests : TcmrTestBase
         Assert.Null(phieu.MaKhungGio);
         Assert.Equal(dot.MaCoSo, phieu.MaCoSo);
         Assert.Equal(0, phieu.TongTien);
-        Assert.Equal(TrangThaiPhieu.DaDuyet, phieu.TrangThai);
+        Assert.Equal(TrangThaiPhieu.DaDatLich, phieu.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.MienPhi, phieu.TrangThaiThanhToan);
         Assert.StartsWith("PDK-MR-", phieu.MaPhieu);
         Assert.Equal(phieu.MaPhieu, phieu.SoDon);

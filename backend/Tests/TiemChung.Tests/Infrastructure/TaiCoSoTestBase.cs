@@ -21,7 +21,8 @@ public abstract class TaiCoSoTestBase(TestDatabase database) : ServiceTestBase(d
     protected ThongBaoService TaoThongBaoService() => new(Db, CurrentUser, Realtime);
 
     /// <summary>Vaccine riêng của test, phác đồ 2 mũi cách nhau 30 ngày, không giới hạn tuổi (trừ khi truyền).</summary>
-    protected async Task<Vaccine> TaoVaccineAsync(bool tcmr = false, decimal gia = 500_000, int? doTuoiTu = null)
+    protected async Task<Vaccine> TaoVaccineAsync(
+        bool tcmr = false, decimal gia = 500_000, int? doTuoiTu = null, string duongDung = DuongDung.TiemBap)
     {
         var loai = tcmr ? LoaiChuongTrinh.Tcmr : LoaiChuongTrinh.DichVu;
         var mau = await Db.Vaccine.AsNoTracking().FirstAsync(v => v.ChuongTrinh.LoaiChuongTrinh == loai);
@@ -29,6 +30,7 @@ public abstract class TaiCoSoTestBase(TestDatabase database) : ServiceTestBase(d
         {
             MaHang = mau.MaHang, MaChuongTrinh = mau.MaChuongTrinh, TenVaccine = $"Vaccine test {Guid.NewGuid():N}",
             SoMui = 2, Gia = tcmr ? 0 : gia, DoTuoiTu = doTuoiTu, TrangThai = true,
+            DonViTinh = DonViTinh.BomTiem, SoLieuMoiDonVi = 1, LieuLuong = 0.5m, DuongDung = duongDung,
         };
         Db.Vaccine.Add(vaccine);
         Db.PhacDoTiem.AddRange(
@@ -46,7 +48,7 @@ public abstract class TaiCoSoTestBase(TestDatabase database) : ServiceTestBase(d
         {
             MaVaccine = vaccine.MaVaccine, MaCoSo = maCoSo ?? CoSoHaiChau, SoLo = $"LO{Random.Shared.Next(100_000, 999_999)}",
             HanSuDung = hanSuDung, NgayNhap = GioVietNam.Today.AddDays(-5), NguonCap = nguonCap, SoLuongNhap = 50,
-            SoLuongTon = soLuongTon, SoLieuMoiLo = 1,
+            SoLuongTon = soLuongTon, DonViTinh = DonViTinh.BomTiem, SoLieuMoiDonVi = 1, SoLieuHuy = 0,
         };
         Db.LoVaccine.Add(lo);
         await Db.SaveChangesAsync();
@@ -56,7 +58,7 @@ public abstract class TaiCoSoTestBase(TestDatabase database) : ServiceTestBase(d
 
     /// <summary>Phiếu dịch vụ của một người dân mới, gắn khung giờ riêng (đã đặt 1 chỗ) tại cơ sở.</summary>
     protected async Task<PhieuDangKy> TaoPhieuDichVuAsync(
-        Vaccine[] vaccine, string trangThai = TrangThaiPhieu.ChoDuyet, string trangThaiChiTiet = TrangThaiChiTiet.ChoTiem,
+        Vaccine[] vaccine, string trangThai = TrangThaiPhieu.DaDatLich, string trangThaiChiTiet = TrangThaiChiTiet.ChoTiem,
         bool daThanhToan = false, DateOnly? ngay = null, string? maCoSo = null)
     {
         var coSo = maCoSo ?? CoSoHaiChau;
@@ -72,9 +74,9 @@ public abstract class TaiCoSoTestBase(TestDatabase database) : ServiceTestBase(d
         return phieu;
     }
 
-    /// <summary>Phiếu TCMR (miễn phí, đã duyệt sẵn) gắn một đợt tiêm đang diễn ra hôm nay tại cơ sở.</summary>
+    /// <summary>Phiếu TCMR (miễn phí, đã đặt lịch) gắn một đợt tiêm đang diễn ra hôm nay tại cơ sở.</summary>
     protected async Task<PhieuDangKy> TaoPhieuTcmrAsync(
-        Vaccine[] vaccine, string trangThai = TrangThaiPhieu.DaDuyet, string trangThaiChiTiet = TrangThaiChiTiet.ChoTiem,
+        Vaccine[] vaccine, string trangThai = TrangThaiPhieu.DaDatLich, string trangThaiChiTiet = TrangThaiChiTiet.ChoTiem,
         string? maCoSo = null)
     {
         var coSo = maCoSo ?? CoSoHaiChau;

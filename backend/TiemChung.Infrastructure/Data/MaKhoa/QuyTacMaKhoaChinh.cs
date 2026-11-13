@@ -48,8 +48,11 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
         // ND-00005 (người dân) / NV-00003 (nhân viên, quản trị) – người dân và nhân viên không đổi qua lại được
         TaiKhoan x => await DemAsync(Cha(e, nameof(TaiKhoan.MaVaiTro)) == "ND" ? "ND" : "NV", 5),
 
-        // ND-00005-H02: hồ sơ thứ 2 của tài khoản ND-00005
-        HoSoBenhNhan => await DemAsync($"{Cha(e, nameof(HoSoBenhNhan.MaTaiKhoan))}-H", 2, noi: ""),
+        // ND-00005-H02: hồ sơ thứ 2 của tài khoản ND-00005.
+        // HS-261114-0003: hồ sơ thứ 3 lễ tân tạo tại quầy ngày 14/11/2026 (chưa có tài khoản; giữ nguyên mã khi liên kết sau này)
+        HoSoBenhNhan x => x.MaTaiKhoan is null && x.TaiKhoan is null
+            ? await DemAsync($"HS-{Ngay(x.NgayTao)}", 4)
+            : await DemAsync($"{Cha(e, nameof(HoSoBenhNhan.MaTaiKhoan))}-H", 2, noi: ""),
 
         // DV-6T1-SAN-01: chương trình – loại (bệnh phòng) – hãng – STT
         Vaccine => await DemAsync(

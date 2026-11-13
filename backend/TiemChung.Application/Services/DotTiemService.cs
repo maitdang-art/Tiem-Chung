@@ -12,7 +12,8 @@ using TiemChung.Domain.Entities;
 
 namespace TiemChung.Application.Services;
 
-public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBaoService thongBaoService) : IDotTiemService
+public class DotTiemService(
+    IAppDbContext db, ICurrentUser currentUser, IThongBaoService thongBaoService, IPhieuQuaHanService phieuQuaHan) : IDotTiemService
 {
     public Task<BasePaginationResponse<DotTiemResponse>> LayDanhSachAsync(DotTiemQuery query, CancellationToken ct = default)
     {
@@ -106,6 +107,8 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         dot.TrangThai = moi;
         if (moi == TrangThaiDot.DaHuy) HuyPhieu(phieu, $"Đợt tiêm bị hủy: {lyDo}");
         await db.SaveChangesAsync(ct);
+        // Kết thúc đợt: lịch hẹn chưa đến chuyển QUA_HAN (không còn chặn đăng ký vaccine cùng bệnh ở nơi khác)
+        if (moi == TrangThaiDot.DaKetThuc) await phieuQuaHan.DongPhieuQuaHanAsync(maDot, ct);
 
         if (NoiDungThongBao(dot, cu, moi, lyDo) is not { } thongBao || phieu.Count == 0) return;
         await thongBaoService.TaoNhieuAsync(phieu.Select(p => new TaoThongBaoRequest(
@@ -124,12 +127,13 @@ public class DotTiemService(IAppDbContext db, ICurrentUser currentUser, IThongBa
         {
             var tuKhoa = query.Filter.Trim().ToLower();
             q = q.Where(p => p.HoSo.HoTen.ToLower().Contains(tuKhoa) || p.SoDon.ToLower().Contains(tuKhoa)
-                             || p.TaiKhoan.SoDienThoai.Contains(tuKhoa));
+                             || (p.TaiKhoan != null && p.TaiKhoan.SoDienThoai.Contains(tuKhoa))
+                             || (p.HoSo.SdtNguoiLienHe != null && p.HoSo.SdtNguoiLienHe.Contains(tuKhoa)));
         }
         return await q.OrderBy(p => p.NgayTao)
             .Select(p => new DangKyDotResponse(
-                p.MaPhieu, p.SoDon, p.MaHoSo, p.HoSo.HoTen, p.HoSo.NgaySinh, p.HoSo.GioiTinh, p.TaiKhoan.HoTen,
-                p.TaiKhoan.SoDienThoai, p.TrangThai, p.LyDo, p.NgayTao,
+                p.MaPhieu, p.SoDon, p.MaHoSo, p.HoSo.HoTen, p.HoSo.NgaySinh, p.HoSo.GioiTinh, p.TaiKhoan != null ? p.TaiKhoan.HoTen : p.HoSo.HoTenNguoiLienHe ?? "",
+                p.TaiKhoan != null ? p.TaiKhoan.SoDienThoai : p.HoSo.SdtNguoiLienHe ?? "", p.TrangThai, p.LyDo, p.NgayTao,
                 p.DsChiTietPhieuDangKy.OrderBy(c => c.Vaccine.TenVaccine)
                     .Select(c => new MuiDangKyResponse(c.MaVaccine, c.Vaccine.TenVaccine, c.MuiThu, c.TrangThai)).ToList()))
             .ToPageAsync(query, ct);

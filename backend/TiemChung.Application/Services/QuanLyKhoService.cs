@@ -12,7 +12,7 @@ using TiemChung.Domain.Entities;
 
 namespace TiemChung.Application.Services;
 
-public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
+public class QuanLyKhoService(IAppDbContext db, ICurrentUser currentUser) : IQuanLyKhoService
 {
     public Task<BasePaginationResponse<LoVaccineResponse>> LayDanhSachAsync(KhoVaccineQuery query, CancellationToken ct = default)
     {
@@ -32,24 +32,59 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
             .ToPageAsync(query, ct);
     }
 
+    public async Task<TraCuuSoLoResponse?> TraCuuSoLoAsync(string maVaccine, string soLo, string? maCoSo, CancellationToken ct = default)
+    {
+        var dsLo = await db.LoVaccine.Where(l => l.MaVaccine == maVaccine && l.SoLo == soLo.Trim())
+            .Select(l => new { l.MaLo, l.MaCoSo, l.NgaySanXuat, l.HanSuDung, l.DonViTinh, l.SoLieuMoiDonVi, l.SoLuongTon })
+            .ToListAsync(ct);
+        if (dsLo.Count == 0) return null;
+        var taiCoSo = dsLo.FirstOrDefault(l => l.MaCoSo == maCoSo);
+        var mau = taiCoSo ?? dsLo[0];
+        return new TraCuuSoLoResponse(mau.NgaySanXuat, mau.HanSuDung, mau.DonViTinh, mau.SoLieuMoiDonVi, taiCoSo?.MaLo, taiCoSo?.SoLuongTon);
+    }
+
     public async Task<string> NhapLoAsync(NhapLoRequest request, CancellationToken ct = default)
     {
-        if (!await db.Vaccine.AnyAsync(v => v.MaVaccine == request.MaVaccine, ct))
-            throw new BadRequestException("Vaccine không tồn tại.");
+        var vaccine = await db.Vaccine.Where(v => v.MaVaccine == request.MaVaccine)
+                          .Select(v => new { v.DonViTinh, v.SoLieuMoiDonVi, v.ChuongTrinh.LoaiChuongTrinh })
+                          .FirstOrDefaultAsync(ct)
+                      ?? throw new BadRequestException("Vaccine không tồn tại.");
         if (!await db.CoSoYTe.AnyAsync(c => c.MaCoSo == request.MaCoSo, ct))
             throw new BadRequestException("Cơ sở y tế không tồn tại.");
         if (request.HanSuDung <= GioVietNam.Today) throw new BadRequestException("Lô vaccine đã hết hạn sử dụng.");
         var ngayNhap = request.NgayNhap ?? GioVietNam.Today;
         if (ngayNhap > GioVietNam.Today) throw new BadRequestException("Ngày nhập không được ở tương lai.");
         KiemTraNgaySanXuat(request.NgaySanXuat, request.HanSuDung);
+
         var soLo = request.SoLo.Trim();
-        await KiemTraTrungSoLoAsync(null, request.MaVaccine, request.MaCoSo, soLo, ct);
+        var donViTinh = request.DonViTinh ?? vaccine.DonViTinh;
+        var soLieuMoiDonVi = request.SoLieuMoiDonVi ?? vaccine.SoLieuMoiDonVi;
+        var soLieu = request.SoDonVi * soLieuMoiDonVi;
+        await KiemTraCungLoSanXuatAsync(null, request.MaVaccine, soLo, request.NgaySanXuat, request.HanSuDung, ct);
+
+        // Cùng lô về thêm tại cùng cơ sở: cộng dồn vào lô đã có
+        var loCu = await db.LoVaccine.FirstOrDefaultAsync(
+            l => l.MaVaccine == request.MaVaccine && l.MaCoSo == request.MaCoSo && l.SoLo == soLo, ct);
+        if (loCu is not null)
+        {
+            if (!request.CongDon)
+                throw new ConflictException(
+                    $"Số lô {soLo} đã có tại cơ sở (còn {loCu.SoLuongTon} liều). Chọn cộng thêm vào lô đã có để nhập bổ sung.");
+            if (loCu.DonViTinh != donViTinh || loCu.SoLieuMoiDonVi != soLieuMoiDonVi)
+                throw new BadRequestException("Cùng một lô sản xuất phải cùng quy cách đóng gói với lần nhập trước.");
+            loCu.SoLuongNhap += soLieu;
+            loCu.SoLuongTon += soLieu;
+            await db.SaveChangesAsync(ct);
+            return loCu.MaLo;
+        }
 
         var lo = new LoVaccine
         {
             MaVaccine = request.MaVaccine, MaCoSo = request.MaCoSo, SoLo = soLo, NgaySanXuat = request.NgaySanXuat,
-            HanSuDung = request.HanSuDung, NgayNhap = ngayNhap, NguonCap = request.NguonCap, SoLuongNhap = request.SoLuongNhap,
-            SoLuongTon = request.SoLuongNhap, QuyCachDongGoi = request.QuyCachDongGoi?.Trim(), SoLieuMoiLo = request.SoLieuMoiLo,
+            HanSuDung = request.HanSuDung, NgayNhap = ngayNhap,
+            // Vaccine TCMR do Nhà nước cấp phát; vaccine dịch vụ do cơ sở mua
+            NguonCap = vaccine.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr ? NguonCap.NhaNuocCap : NguonCap.Mua,
+            SoLuongNhap = soLieu, SoLuongTon = soLieu, DonViTinh = donViTinh, SoLieuMoiDonVi = soLieuMoiDonVi, SoLieuHuy = 0,
         };
         db.LoVaccine.Add(lo);
         await db.SaveChangesAsync(ct);
@@ -59,28 +94,40 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
     public async Task CapNhatAsync(string maLo, CapNhatLoRequest request, CancellationToken ct = default)
     {
         var lo = await TimAsync(maLo, ct);
-        if (request.SoLuongTon > request.SoLuongNhap)
-            throw new BadRequestException("Số lượng tồn không được lớn hơn số lượng nhập.");
+        if (request.NgayNhap > GioVietNam.Today) throw new BadRequestException("Ngày nhập không được ở tương lai.");
         KiemTraNgaySanXuat(request.NgaySanXuat, request.HanSuDung);
-        var soLo = request.SoLo.Trim();
-        await KiemTraTrungSoLoAsync(maLo, lo.MaVaccine, lo.MaCoSo, soLo, ct);
+        await KiemTraCungLoSanXuatAsync(maLo, lo.MaVaccine, lo.SoLo, request.NgaySanXuat, request.HanSuDung, ct);
 
-        lo.SoLo = soLo;
         lo.NgaySanXuat = request.NgaySanXuat;
         lo.HanSuDung = request.HanSuDung;
-        lo.NguonCap = request.NguonCap;
-        lo.SoLuongNhap = request.SoLuongNhap;
-        lo.SoLuongTon = request.SoLuongTon;
-        lo.QuyCachDongGoi = request.QuyCachDongGoi?.Trim();
-        lo.SoLieuMoiLo = request.SoLieuMoiLo;
+        lo.NgayNhap = request.NgayNhap;
         await db.SaveChangesAsync(ct);
+    }
+
+    public async Task BaoHuyLieuAsync(string maLo, BaoHuyLieuRequest request, CancellationToken ct = default)
+    {
+        var lo = await TimAsync(maLo, ct);
+        var nguoiBao = currentUser.Id;
+        var tenNguoiBao = await db.TaiKhoan.Where(t => t.MaTaiKhoan == nguoiBao).Select(t => t.HoTen).FirstAsync(ct);
+        var dong = $"{GioVietNam.Today:dd/MM/yyyy}: hủy {request.SoLieu} liều – {request.LyDo.Trim().TrimEnd('.')} ({tenNguoiBao})";
+        // UPDATE có điều kiện: không để tồn âm khi cùng lúc có người tiêm bằng lô này
+        var daTru = await db.LoVaccine.Where(l => l.MaLo == maLo && l.SoLuongTon >= request.SoLieu)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(l => l.SoLuongTon, l => l.SoLuongTon - request.SoLieu)
+                .SetProperty(l => l.SoLieuHuy, l => l.SoLieuHuy + request.SoLieu)
+                .SetProperty(l => l.LyDoHuy, l => l.LyDoHuy == null ? dong : l.LyDoHuy + "\n" + dong), ct);
+        if (daTru == 0) throw new ConflictException($"Lô chỉ còn {lo.SoLuongTon} liều, không thể hủy {request.SoLieu} liều.");
+        // Đồng bộ bản ghi đang theo dõi với dữ liệu vừa cập nhật trực tiếp trong CSDL
+        lo.SoLuongTon -= request.SoLieu;
+        lo.SoLieuHuy += request.SoLieu;
+        lo.LyDoHuy = lo.LyDoHuy is null ? dong : lo.LyDoHuy + "\n" + dong;
     }
 
     public async Task XoaAsync(string maLo, CancellationToken ct = default)
     {
         var lo = await TimAsync(maLo, ct);
         if (lo.SoLuongTon != lo.SoLuongNhap || await db.LichSuTiem.AnyAsync(l => l.MaLo == maLo, ct))
-            throw new ConflictException("Lô đã xuất dùng nên không thể xóa. Hãy điều chỉnh số lượng tồn.");
+            throw new ConflictException("Lô đã xuất dùng hoặc đã báo hủy liều nên không thể xóa.");
         db.LoVaccine.Remove(lo);
         await db.SaveChangesAsync(ct);
     }
@@ -120,10 +167,21 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
         await db.LoVaccine.FirstOrDefaultAsync(l => l.MaLo == maLo, ct)
         ?? throw new NotFoundException("Không tìm thấy lô vaccine.");
 
-    private async Task KiemTraTrungSoLoAsync(string? maLo, string maVaccine, string maCoSo, string soLo, CancellationToken ct)
+    /// <summary>
+    /// Một số lô = một mẻ sản xuất của nhà sản xuất, có thể phân phối cho nhiều cơ sở,
+    /// nên mọi bản ghi cùng vaccine + số lô phải cùng ngày sản xuất và hạn dùng.
+    /// </summary>
+    private async Task KiemTraCungLoSanXuatAsync(
+        string? boQuaMaLo, string maVaccine, string soLo, DateOnly? ngaySanXuat, DateOnly hanSuDung, CancellationToken ct)
     {
-        if (await db.LoVaccine.AnyAsync(l => l.MaLo != maLo && l.MaVaccine == maVaccine && l.MaCoSo == maCoSo && l.SoLo == soLo, ct))
-            throw new ConflictException("Số lô này đã được nhập cho vaccine tại cơ sở.");
+        var khac = await db.LoVaccine.Where(l => l.MaLo != boQuaMaLo && l.MaVaccine == maVaccine && l.SoLo == soLo)
+            .Select(l => new { l.NgaySanXuat, l.HanSuDung, l.CoSo.TenCoSo }).FirstOrDefaultAsync(ct);
+        if (khac is null) return;
+        if (khac.HanSuDung != hanSuDung || (khac.NgaySanXuat is not null && ngaySanXuat is not null && khac.NgaySanXuat != ngaySanXuat))
+            throw new BadRequestException(
+                $"Số lô {soLo} đã có tại {khac.TenCoSo} với hạn dùng {khac.HanSuDung:dd/MM/yyyy}"
+                + (khac.NgaySanXuat is { } nsx ? $", ngày sản xuất {nsx:dd/MM/yyyy}" : "")
+                + ". Cùng một lô phải cùng ngày sản xuất và hạn dùng – vui lòng kiểm tra lại.");
     }
 
     private static void KiemTraNgaySanXuat(DateOnly? ngaySanXuat, DateOnly hanSuDung)
@@ -144,7 +202,7 @@ public class QuanLyKhoService(IAppDbContext db) : IQuanLyKhoService
         var nguong = homNay.AddDays(CanhBaoKho.SoNgaySapHetHan);
         return l => new LoVaccineResponse(
             l.MaLo, l.MaVaccine, l.Vaccine.TenVaccine, l.MaCoSo, l.CoSo.TenCoSo, l.SoLo, l.NgaySanXuat, l.HanSuDung, l.NgayNhap,
-            l.NguonCap, l.SoLuongNhap, l.SoLuongTon, l.QuyCachDongGoi, l.SoLieuMoiLo,
+            l.NguonCap, l.SoLuongNhap, l.SoLuongTon, l.DonViTinh, l.SoLieuMoiDonVi, l.SoLieuHuy, l.LyDoHuy,
             l.HanSuDung < homNay, l.HanSuDung >= homNay && l.HanSuDung <= nguong, l.DsLichSuTiem.Any());
     }
 }

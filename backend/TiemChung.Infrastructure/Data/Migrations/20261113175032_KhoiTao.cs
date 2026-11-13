@@ -133,6 +133,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     doTuoiTu = table.Column<int>(type: "integer", nullable: true),
                     doTuoiDen = table.Column<int>(type: "integer", nullable: true),
                     soMui = table.Column<int>(type: "integer", nullable: false),
+                    donViTinh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    soLieuMoiDonVi = table.Column<int>(type: "integer", nullable: false),
+                    lieuLuong = table.Column<decimal>(type: "numeric(4,2)", precision: 4, scale: 2, nullable: false),
+                    duongDung = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     gia = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     chongChiDinh = table.Column<string>(type: "text", nullable: true),
                     moTa = table.Column<string>(type: "text", nullable: true),
@@ -232,8 +236,10 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     nguonCap = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                     soLuongNhap = table.Column<int>(type: "integer", nullable: false),
                     soLuongTon = table.Column<int>(type: "integer", nullable: false),
-                    quyCachDongGoi = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    soLieuMoiLo = table.Column<int>(type: "integer", nullable: false)
+                    donViTinh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    soLieuMoiDonVi = table.Column<int>(type: "integer", nullable: false),
+                    soLieuHuy = table.Column<int>(type: "integer", nullable: false),
+                    lyDoHuy = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -368,16 +374,19 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 columns: table => new
                 {
                     maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     hoTen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     ngaySinh = table.Column<DateOnly>(type: "date", nullable: false),
                     gioiTinh = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                    cccd = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true),
+                    soDinhDanh = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true),
+                    hoTenNguoiLienHe = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    sdtNguoiLienHe = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: true),
                     quanHe = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     diaChi = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     tienSuBenh = table.Column<string>(type: "text", nullable: true),
                     diUng = table.Column<string>(type: "text", nullable: true),
-                    ngayTao = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    ngayTao = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    maLienKet = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -583,12 +592,12 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 columns: table => new
                 {
                     maPhieu = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     maKhungGio = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    maNguoiDuyet = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    maNguoiTiepNhan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     soDon = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     tongTien = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
                     trangThai = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
@@ -626,8 +635,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         principalColumn: "maKhungGio",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_PhieuDangKy_TaiKhoan_maNguoiDuyet",
-                        column: x => x.maNguoiDuyet,
+                        name: "FK_PhieuDangKy_TaiKhoan_maNguoiTiepNhan",
+                        column: x => x.maNguoiTiepNhan,
                         principalTable: "TaiKhoan",
                         principalColumn: "maTaiKhoan",
                         onDelete: ReferentialAction.Restrict);
@@ -1033,9 +1042,23 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_HoSoBenhNhan_maLienKet",
+                table: "HoSoBenhNhan",
+                column: "maLienKet",
+                unique: true,
+                filter: "\"maLienKet\" IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_HoSoBenhNhan_maTaiKhoan",
                 table: "HoSoBenhNhan",
                 column: "maTaiKhoan");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HoSoBenhNhan_soDinhDanh",
+                table: "HoSoBenhNhan",
+                column: "soDinhDanh",
+                unique: true,
+                filter: "\"soDinhDanh\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_KetQuaGoiYLich_maCuocTroChuyen",
@@ -1114,9 +1137,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maCoSo");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LoVaccine_maVaccine",
+                name: "IX_LoVaccine_maVaccine_soLo",
                 table: "LoVaccine",
-                column: "maVaccine");
+                columns: new[] { "maVaccine", "soLo" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_PhacDoTiem_maVaccine",
@@ -1144,9 +1167,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maKhungGio");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PhieuDangKy_maNguoiDuyet",
+                name: "IX_PhieuDangKy_maNguoiTiepNhan",
                 table: "PhieuDangKy",
-                column: "maNguoiDuyet");
+                column: "maNguoiTiepNhan");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PhieuDangKy_maTaiKhoan",

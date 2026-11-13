@@ -16,6 +16,11 @@ public class KhoVaccineQuery : BaseQuery
     public bool? HetHang { get; set; }
 }
 
+/// <summary>
+/// Nhập lô: nhập số đơn vị (lọ / bơm tiêm…), hệ thống quy ra liều = số đơn vị × số liều mỗi đơn vị.
+/// Đơn vị và số liều mỗi đơn vị bỏ trống = lấy mặc định của vaccine. Nguồn cấp tự xác định theo chương trình của vaccine.
+/// Số lô đã có tại cơ sở thì phải bật CongDon để cộng thêm vào lô đó.
+/// </summary>
 public record NhapLoRequest(
     [Required(ErrorMessage = "Chọn vaccine.")] string MaVaccine,
     [Required(ErrorMessage = "Chọn cơ sở y tế.")] string MaCoSo,
@@ -23,18 +28,18 @@ public record NhapLoRequest(
     DateOnly? NgaySanXuat,
     [Required(ErrorMessage = "Chọn hạn sử dụng.")] DateOnly HanSuDung,
     DateOnly? NgayNhap,
-    [Required, RegularExpression("^(NHA_NUOC_CAP|MUA)$", ErrorMessage = "Nguồn cấp không hợp lệ.")] string NguonCap,
-    [Range(1, 1_000_000, ErrorMessage = "Số lượng nhập phải lớn hơn 0.")] int SoLuongNhap,
-    [StringLength(50)] string? QuyCachDongGoi,
-    [Range(1, 100, ErrorMessage = "Số liều mỗi lọ từ 1 đến 100.")] int SoLieuMoiLo);
+    [Range(1, 100_000, ErrorMessage = "Số đơn vị nhập phải lớn hơn 0.")] int SoDonVi,
+    [RegularExpression("^(LO|BOM_TIEM|ONG|TUYP)$", ErrorMessage = "Đơn vị tính không hợp lệ.")] string? DonViTinh,
+    [Range(1, 100, ErrorMessage = "Số liều mỗi đơn vị từ 1 đến 100.")] int? SoLieuMoiDonVi,
+    bool CongDon = false);
 
-/// <summary>Sửa thông tin lô hoặc điều chỉnh tồn sau kiểm kê (không đổi vaccine / cơ sở).</summary>
+/// <summary>Sau khi nhập chỉ sửa được các ngày (gõ nhầm); vaccine, cơ sở, số lô, số lượng không sửa – dùng báo hủy liều.</summary>
 public record CapNhatLoRequest(
-    [Required(ErrorMessage = "Nhập số lô."), StringLength(50)] string SoLo,
     DateOnly? NgaySanXuat,
     [Required(ErrorMessage = "Chọn hạn sử dụng.")] DateOnly HanSuDung,
-    [Required, RegularExpression("^(NHA_NUOC_CAP|MUA)$", ErrorMessage = "Nguồn cấp không hợp lệ.")] string NguonCap,
-    [Range(1, 1_000_000, ErrorMessage = "Số lượng nhập phải lớn hơn 0.")] int SoLuongNhap,
-    [Range(0, 1_000_000, ErrorMessage = "Số lượng tồn không hợp lệ.")] int SoLuongTon,
-    [StringLength(50)] string? QuyCachDongGoi,
-    [Range(1, 100, ErrorMessage = "Số liều mỗi lọ từ 1 đến 100.")] int SoLieuMoiLo);
+    [Required(ErrorMessage = "Chọn ngày nhập.")] DateOnly NgayNhap);
+
+/// <summary>Báo hủy liều hỏng / vỡ / hết hạn / lọ đa liều quá thời gian sau khi mở.</summary>
+public record BaoHuyLieuRequest(
+    [Range(1, 100_000, ErrorMessage = "Số liều hủy phải lớn hơn 0.")] int SoLieu,
+    [Required(ErrorMessage = "Nhập lý do hủy."), StringLength(300)] string LyDo);

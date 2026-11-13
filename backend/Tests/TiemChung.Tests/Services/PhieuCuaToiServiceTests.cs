@@ -24,7 +24,7 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
         DangNhap(tk);
 
         var tatCa = await Service.LayDanhSachAsync(new PhieuCuaToiQuery());
-        var loc = await Service.LayDanhSachAsync(new PhieuCuaToiQuery { TrangThai = TrangThaiPhieu.ChoDuyet, MaHoSo = hoSo.MaHoSo });
+        var loc = await Service.LayDanhSachAsync(new PhieuCuaToiQuery { TrangThai = TrangThaiPhieu.DaDatLich, MaHoSo = hoSo.MaHoSo });
 
         Assert.Equal(2, tatCa.TotalCount);
         var phieu = Assert.Single(loc.Data);
@@ -112,7 +112,7 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
     {
         var (tk, hoSo) = await TaoNguoiDanMoiAsync();
         var phieu = await TaoPhieuDichVuAsync(
-            hoSo, await TaoKhungGioAsync(), Vaxigrip, TrangThaiPhieu.DaDuyet, TrangThaiThanhToanPhieu.DaThanhToan);
+            hoSo, await TaoKhungGioAsync(), Vaxigrip, TrangThaiPhieu.DaDatLich, TrangThaiThanhToanPhieu.DaThanhToan);
         Db.ThanhToan.Add(new ThanhToan
         {
             MaPhieu = phieu.MaPhieu, PhuongThuc = PhuongThucThanhToan.VnPay, SoTien = phieu.TongTien, MaGiaoDich = "14000001",
@@ -166,18 +166,18 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
     }
 
     [Fact]
-    public async Task DoiLichHen_PhieuYeuCauBoSung_ChuyenChoVeChoDuyet()
+    public async Task DoiLichHen_PhieuDaDatLich_DoiKhungGioVaGiuTrangThai()
     {
         var (tk, hoSo) = await TaoNguoiDanMoiAsync(new DateOnly(1990, 1, 1));
         var cu = await TaoKhungGioAsync(3);
         var moi = await TaoKhungGioAsync(5);
-        var phieu = await TaoPhieuDichVuAsync(hoSo, cu, Vaxigrip, TrangThaiPhieu.YeuCauBoSung);
+        var phieu = await TaoPhieuDichVuAsync(hoSo, cu, Vaxigrip, TrangThaiPhieu.DaDatLich);
         DangNhap(tk);
 
         await Service.DoiLichHenAsync(phieu.MaPhieu, new DoiLichHenRequest(moi.MaKhungGio));
 
         var sau = await DocPhieuAsync(phieu.MaPhieu);
-        Assert.Equal(TrangThaiPhieu.ChoDuyet, sau.TrangThai);
+        Assert.Equal(TrangThaiPhieu.DaDatLich, sau.TrangThai);
         Assert.Equal(moi.MaKhungGio, sau.MaKhungGio);
         Assert.Null(sau.LyDo);
         Assert.Equal(0, (await DocKhungGioAsync(cu.MaKhungGio)).SoLuongDaDat);
@@ -185,10 +185,10 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
     }
 
     [Fact]
-    public async Task DoiLichHen_PhieuDaDuyet_BaoXungDot()
+    public async Task DoiLichHen_PhieuDaCheckIn_BaoXungDot()
     {
         var (tk, hoSo) = await TaoNguoiDanMoiAsync(new DateOnly(1990, 1, 1));
-        var phieu = await TaoPhieuDichVuAsync(hoSo, await TaoKhungGioAsync(3), Vaxigrip, TrangThaiPhieu.DaDuyet);
+        var phieu = await TaoPhieuDichVuAsync(hoSo, await TaoKhungGioAsync(3), Vaxigrip, TrangThaiPhieu.ChoKham);
         var moi = await TaoKhungGioAsync(5);
         DangNhap(tk);
 

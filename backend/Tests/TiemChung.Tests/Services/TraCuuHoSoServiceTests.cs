@@ -20,7 +20,7 @@ public class TraCuuHoSoServiceTests : ServiceTestBase
         var kq = await _service.TimKiemAsync(new BaseQuery { Filter = "0900000005" });
 
         Assert.Equal(3, kq.TotalCount);
-        Assert.All(kq.Data, h => Assert.Equal("Nguyễn Thị Lan", h.TenChuTaiKhoan));
+        Assert.All(kq.Data, h => Assert.Equal("Nguyễn Thị Lan", h.TenLienHe));
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class TraCuuHoSoServiceTests : ServiceTestBase
     {
         var (_, hoSo) = await TaoNguoiDanMoiAsync();
         var cccd = $"0480{Random.Shared.Next(10_000_000, 99_999_999)}";
-        Db.HoSoBenhNhan.Attach(hoSo).Entity.Cccd = cccd;
+        Db.HoSoBenhNhan.Attach(hoSo).Entity.SoDinhDanh = cccd;
         await Db.SaveChangesAsync();
 
         var kq = await _service.TimKiemAsync(new BaseQuery { Filter = cccd });

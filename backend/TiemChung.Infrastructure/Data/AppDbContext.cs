@@ -28,6 +28,13 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         modelBuilder.Entity<TaiKhoan>().HasIndex(x => x.Email).IsUnique();
         modelBuilder.Entity<VaiTro>().HasIndex(x => x.TenVaiTro).IsUnique();
         modelBuilder.Entity<PhieuDangKy>().HasIndex(x => x.SoDon).IsUnique();
+        // Số định danh cá nhân không trùng giữa các hồ sơ (bỏ qua hồ sơ chưa có, ví dụ trẻ sơ sinh)
+        modelBuilder.Entity<HoSoBenhNhan>().HasIndex(x => x.SoDinhDanh).IsUnique().HasFilter("\"soDinhDanh\" IS NOT NULL");
+        modelBuilder.Entity<HoSoBenhNhan>().HasIndex(x => x.MaLienKet).IsUnique().HasFilter("\"maLienKet\" IS NOT NULL");
+        // Mỗi phiếu chỉ một hóa đơn (hai thu ngân bấm cùng lúc không tạo hai hóa đơn)
+        modelBuilder.Entity<HoaDon>().HasIndex(x => x.MaPhieu).IsUnique();
+        // Tra một số lô (mẻ sản xuất) trên mọi cơ sở
+        modelBuilder.Entity<LoVaccine>().HasIndex(x => new { x.MaVaccine, x.SoLo });
         modelBuilder.Entity<RefreshToken>().HasIndex(x => x.Token).IsUnique();
         modelBuilder.Entity<HoaDon>().HasIndex(x => x.SoHoaDon).IsUnique();
         modelBuilder.Entity<KhungGio>().HasIndex(x => new { x.MaCoSo, x.Ngay });

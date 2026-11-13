@@ -22,7 +22,7 @@ public class NhacLichService(IAppDbContext db, IThongBaoService thongBaoService)
     private async Task<int> NhacLichHenAsync(DateOnly ngayMai, CancellationToken ct)
     {
         var phieu = await db.PhieuDangKy
-            .Where(p => p.TrangThai == TrangThaiPhieu.DaDuyet
+            .Where(p => p.TrangThai == TrangThaiPhieu.DaDatLich
                         && ((p.KhungGio != null && p.KhungGio.Ngay == ngayMai)
                             || (p.Dot != null && p.Dot.NgayBatDau == ngayMai && TcmrConstants.TrangThaiDotMo.Contains(p.Dot.TrangThai)))
                         && !p.DsThongBao.Any(t => t.LoaiThongBao == LoaiThongBao.NhacLichTiem

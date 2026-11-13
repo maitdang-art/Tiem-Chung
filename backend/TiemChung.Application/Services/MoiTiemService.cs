@@ -46,7 +46,8 @@ public class MoiTiemService(IAppDbContext db, IDieuKienTcmrService dieuKien, ITh
     private async Task<List<UngVienMoiTiemResponse>> TimUngVienAsync(DotTiemChung dot, CancellationToken ct)
     {
         var ngay = dot.NgayXet();
-        var q = db.HoSoBenhNhan.Where(h => h.TaiKhoan.TrangThai == TrangThaiTaiKhoan.HoatDong
+        // Chỉ mời được hồ sơ đã gắn tài khoản (lời mời gửi qua thông báo của tài khoản)
+        var q = db.HoSoBenhNhan.Where(h => h.TaiKhoan != null && h.TaiKhoan.TrangThai == TrangThaiTaiKhoan.HoatDong
                                           && h.TaiKhoan.VaiTro.TenVaiTro == VaiTros.NguoiDan);
         // Lọc thô theo ngày sinh (nới 1 tháng mỗi đầu), tuổi chính xác kiểm tra bằng TrongDoTuoi bên dưới
         if (dot.DoTuoiTuThang is { } tu)
@@ -60,7 +61,7 @@ public class MoiTiemService(IAppDbContext db, IDieuKienTcmrService dieuKien, ITh
             q = q.Where(h => h.NgaySinh >= sinhSomNhat);
         }
         var hoSo = await q.OrderBy(h => h.NgaySinh)
-            .Select(h => new { h.MaHoSo, h.HoTen, h.NgaySinh, h.MaTaiKhoan, ChuTaiKhoan = h.TaiKhoan.HoTen, h.TaiKhoan.SoDienThoai })
+            .Select(h => new { h.MaHoSo, h.HoTen, h.NgaySinh, MaTaiKhoan = h.MaTaiKhoan!, ChuTaiKhoan = h.TaiKhoan!.HoTen, h.TaiKhoan.SoDienThoai })
             .ToListAsync(ct);
 
         var daMoi = (await db.ThongBao.Where(t => t.MaDot == dot.MaDot && t.LoaiThongBao == LoaiThongBao.MoiTiemTcmr)

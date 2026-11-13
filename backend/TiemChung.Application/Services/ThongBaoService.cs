@@ -21,8 +21,9 @@ public class ThongBaoService(
     private static readonly string[] LoaiGuiEmail =
         [LoaiThongBao.NhacLichTiem, LoaiThongBao.DanDoSauTiem, LoaiThongBao.KetQuaDuyet, LoaiThongBao.MoiTiemTcmr];
 
-    public async Task<string> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default)
+    public async Task<string?> TaoAsync(TaoThongBaoRequest request, CancellationToken ct = default)
     {
+        if (request.MaNguoiNhan is null) return null;
         var tb = ToEntity(request);
         db.ThongBao.Add(tb);
         await db.SaveChangesAsync(ct);
@@ -33,7 +34,7 @@ public class ThongBaoService(
 
     public async Task<int> TaoNhieuAsync(IEnumerable<TaoThongBaoRequest> requests, CancellationToken ct = default)
     {
-        var ds = requests.Select(ToEntity).ToList();
+        var ds = requests.Where(r => r.MaNguoiNhan is not null).Select(ToEntity).ToList();
         db.ThongBao.AddRange(ds);
         await db.SaveChangesAsync(ct);
         foreach (var tb in ds) await realtime.GuiChoTaiKhoanAsync(tb.MaNguoiNhan, SuKienThongBaoMoi, ToResponse(tb));
@@ -107,7 +108,7 @@ public class ThongBaoService(
 
     private static ThongBao ToEntity(TaoThongBaoRequest r) => new()
     {
-        MaNguoiNhan = r.MaNguoiNhan, TieuDe = r.TieuDe, NoiDung = r.NoiDung, LoaiThongBao = r.LoaiThongBao,
+        MaNguoiNhan = r.MaNguoiNhan!, TieuDe = r.TieuDe, NoiDung = r.NoiDung, LoaiThongBao = r.LoaiThongBao,
         MaPhieu = r.MaPhieu, MaDot = r.MaDot, KenhGui = KenhGui.Web, DaDoc = false, NgayTao = DateTime.UtcNow,
     };
 

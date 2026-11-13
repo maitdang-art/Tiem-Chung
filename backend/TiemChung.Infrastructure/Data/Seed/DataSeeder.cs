@@ -155,9 +155,11 @@ public static class DataSeeder
         var ds = new Dictionary<string, Vaccine>();
         foreach (var m in DanhMucMau.Vaccine)
         {
+            var dg = DongGoi(m.Ten, m.Tcmr);
             var v = new Vaccine
             {
                 Hang = hang[m.Hang], ChuongTrinh = m.Tcmr ? tcmr : dichVu, TenVaccine = m.Ten, NguonGoc = m.NguonGoc,
+                DonViTinh = dg.DonVi, SoLieuMoiDonVi = dg.SoLieu, LieuLuong = dg.LieuLuong, DuongDung = dg.DuongDung,
                 DoTuoiTu = m.TuoiTuThang, DoTuoiDen = m.TuoiDenThang, SoMui = m.PhacDo.Length, Gia = m.Gia,
                 ChongChiDinh = m.ChongChiDinh, MoTa = m.MoTa, TrangThai = true,
             };
@@ -178,30 +180,54 @@ public static class DataSeeder
             ChuongTrinh = tcmr, Vaccine = vaccine[l.Vaccine], MuiThu = l.MuiThu, DoTuoiThang = l.TuoiThang, BatBuoc = true, GhiChu = l.GhiChu,
         }));
 
-    /// <summary>Mỗi trung tâm có lô vaccine dịch vụ, mỗi trạm y tế có lô vaccine TCMR.</summary>
+    /// <summary>
+    /// Mỗi trung tâm có lô vaccine dịch vụ, mỗi trạm y tế có lô vaccine TCMR.
+    /// Cùng một vaccine dùng chung số lô ở mọi cơ sở – đúng thực tế một mẻ sản xuất được phân phối cho nhiều nơi.
+    /// </summary>
     private static void SeedKho(AppDbContext db, Dictionary<string, Vaccine> vaccine, CoSoMau coSo)
     {
         var homNay = GioVietNam.Today;
         var stt = 0;
         foreach (var m in DanhMucMau.Vaccine)
+        {
+            stt++;
+            var dg = DongGoi(m.Ten, m.Tcmr);
+            var soDonVi = m.Tcmr ? 20 : 100;
             foreach (var noi in m.Tcmr ? coSo.DsTram : coSo.DsTrungTam)
-            {
-                stt++;
                 db.LoVaccine.Add(new LoVaccine
                 {
-                    Vaccine = vaccine[m.Ten], CoSo = noi, SoLo = $"LOT{homNay:yyMM}{stt:D3}",
+                    Vaccine = vaccine[m.Ten], CoSo = noi, SoLo = $"LOT{homNay.AddMonths(-3):yyMM}{stt:D3}",
                     NgaySanXuat = homNay.AddMonths(-3), HanSuDung = homNay.AddMonths(15), NgayNhap = homNay.AddDays(-10),
-                    NguonCap = m.Tcmr ? NguonCap.NhaNuocCap : NguonCap.Mua, SoLuongNhap = 200, SoLuongTon = 200,
-                    QuyCachDongGoi = m.Tcmr ? "Lọ 10 liều" : "Bơm tiêm nạp sẵn 1 liều", SoLieuMoiLo = m.Tcmr ? 10 : 1,
+                    NguonCap = m.Tcmr ? NguonCap.NhaNuocCap : NguonCap.Mua,
+                    DonViTinh = dg.DonVi, SoLieuMoiDonVi = dg.SoLieu,
+                    SoLuongNhap = soDonVi * dg.SoLieu, SoLuongTon = soDonVi * dg.SoLieu, SoLieuHuy = 0,
                 });
-            }
+        }
     }
 
-    /// <summary>Khung giờ 14 ngày tới tại trung tâm dịch vụ: mỗi giờ 1 ca, tối đa 10 người.</summary>
+    private record QuyCachMau(string DonVi, int SoLieu, decimal LieuLuong, string DuongDung);
+
+    /// <summary>Quy cách đóng gói, liều lượng và đường dùng mẫu theo từng vaccine (gần đúng với sản phẩm thực tế).</summary>
+    private static QuyCachMau DongGoi(string ten, bool tcmr) => ten switch
+    {
+        _ when ten.Contains("bOPV") => new(DonViTinh.Lo, 20, 0.1m, DuongDung.Uong),
+        _ when ten.StartsWith("Rotateq") => new(DonViTinh.Tuyp, 1, 2m, DuongDung.Uong),
+        _ when ten.StartsWith("Rotarix") => new(DonViTinh.Tuyp, 1, 1.5m, DuongDung.Uong),
+        _ when ten.StartsWith("BCG") => new(DonViTinh.Lo, 20, 0.1m, DuongDung.TiemTrongDa),
+        _ when ten.Contains("Sởi") || ten.StartsWith("MMR") || ten.StartsWith("Varivax") || ten.StartsWith("Imojev")
+               || ten.Contains("Jevax") => new(DonViTinh.Lo, tcmr ? 10 : 1, 0.5m, DuongDung.TiemDuoiDa),
+        _ when ten.StartsWith("Engerix-B người lớn") => new(DonViTinh.BomTiem, 1, 1m, DuongDung.TiemBap),
+        _ when ten.Contains("Gene-HBvax") => new(DonViTinh.Lo, 1, 0.5m, DuongDung.TiemBap),
+        _ when tcmr => new(DonViTinh.Lo, 10, 0.5m, DuongDung.TiemBap),
+        _ when ten.StartsWith("Havax") || ten.StartsWith("Verorab") => new(DonViTinh.Lo, 1, 0.5m, DuongDung.TiemBap),
+        _ => new(DonViTinh.BomTiem, 1, 0.5m, DuongDung.TiemBap),
+    };
+
+    /// <summary>Khung giờ hôm nay + 14 ngày tới tại trung tâm dịch vụ: mỗi giờ 1 ca, tối đa 10 người.</summary>
     private static void SeedKhungGio(AppDbContext db, CoSoYTe trungTam)
     {
         int[] gioBatDau = [7, 8, 9, 10, 13, 14, 15, 16];
-        for (var i = 1; i <= 14; i++)
+        for (var i = 0; i <= 14; i++)
         {
             var ngay = GioVietNam.Today.AddDays(i);
             db.KhungGio.AddRange(gioBatDau.Select(h => new KhungGio

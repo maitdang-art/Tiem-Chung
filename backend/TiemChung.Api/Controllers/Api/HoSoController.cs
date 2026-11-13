@@ -25,6 +25,11 @@ public class HoSoController(IHoSoService hoSoService) : ControllerBase
     public async Task<ApiResponse<string>> Tao(LuuHoSoRequest request, CancellationToken ct) =>
         ApiResponse<string>.Ok(await hoSoService.TaoAsync(request, ct), "Đã thêm hồ sơ");
 
+    /// <summary>Nhận hồ sơ đã đăng ký tại cơ sở y tế (chưa có tài khoản) về tài khoản này, giữ nguyên sổ tiêm.</summary>
+    [HttpPost("lien-ket")]
+    public async Task<ApiResponse<string>> LienKet(LienKetHoSoRequest request, CancellationToken ct) =>
+        ApiResponse<string>.Ok(await hoSoService.LienKetAsync(request, ct), "Đã liên kết hồ sơ vào tài khoản");
+
     [HttpPut("{id}")]
     public async Task<ApiResponse<bool>> CapNhat(string id, LuuHoSoRequest request, CancellationToken ct)
     {

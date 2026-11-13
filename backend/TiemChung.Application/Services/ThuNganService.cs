@@ -19,7 +19,7 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
         if (!phieu.LaDichVu()) throw new ConflictException("Phiếu tiêm chủng mở rộng được miễn phí, không cần thu tiền.");
         if (phieu.TrangThaiThanhToan != TrangThaiThanhToanPhieu.ChuaThanhToan) throw new ConflictException("Phiếu đã được thanh toán.");
         if (!QuyTrinhTaiCoSo.PhieuDuocThuTien.Contains(phieu.TrangThai))
-            throw new ConflictException("Phiếu đã kết thúc hoặc bị từ chối, không thể thu tiền.");
+            throw new ConflictException("Chỉ thu tiền tại quầy khi khách đã check-in và chưa tiêm xong.");
 
         // Mũi bác sĩ đã tạm hoãn / chống chỉ định thì không thu
         var soTien = phieu.DsChiTietPhieuDangKy
@@ -69,7 +69,9 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
                    .Select(h => new HoaDonResponse(
                        h.MaHoaDon, h.SoHoaDon, h.NgayLap, h.NguoiLap.HoTen,
                        h.Phieu.SoDon, h.Phieu.CoSo.TenCoSo, h.Phieu.CoSo.DiaChi, h.Phieu.CoSo.SoDienThoai,
-                       h.Phieu.TaiKhoan.HoTen, h.Phieu.TaiKhoan.SoDienThoai, h.Phieu.HoSo.HoTen,
+                       h.Phieu.TaiKhoan != null ? h.Phieu.TaiKhoan.HoTen : h.Phieu.HoSo.HoTenNguoiLienHe ?? h.Phieu.HoSo.HoTen,
+                       h.Phieu.TaiKhoan != null ? h.Phieu.TaiKhoan.SoDienThoai : h.Phieu.HoSo.SdtNguoiLienHe ?? "",
+                       h.Phieu.HoSo.HoTen,
                        h.Phieu.DsChiTietPhieuDangKy.Where(c => c.TrangThai == TrangThaiChiTiet.DaTiem)
                            .OrderBy(c => c.Vaccine.TenVaccine)
                            .Select(c => new ChiTietPhieuResponse(c.MaChiTiet, c.MaVaccine, c.Vaccine.TenVaccine, c.MuiThu, c.DonGia, c.TrangThai))

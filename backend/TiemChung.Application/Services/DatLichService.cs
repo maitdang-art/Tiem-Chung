@@ -92,7 +92,7 @@ public class DatLichService(
         {
             MaTaiKhoan = ma, MaHoSo = request.MaHoSo, MaCoSo = khungGio.MaCoSo, MaKhungGio = request.MaKhungGio,
             TongTien = dsChiTiet.Sum(c => c.DonGia),
-            TrangThai = TrangThaiPhieu.ChoDuyet, TrangThaiThanhToan = TrangThaiThanhToanPhieu.ChuaThanhToan,
+            TrangThai = TrangThaiPhieu.DaDatLich, TrangThaiThanhToan = TrangThaiThanhToanPhieu.ChuaThanhToan,
             NgayTao = bayGio, NgayCapNhat = bayGio, DsChiTietPhieuDangKy = dsChiTiet,
         };
 
@@ -108,8 +108,8 @@ public class DatLichService(
         await db.DanhSachDangKy.Where(x => x.MaHoSo == request.MaHoSo && dsMaVaccine.Contains(x.MaVaccine)).ExecuteDeleteAsync(ct);
         await tx.CommitAsync(ct);
 
-        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Có phiếu đăng ký tiêm mới",
-            $"Phiếu {phieu.SoDon} hẹn ngày {khungGio.Ngay:dd/MM/yyyy} đang chờ duyệt.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
+        await thongBaoService.GuiChoLeTanCoSoAsync(phieu.MaCoSo, "Có lịch hẹn tiêm mới",
+            $"Phiếu {phieu.SoDon} hẹn ngày {khungGio.Ngay:dd/MM/yyyy}.", LoaiThongBao.PhieuMoi, phieu.MaPhieu, ct);
         return new DatLichResponse(phieu.MaPhieu, phieu.SoDon, phieu.TongTien);
     }
 

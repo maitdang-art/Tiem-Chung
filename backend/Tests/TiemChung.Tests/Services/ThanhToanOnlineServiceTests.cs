@@ -87,7 +87,7 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
         Assert.Equal(phieu.SoDon, ketQua.SoDon);
         var sau = await DocPhieuAsync(phieu.MaPhieu);
         Assert.Equal(TrangThaiThanhToanPhieu.DaThanhToan, sau.TrangThaiThanhToan);
-        Assert.Equal(TrangThaiPhieu.ChoDuyet, sau.TrangThai);
+        Assert.Equal(TrangThaiPhieu.DaDatLich, sau.TrangThai);
     }
 
     [Fact]
@@ -161,6 +161,19 @@ public class ThanhToanOnlineServiceTests(TestDatabase database) : DatLichTestBas
 
         Assert.Equal(TrangThaiThanhToan.DaHoanTien, ketQua.TrangThai);
         Assert.Equal(phieu.TongTien, (await DocThanhToanAsync(giaoDich.MaThanhToan)).SoTienHoan);
+        Assert.Equal(TrangThaiThanhToanPhieu.HoanTien, (await DocPhieuAsync(phieu.MaPhieu)).TrangThaiThanhToan);
+    }
+
+    [Fact]
+    public async Task XacNhan_PhieuDaQuaHanTrongLucThanhToan_GhiNhanHoanTien()
+    {
+        var (phieu, giaoDich) = await TaoGiaoDichAsync();
+        await Db.PhieuDangKy.Where(p => p.MaPhieu == phieu.MaPhieu)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThai, TrangThaiPhieu.QuaHan));
+
+        var ketQua = await Service.XacNhanAsync(VnPayThu.KetQua(giaoDich.MaThanhToan, phieu.TongTien));
+
+        Assert.Equal(TrangThaiThanhToan.DaHoanTien, ketQua.TrangThai);
         Assert.Equal(TrangThaiThanhToanPhieu.HoanTien, (await DocPhieuAsync(phieu.MaPhieu)).TrangThaiThanhToan);
     }
 }

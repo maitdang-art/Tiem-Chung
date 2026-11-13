@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
+using TiemChung.Application.Dtos.HoSo.Responses;
 using TiemChung.Application.Dtos.TaiCoSo.Requests;
 using TiemChung.Application.Dtos.TaiCoSo.Responses;
 using TiemChung.Application.Services.Interfaces;
@@ -23,30 +24,13 @@ public class TiepNhanController(ITiepNhanService tiepNhanService) : ControllerBa
         [FromQuery] DateOnly? ngay, [FromQuery] string? filter, CancellationToken ct) =>
         ApiResponse<Dictionary<string, int>>.Ok(await tiepNhanService.DemTheoTrangThaiAsync(ngay, filter, ct));
 
+    [HttpGet("khung-gio-hom-nay")]
+    public async Task<ApiResponse<List<KhungGioHomNayResponse>>> KhungGioHomNay(CancellationToken ct) =>
+        ApiResponse<List<KhungGioHomNayResponse>>.Ok(await tiepNhanService.KhungGioHomNayAsync(ct));
+
     [HttpGet("{id}")]
     public async Task<ApiResponse<PhieuTaiCoSoResponse>> Lay(string id, CancellationToken ct) =>
         ApiResponse<PhieuTaiCoSoResponse>.Ok(await tiepNhanService.LayAsync(id, ct));
-
-    [HttpPost("{id}/duyet")]
-    public async Task<ApiResponse<bool>> Duyet(string id, CancellationToken ct)
-    {
-        await tiepNhanService.DuyetAsync(id, ct);
-        return ApiResponse<bool>.Ok(true, "Đã duyệt phiếu");
-    }
-
-    [HttpPost("{id}/tu-choi")]
-    public async Task<ApiResponse<bool>> TuChoi(string id, TuChoiPhieuRequest request, CancellationToken ct)
-    {
-        await tiepNhanService.TuChoiAsync(id, request, ct);
-        return ApiResponse<bool>.Ok(true, "Đã từ chối phiếu");
-    }
-
-    [HttpPost("{id}/yeu-cau-bo-sung")]
-    public async Task<ApiResponse<bool>> YeuCauBoSung(string id, TuChoiPhieuRequest request, CancellationToken ct)
-    {
-        await tiepNhanService.YeuCauBoSungAsync(id, request, ct);
-        return ApiResponse<bool>.Ok(true, "Đã gửi yêu cầu bổ sung cho người dân");
-    }
 
     [HttpPost("{id}/check-in")]
     public async Task<ApiResponse<bool>> CheckIn(string id, CancellationToken ct)
@@ -54,4 +38,19 @@ public class TiepNhanController(ITiepNhanService tiepNhanService) : ControllerBa
         await tiepNhanService.CheckInAsync(id, ct);
         return ApiResponse<bool>.Ok(true, "Đã check-in, chuyển sang chờ khám");
     }
+
+    [HttpPost("{id}/huy")]
+    public async Task<ApiResponse<bool>> Huy(string id, HuyPhieuTaiCoSoRequest request, CancellationToken ct)
+    {
+        await tiepNhanService.HuyAsync(id, request, ct);
+        return ApiResponse<bool>.Ok(true, "Đã hủy lịch hẹn");
+    }
+
+    [HttpPost("ho-so")]
+    public async Task<ApiResponse<HoSoResponse>> TaoHoSo(TaoHoSoTaiQuayRequest request, CancellationToken ct) =>
+        ApiResponse<HoSoResponse>.Ok(await tiepNhanService.TaoHoSoTaiQuayAsync(request, ct), "Đã tạo hồ sơ");
+
+    [HttpPost("dang-ky")]
+    public async Task<ApiResponse<DangKyTaiQuayResponse>> DangKy(DangKyTaiQuayRequest request, CancellationToken ct) =>
+        ApiResponse<DangKyTaiQuayResponse>.Ok(await tiepNhanService.DangKyTaiQuayAsync(request, ct), "Đã đăng ký tại quầy, chuyển sang chờ khám");
 }

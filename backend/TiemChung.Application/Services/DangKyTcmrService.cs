@@ -62,7 +62,15 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
     public async Task<KetQuaDangKyTcmrResponse> DangKyAsync(string maDot, DangKyDotRequest request, CancellationToken ct = default)
     {
         await hoSoService.KiemTraQuyenAsync(request.MaHoSo, ct);
-        var hoSo = await db.HoSoBenhNhan.FirstAsync(h => h.MaHoSo == request.MaHoSo, ct);
+        return await TaoPhieuAsync(maDot, request.MaHoSo, request.MaVaccine, null, ct);
+    }
+
+    public async Task<KetQuaDangKyTcmrResponse> TaoPhieuAsync(
+        string maDot, string maHoSo, List<string> dsMaVaccine, string? maNguoiTiepNhan, CancellationToken ct = default)
+    {
+        var hoSo = await db.HoSoBenhNhan.FirstOrDefaultAsync(h => h.MaHoSo == maHoSo, ct)
+                   ?? throw new NotFoundException("Không tìm thấy hồ sơ người tiêm.");
+        var taiQuay = maNguoiTiepNhan is not null;
 
         await using var giaoDich = await db.Database.BeginTransactionAsync(ct);
         await KhoaDotAsync(maDot, ct);
@@ -77,12 +85,18 @@ public class DangKyTcmrService(IAppDbContext db, ICurrentUser currentUser, IHoSo
             >= dot.SoLuongToiDa)
             throw new ConflictException("Đợt tiêm đã đủ số lượng đăng ký.");
 
-        var mui = await ChonMuiAsync(dot, hoSo, request.MaVaccine.Distinct().ToList(), ct);
+        if (taiQuay && (GioVietNam.Today < dot.NgayBatDau || GioVietNam.Today > dot.NgayKetThuc))
+            throw new ConflictException("Hôm nay không nằm trong thời gian của đợt tiêm.");
+
+        var mui = await ChonMuiAsync(dot, hoSo, dsMaVaccine.Distinct().ToList(), ct);
+        // Không trùng với phiếu khác đang chờ tiêm (dịch vụ hoặc đợt khác) cùng vaccine / cùng bệnh
+        await db.KiemTraTrungPhieuDangMoAsync(hoSo.MaHoSo, await db.LayVaccineVaBenhAsync(mui.Select(m => m.MaVaccine), ct), ct);
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = hoSo.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = dot.MaCoSo, MaDot = dot.MaDot,
-            TongTien = 0,
-            TrangThai = TrangThaiPhieu.DaDuyet, TrangThaiThanhToan = TrangThaiThanhToanPhieu.MienPhi,
+            TongTien = 0, MaNguoiTiepNhan = maNguoiTiepNhan,
+            TrangThai = taiQuay ? TrangThaiPhieu.ChoKham : TrangThaiPhieu.DaDatLich,
+            TrangThaiThanhToan = TrangThaiThanhToanPhieu.MienPhi,
             NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
         };
         foreach (var m in mui)

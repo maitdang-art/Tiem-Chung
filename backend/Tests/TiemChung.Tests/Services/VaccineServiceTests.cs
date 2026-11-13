@@ -217,7 +217,11 @@ public class VaccineServiceTests : ServiceTestBase
         var nhomBenh = await Db.NhomBenh.OrderBy(n => n.TenNhomBenh).Take(3).ToListAsync();
         Domain.Entities.Vaccine Tao(string ten, IEnumerable<Domain.Entities.NhomBenh> benh)
         {
-            var v = new Domain.Entities.Vaccine { TenVaccine = ten, MaHang = hang.MaHang, MaChuongTrinh = dichVu.MaChuongTrinh, TrangThai = true };
+            var v = new Domain.Entities.Vaccine
+            {
+                TenVaccine = ten, MaHang = hang.MaHang, MaChuongTrinh = dichVu.MaChuongTrinh, TrangThai = true,
+                DonViTinh = DonViTinh.BomTiem, SoLieuMoiDonVi = 1, LieuLuong = 0.5m, DuongDung = DuongDung.TiemBap,
+            };
             foreach (var b in benh) v.DsVaccineNhomBenh.Add(new Domain.Entities.VaccineNhomBenh { NhomBenh = b });
             return v;
         }

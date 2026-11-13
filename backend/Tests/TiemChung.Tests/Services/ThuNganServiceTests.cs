@@ -137,4 +137,14 @@ public class ThuNganServiceTests : TaiCoSoTestBase
 
         await Assert.ThrowsAsync<NotFoundException>(() => _service.LayHoaDonAsync(phieu.MaPhieu));
     }
+
+    [Fact]
+    public async Task ThuTien_PhieuChuaCheckIn_BaoXungDot()
+    {
+        var phieu = await TaoPhieuDichVuAsync([await TaoVaccineAsync()], TrangThaiPhieu.DaDatLich);
+        DangNhap(LeTanMau);
+
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            _service.ThuTienAsync(phieu.MaPhieu, new ThuTienRequest(PhuongThucThanhToan.TienMat, null)));
+    }
 }

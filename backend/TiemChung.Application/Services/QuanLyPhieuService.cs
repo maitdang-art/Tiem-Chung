@@ -13,7 +13,7 @@ namespace TiemChung.Application.Services;
 public class QuanLyPhieuService(IAppDbContext db, IThongBaoService thongBaoService) : IQuanLyPhieuService
 {
     /// <summary>Phiếu đã kết thúc thì không hủy được nữa.</summary>
-    private static readonly string[] DaKetThuc = [TrangThaiPhieu.HoanThanh, TrangThaiPhieu.DaHuy, TrangThaiPhieu.TuChoi];
+    private static readonly string[] DaKetThuc = [TrangThaiPhieu.HoanThanh, TrangThaiPhieu.DaHuy, TrangThaiPhieu.QuaHan, TrangThaiPhieu.TamHoan];
 
     public Task<BasePaginationResponse<PhieuQuanTriResponse>> LayDanhSachAsync(QuanLyPhieuQuery query, CancellationToken ct = default)
     {
@@ -29,7 +29,7 @@ public class QuanLyPhieuService(IAppDbContext db, IThongBaoService thongBaoServi
         return q.OrderByDescending(p => p.NgayTao)
             .Select(p => new PhieuQuanTriResponse(
                 p.MaPhieu, p.SoDon, p.MaKhungGio != null ? LoaiChuongTrinh.DichVu : LoaiChuongTrinh.Tcmr,
-                p.HoSo.HoTen, p.TaiKhoan.HoTen, p.TaiKhoan.SoDienThoai, p.CoSo.TenCoSo,
+                p.HoSo.HoTen, p.TaiKhoan != null ? p.TaiKhoan.HoTen : p.HoSo.HoTenNguoiLienHe ?? "", p.TaiKhoan != null ? p.TaiKhoan.SoDienThoai : p.HoSo.SdtNguoiLienHe ?? "", p.CoSo.TenCoSo,
                 p.KhungGio != null ? p.KhungGio.Ngay : p.Dot!.NgayBatDau,
                 p.TongTien,
                 p.DsThanhToan.Where(t => t.TrangThai == TrangThaiThanhToan.ThanhCong || t.TrangThai == TrangThaiThanhToan.DaHoanTien)
@@ -57,6 +57,8 @@ public class QuanLyPhieuService(IAppDbContext db, IThongBaoService thongBaoServi
                         .FirstOrDefaultAsync(p => p.MaPhieu == maPhieu, ct)
                     ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký.");
         if (DaKetThuc.Contains(phieu.TrangThai)) throw new ConflictException("Phiếu đã kết thúc nên không thể hủy.");
+        if (phieu.DsChiTietPhieuDangKy.Any(c => c.TrangThai == TrangThaiChiTiet.DaTiem))
+            throw new ConflictException("Phiếu đã có mũi được tiêm nên không thể hủy. Hãy hủy từng mũi chưa tiêm tại phòng tiêm.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         phieu.TrangThai = TrangThaiPhieu.DaHuy;

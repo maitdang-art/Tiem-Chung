@@ -45,7 +45,7 @@ public class NhacLichServiceTests : TcmrTestBase
         var phieu = new PhieuDangKy
         {
             MaTaiKhoan = tk.MaTaiKhoan, MaHoSo = hoSo.MaHoSo, MaCoSo = khungGio.MaCoSo, MaKhungGio = khungGio.MaKhungGio,
-            TongTien = hexaxim.Gia, TrangThai = TrangThaiPhieu.DaDuyet,
+            TongTien = hexaxim.Gia, TrangThai = TrangThaiPhieu.DaDatLich,
             TrangThaiThanhToan = TrangThaiThanhToanPhieu.DaThanhToan, NgayTao = DateTime.UtcNow, NgayCapNhat = DateTime.UtcNow,
             DsChiTietPhieuDangKy =
             [

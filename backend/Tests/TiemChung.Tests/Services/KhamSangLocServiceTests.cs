@@ -30,7 +30,7 @@ public class KhamSangLocServiceTests : TaiCoSoTestBase
     {
         var v = await TaoVaccineAsync();
         var choKham = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.ChoKham);
-        var chuaCheckIn = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.DaDuyet);
+        var chuaCheckIn = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.DaDatLich);
         var coSoKhac = await TaoPhieuDichVuAsync([v], TrangThaiPhieu.ChoKham, maCoSo: LeTanThanhKhe.MaCoSo);
         DangNhap(BacSiMau);
 
@@ -150,7 +150,7 @@ public class KhamSangLocServiceTests : TaiCoSoTestBase
     [Fact]
     public async Task Kham_PhieuChuaCheckIn_BaoXungDot()
     {
-        var phieu = await TaoPhieuDichVuAsync([await TaoVaccineAsync()], TrangThaiPhieu.DaDuyet);
+        var phieu = await TaoPhieuDichVuAsync([await TaoVaccineAsync()], TrangThaiPhieu.DaDatLich);
         DangNhap(BacSiMau);
 
         await Assert.ThrowsAsync<ConflictException>(() => _service.KhamAsync(phieu.MaPhieu, Kham(phieu)));

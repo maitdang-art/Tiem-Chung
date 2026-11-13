@@ -16,7 +16,7 @@ public class DotTiemServiceTests : TcmrTestBase
 
     public DotTiemServiceTests(TestDatabase database) : base(database)
     {
-        _service = new DotTiemService(Db, CurrentUser, TaoThongBaoService());
+        _service = new DotTiemService(Db, CurrentUser, TaoThongBaoService(), new PhieuQuaHanService(Db, TaoThongBaoService()));
     }
 
     private async Task<LuuDotTiemRequest> RequestAsync(DateOnly? ngay = null, params string[] vaccine)
@@ -169,7 +169,7 @@ public class DotTiemServiceTests : TcmrTestBase
         await DoiTrangThaiAsync(dot, TrangThaiDot.SapDienRa);
 
         Assert.Equal(2, await DemThongBaoAsync(tk.MaTaiKhoan, LoaiThongBao.HeThong, dot.MaDot));
-        Assert.Equal(TrangThaiPhieu.DaDuyet, (await Db.PhieuDangKy.AsNoTracking().FirstAsync(p => p.MaPhieu == maPhieu)).TrangThai);
+        Assert.Equal(TrangThaiPhieu.DaDatLich, (await Db.PhieuDangKy.AsNoTracking().FirstAsync(p => p.MaPhieu == maPhieu)).TrangThai);
     }
 
     [Fact]

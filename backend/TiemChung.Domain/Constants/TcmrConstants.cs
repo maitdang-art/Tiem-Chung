@@ -8,10 +8,10 @@ public static class TcmrConstants
 
     /// <summary>Phiếu đã đăng ký nhưng chưa tiêm xong – bị hủy theo khi đợt bị hủy, nhận thông báo khi đợt tạm dừng.</summary>
     public static readonly string[] TrangThaiPhieuChuaXong =
-        [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet, TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
+        [TrangThaiPhieu.DaDatLich, TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
 
     /// <summary>Phiếu người dân còn tự hủy được (chưa check-in).</summary>
-    public static readonly string[] TrangThaiPhieuDuocHuy = [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet];
+    public static readonly string[] TrangThaiPhieuDuocHuy = [TrangThaiPhieu.DaDatLich];
 
     /// <summary>Trạng thái đợt được phép chuyển tới từ mỗi trạng thái.</summary>
     public static readonly IReadOnlyDictionary<string, string[]> ChuyenTrangThaiDot = new Dictionary<string, string[]>

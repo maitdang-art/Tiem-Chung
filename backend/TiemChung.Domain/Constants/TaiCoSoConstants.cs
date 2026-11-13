@@ -23,9 +23,8 @@ public static class QuyTrinhTaiCoSo
     public static readonly string[] ChiTietKhongTinhTien =
         [TrangThaiChiTiet.TamHoan, TrangThaiChiTiet.ChongChiDinh, TrangThaiChiTiet.DaHuy];
 
-    /// <summary>Phiếu dịch vụ còn được thu tiền tại quầy.</summary>
-    public static readonly string[] PhieuDuocThuTien =
-        [TrangThaiPhieu.ChoDuyet, TrangThaiPhieu.DaDuyet, TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
+    /// <summary>Phiếu dịch vụ được thu tiền tại quầy: khách đã đến (check-in), chưa tiêm xong – bước 3.</summary>
+    public static readonly string[] PhieuDuocThuTien = [TrangThaiPhieu.ChoKham, TrangThaiPhieu.ChoTiem];
 }
 
 /// <summary>TheoDoiSauTiem.ketLuan.</summary>

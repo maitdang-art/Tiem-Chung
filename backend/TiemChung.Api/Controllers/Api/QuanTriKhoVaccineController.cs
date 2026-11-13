@@ -22,6 +22,18 @@ public class QuanTriKhoVaccineController(IQuanLyKhoService khoService) : Control
     public async Task<ApiResponse<CanhBaoKhoResponse>> CanhBao([FromQuery] string? maCoSo, CancellationToken ct) =>
         ApiResponse<CanhBaoKhoResponse>.Ok(await khoService.LayCanhBaoAsync(maCoSo, ct));
 
+    [HttpGet("so-lo")]
+    public async Task<ApiResponse<TraCuuSoLoResponse?>> TraCuuSoLo(
+        [FromQuery] string maVaccine, [FromQuery] string soLo, [FromQuery] string? maCoSo, CancellationToken ct) =>
+        ApiResponse<TraCuuSoLoResponse?>.Ok(await khoService.TraCuuSoLoAsync(maVaccine, soLo, maCoSo, ct));
+
+    [HttpPost("{id}/bao-huy")]
+    public async Task<ApiResponse<bool>> BaoHuy(string id, BaoHuyLieuRequest request, CancellationToken ct)
+    {
+        await khoService.BaoHuyLieuAsync(id, request, ct);
+        return ApiResponse<bool>.Ok(true, "Đã ghi nhận hủy liều");
+    }
+
     [HttpPost]
     public async Task<ApiResponse<string>> NhapLo(NhapLoRequest request, CancellationToken ct) =>
         ApiResponse<string>.Ok(await khoService.NhapLoAsync(request, ct), "Đã nhập lô vaccine");

@@ -13,8 +13,10 @@ public partial class LoVaccine
     public string NguonCap { get; set; } = null!;
     public int SoLuongNhap { get; set; }
     public int SoLuongTon { get; set; }
-    public string? QuyCachDongGoi { get; set; }
-    public int SoLieuMoiLo { get; set; }
+    public string DonViTinh { get; set; } = null!;
+    public int SoLieuMoiDonVi { get; set; }
+    public int SoLieuHuy { get; set; }
+    public string? LyDoHuy { get; set; }
 
     public Vaccine Vaccine { get; set; } = null!;
     public CoSoYTe CoSo { get; set; } = null!;
