@@ -19,13 +19,14 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
     protected Vaccine Hexaxim => TimVaccine("Hexaxim");
 
     /// <summary>Khung giờ riêng của test tại trung tâm dịch vụ mẫu (không đụng khung giờ seed).</summary>
-    protected async Task<KhungGio> TaoKhungGioAsync(int soNgayToi = 3, int toiDa = 10, int daDat = 0)
+    protected async Task<KhungGio> TaoKhungGioAsync(
+        int soNgayToi = 3, int toiDa = 10, int daDat = 0, TimeOnly? gioBatDau = null, TimeOnly? gioKetThuc = null)
     {
         var coSo = await Db.CoSoYTe.FirstAsync(c => c.TenCoSo.StartsWith("Trung tâm Tiêm chủng Hải Châu"));
         var khungGio = new KhungGio
         {
-            MaCoSo = coSo.MaCoSo, Ngay = GioVietNam.Today.AddDays(soNgayToi), GioBatDau = new TimeOnly(18, 0),
-            GioKetThuc = new TimeOnly(19, 0), SoLuongToiDa = toiDa, SoLuongDaDat = daDat,
+            MaCoSo = coSo.MaCoSo, Ngay = GioVietNam.Today.AddDays(soNgayToi), GioBatDau = gioBatDau ?? new TimeOnly(18, 0),
+            GioKetThuc = gioKetThuc ?? new TimeOnly(19, 0), SoLuongToiDa = toiDa, SoLuongDaDat = daDat,
         };
         Db.KhungGio.Add(khungGio);
         await Db.SaveChangesAsync();

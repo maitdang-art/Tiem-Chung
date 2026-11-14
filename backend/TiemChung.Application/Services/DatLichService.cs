@@ -16,12 +16,15 @@ public class DatLichService(
 {
     public async Task<List<CoSoDatLichResponse>> LayCoSoConChoAsync(CancellationToken ct = default)
     {
-        var ngayMai = GioVietNam.Today.AddDays(1);
+        var homNay = GioVietNam.Today;
+        var bayGio = TimeOnly.FromDateTime(GioVietNam.Now);
         return await db.CoSoYTe.Where(c => c.TrangThai)
             .Select(c => new
             {
                 CoSo = c,
-                NgayTrong = c.DsKhungGio.Where(k => k.Ngay >= ngayMai && k.SoLuongDaDat < k.SoLuongToiDa).Min(k => (DateOnly?)k.Ngay),
+                NgayTrong = c.DsKhungGio
+                    .Where(k => (k.Ngay > homNay || (k.Ngay == homNay && k.GioKetThuc > bayGio)) && k.SoLuongDaDat < k.SoLuongToiDa)
+                    .Min(k => (DateOnly?)k.Ngay),
             })
             .Where(x => x.NgayTrong != null)
             .OrderBy(x => x.CoSo.TenCoSo)
@@ -33,8 +36,9 @@ public class DatLichService(
 
     public async Task<List<KhungGioTrongResponse>> LayKhungGioAsync(string maCoSo, KhungGioTrongQuery query, CancellationToken ct = default)
     {
-        var ngayMai = GioVietNam.Today.AddDays(1);
-        var tuNgay = query.TuNgay > ngayMai ? query.TuNgay.Value : ngayMai;
+        var homNay = GioVietNam.Today;
+        var bayGio = TimeOnly.FromDateTime(GioVietNam.Now);
+        var tuNgay = query.TuNgay > homNay ? query.TuNgay.Value : homNay;
         var denNgay = query.DenNgay ?? tuNgay.AddDays(QuyDinhDatLich.SoNgayXemKhungGioMacDinh - 1);
         if (denNgay < tuNgay) throw new BadRequestException("Khoảng ngày không hợp lệ.");
         if (denNgay.DayNumber - tuNgay.DayNumber >= QuyDinhDatLich.SoNgayXemKhungGioToiDa)
@@ -42,7 +46,9 @@ public class DatLichService(
         if (!await db.CoSoYTe.AnyAsync(c => c.MaCoSo == maCoSo && c.TrangThai, ct))
             throw new NotFoundException("Không tìm thấy cơ sở y tế.");
 
-        return await db.KhungGio.Where(k => k.MaCoSo == maCoSo && k.Ngay >= tuNgay && k.Ngay <= denNgay)
+        // Khung giờ hôm nay đã kết thúc thì không hiện nữa
+        return await db.KhungGio.Where(k => k.MaCoSo == maCoSo && k.Ngay >= tuNgay && k.Ngay <= denNgay
+                                            && (k.Ngay > homNay || k.GioKetThuc > bayGio))
             .OrderBy(k => k.Ngay).ThenBy(k => k.GioBatDau)
             .Select(k => new KhungGioTrongResponse(
                 k.MaKhungGio, k.Ngay, k.GioBatDau, k.GioKetThuc, k.SoLuongToiDa, k.SoLuongDaDat,
@@ -64,11 +70,11 @@ public class DatLichService(
             throw new BadRequestException("Có vaccine không còn trong danh sách tiêm của hồ sơ này, vui lòng tải lại trang.");
 
         var khungGio = await db.KhungGio.Where(k => k.MaKhungGio == request.MaKhungGio)
-                           .Select(k => new { k.MaCoSo, k.Ngay, k.SoLuongDaDat, k.SoLuongToiDa, CoSoHoatDong = k.CoSo.TrangThai })
+                           .Select(k => new { k.MaCoSo, k.Ngay, k.GioKetThuc, k.SoLuongDaDat, k.SoLuongToiDa, CoSoHoatDong = k.CoSo.TrangThai })
                            .FirstOrDefaultAsync(ct)
                        ?? throw new NotFoundException("Không tìm thấy khung giờ.");
-        if (khungGio.Ngay <= GioVietNam.Today || !khungGio.CoSoHoatDong)
-            throw new BadRequestException("Chỉ đặt được khung giờ từ ngày mai trở đi tại cơ sở đang hoạt động.");
+        if (!DieuKienDatLich.KhungGioConDatDuoc(khungGio.Ngay, khungGio.GioKetThuc) || !khungGio.CoSoHoatDong)
+            throw new BadRequestException("Khung giờ đã qua hoặc cơ sở tạm ngừng hoạt động, vui lòng chọn khung giờ khác.");
         if (khungGio.SoLuongDaDat >= khungGio.SoLuongToiDa)
             throw new ConflictException("Khung giờ đã đủ chỗ, vui lòng chọn khung giờ khác.");
 

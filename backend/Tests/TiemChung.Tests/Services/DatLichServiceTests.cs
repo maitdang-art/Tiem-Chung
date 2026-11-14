@@ -22,19 +22,21 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
         var ds = await Service.LayCoSoConChoAsync();
 
         var coSo = Assert.Single(ds, c => c.TenCoSo.StartsWith("Trung tâm Tiêm chủng Hải Châu"));
-        Assert.Equal(GioVietNam.Today.AddDays(1), coSo.NgayTrongGanNhat);
+        // Dữ liệu mẫu có khung giờ từ hôm nay: hôm nay nếu còn khung chưa kết thúc, không thì ngày mai
+        Assert.InRange(coSo.NgayTrongGanNhat, GioVietNam.Today, GioVietNam.Today.AddDays(1));
         Assert.DoesNotContain(ds, c => c.TenCoSo.StartsWith("Trạm Y tế")); // trạm y tế không có khung giờ dịch vụ
     }
 
     [Fact]
-    public async Task LayKhungGio_MacDinhTuNgayMai_TinhSoChoConLai()
+    public async Task LayKhungGio_MacDinhTuHomNay_BoKhungDaQua_TinhSoChoConLai()
     {
         DangNhapNguoiDan();
         var khungGio = await TaoKhungGioAsync(soNgayToi: 2, toiDa: 5, daDat: 5);
 
         var ds = await Service.LayKhungGioAsync(khungGio.MaCoSo, new KhungGioTrongQuery());
 
-        Assert.All(ds, k => Assert.True(k.Ngay > GioVietNam.Today));
+        var bayGio = TimeOnly.FromDateTime(GioVietNam.Now);
+        Assert.All(ds, k => Assert.True(k.Ngay > GioVietNam.Today || (k.Ngay == GioVietNam.Today && k.GioKetThuc > bayGio)));
         Assert.Equal(0, Assert.Single(ds, k => k.MaKhungGio == khungGio.MaKhungGio).ConLai);
         Assert.Contains(ds, k => k.ConLai == 10);
     }
@@ -154,15 +156,28 @@ public class DatLichServiceTests(TestDatabase database) : DatLichTestBase(databa
     }
 
     [Fact]
-    public async Task DatLich_KhungGioHomNay_BaoLoi()
+    public async Task DatLich_KhungGioHomNayChuaKetThuc_DatDuoc()
     {
         var (tk, hoSo) = await TaoNguoiDanMoiAsync();
         DangNhap(tk);
         await ThemVaoGioAsync(hoSo, Vaxigrip);
-        var khungGio = await TaoKhungGioAsync(soNgayToi: 0);
+        var khungGio = await TaoKhungGioAsync(soNgayToi: 0, gioBatDau: new TimeOnly(0, 0), gioKetThuc: new TimeOnly(23, 59));
+
+        var kq = await Service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine], khungGio.MaKhungGio));
+
+        Assert.StartsWith("PDK-DV-", kq.MaPhieu);
+    }
+
+    [Fact]
+    public async Task DatLich_KhungGioDaQua_BaoLoi()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync();
+        DangNhap(tk);
+        await ThemVaoGioAsync(hoSo, Vaxigrip);
+        var homQua = await TaoKhungGioAsync(soNgayToi: -1);
 
         await Assert.ThrowsAsync<BadRequestException>(() =>
-            Service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine], khungGio.MaKhungGio)));
+            Service.DatLichAsync(new DatLichRequest(hoSo.MaHoSo, [Vaxigrip.MaVaccine], homQua.MaKhungGio)));
     }
 
     [Fact]

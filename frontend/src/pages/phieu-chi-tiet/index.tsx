@@ -101,7 +101,7 @@ export default function PhieuChiTietPage() {
             showIcon
             title="Lịch hẹn đã được ghi nhận. Vui lòng đến cơ sở đúng ngày hẹn và check-in tại quầy tiếp nhận."
             description={
-              p.duocDoiLich || p.duocHuy ? 'Bạn có thể đổi lịch hoặc hủy phiếu trước ngày hẹn.' : undefined
+              p.duocDoiLich || p.duocHuy ? 'Bạn có thể đổi lịch hoặc hủy phiếu trước khi đến cơ sở.' : undefined
             }
           />
         )}

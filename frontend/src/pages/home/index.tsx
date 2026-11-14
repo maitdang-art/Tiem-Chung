@@ -293,7 +293,7 @@ const TINH_NANG = [
   { icon: <ScheduleOutlined />, ten: 'Lịch tiêm cá nhân hóa', mo: 'Mũi đến hạn, quá hạn và dự kiến theo từng hồ sơ', path: PATHS.HO_SO },
   { icon: <CalendarOutlined />, ten: 'Đặt lịch tiêm dịch vụ', mo: 'Chọn vaccine, cơ sở, khung giờ trong vài bước', path: PATHS.GIO_TIEM },
   { icon: <BellOutlined />, ten: 'Nhắc lịch & thông báo', mo: 'Nhắc mũi sắp đến hạn, thông báo trạng thái phiếu', path: PATHS.THONG_BAO },
-  { icon: <FileProtectOutlined />, ten: 'Phiếu đăng ký của tôi', mo: 'Theo dõi, đổi lịch hoặc hủy phiếu trước ngày hẹn', path: PATHS.PHIEU_CUA_TOI },
+  { icon: <FileProtectOutlined />, ten: 'Phiếu đăng ký của tôi', mo: 'Theo dõi, đổi lịch hoặc hủy phiếu trước khi đến cơ sở', path: PATHS.PHIEU_CUA_TOI },
 ]
 
 function TinhNang() {
@@ -540,11 +540,11 @@ const HOI_DAP = [
   },
   {
     hoi: 'Đặt lịch xong có phải chờ duyệt không?',
-    dap: 'Không. Đặt xong là có lịch hẹn ngay; đến đúng ngày, bạn đưa mã phiếu cho lễ tân để check-in. Hệ thống nhắc lịch trước ngày hẹn. Nếu không đến, lịch hẹn tự chuyển sang quá hạn và tiền đã trả online được hoàn lại.',
+    dap: 'Không. Đặt xong là có lịch hẹn ngay – đặt được cả trong ngày hôm nay; đến đúng ngày, bạn đưa mã phiếu cho lễ tân để check-in. Hệ thống nhắc lịch trước ngày hẹn. Nếu không đến, lịch hẹn tự chuyển sang quá hạn và tiền đã trả online được hoàn lại.',
   },
   {
     hoi: 'Tôi có thể đổi lịch hoặc hủy phiếu không?',
-    dap: 'Có, trước ngày hẹn bạn có thể đổi sang khung giờ khác hoặc hủy lịch trong mục “Phiếu đăng ký của tôi”. Tiền đã thanh toán online sẽ được hoàn lại khi hủy.',
+    dap: 'Có, trước khi đến cơ sở (kể cả trong ngày hẹn) bạn có thể đổi sang khung giờ khác hoặc hủy lịch trong mục “Phiếu đăng ký của tôi”. Tiền đã thanh toán online sẽ được hoàn lại khi hủy.',
   },
   {
     hoi: 'Tôi không có tài khoản, đến tiêm trực tiếp được không?',

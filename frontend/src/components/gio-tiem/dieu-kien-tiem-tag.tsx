@@ -2,7 +2,7 @@ import { Tag, Tooltip } from 'antd'
 import type { KiemTraTiem } from '@/types/dat-lich'
 import { formatNgay } from '@/utils/format'
 
-/** Điều kiện tiêm của một vaccine trong giỏ theo Rule Engine (tính cho lịch hẹn từ ngày mai). */
+/** Điều kiện tiêm của một vaccine trong giỏ theo Rule Engine (tính cho lịch hẹn từ hôm nay). */
 export function DieuKienTiemTag({ dieuKien }: { dieuKien: KiemTraTiem }) {
   if (dieuKien.duocTiem) return <Tag color="green">Đủ điều kiện tiêm</Tag>
   const lyDo = dieuKien.lyDo.join(' ')

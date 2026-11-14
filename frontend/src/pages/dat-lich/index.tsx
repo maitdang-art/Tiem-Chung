@@ -53,10 +53,10 @@ export default function DatLichPage() {
 
   const daChon = dsMaVaccine ?? hoSo.dsVaccine.filter(datDuoc).map((v) => v.maVaccine)
   const vaccineDaChon = hoSo.dsVaccine.filter((v) => daChon.includes(v.maVaccine))
-  // Ngày hẹn sớm nhất: ngày mai, hoặc ngày muộn nhất mà Rule Engine cho phép trong các vaccine đã chọn
+  // Ngày hẹn sớm nhất: hôm nay, hoặc ngày muộn nhất mà Rule Engine cho phép trong các vaccine đã chọn
   const ngayToiThieu = vaccineDaChon.reduce(
     (max, v) => (v.dieuKien.ngaySomNhat && v.dieuKien.ngaySomNhat > max ? v.dieuKien.ngaySomNhat : max),
-    toDateOnly(dayjs().add(1, 'day')),
+    toDateOnly(dayjs()),
   )
 
   const doiHoSo = (maHoSo: string) => {

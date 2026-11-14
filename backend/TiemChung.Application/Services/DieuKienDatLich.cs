@@ -15,8 +15,13 @@ internal static class DieuKienDatLich
     /// <summary>Cặp vaccine bị trùng: cùng một vaccine, hoặc cùng phòng ít nhất một bệnh.</summary>
     public record CapTrung(VaccineVaBenh Moi, VaccineVaBenh DaCo, List<string> BenhChung);
 
+    /// <summary>Hủy / đổi lịch được khi chưa đến cơ sở (DA_DAT_LICH) và chưa qua ngày hẹn – kể cả đúng ngày hẹn.</summary>
     public static bool DuocHuy(string trangThai, DateOnly ngayHen) =>
-        QuyDinhDatLich.PhieuDuocHuy.Contains(trangThai) && ngayHen > GioVietNam.Today;
+        QuyDinhDatLich.PhieuDuocHuy.Contains(trangThai) && ngayHen >= GioVietNam.Today;
+
+    /// <summary>Khung giờ đặt được: từ hôm nay; khung hôm nay phải chưa kết thúc.</summary>
+    public static bool KhungGioConDatDuoc(DateOnly ngay, TimeOnly gioKetThuc) =>
+        ngay > GioVietNam.Today || (ngay == GioVietNam.Today && gioKetThuc > TimeOnly.FromDateTime(GioVietNam.Now));
 
     /// <summary>Chỉ phiếu dịch vụ (có khung giờ) còn nợ tiền mới thanh toán trực tuyến được; phiếu TCMR miễn phí.</summary>
     public static bool DuocThanhToanOnline(bool laPhieuDichVu, string trangThai, string trangThaiThanhToan, decimal tongTien) =>

@@ -74,7 +74,7 @@ public class PhieuCuaToiService(
         return phieu with
         {
             DuocHuy = DieuKienDatLich.DuocHuy(phieu.TrangThai, phieu.LichHen.TuNgay),
-            DuocDoiLich = phieu.LichHen.MaKhungGio != null && QuyDinhDatLich.PhieuDuocDoiLich.Contains(phieu.TrangThai),
+            DuocDoiLich = phieu.LichHen.MaKhungGio != null && DieuKienDatLich.DuocHuy(phieu.TrangThai, phieu.LichHen.TuNgay),
             DuocThanhToan = DieuKienDatLich.DuocThanhToanOnline(
                 phieu.LichHen.MaKhungGio != null, phieu.TrangThai, phieu.TrangThaiThanhToan, phieu.TongTien),
         };
@@ -90,7 +90,7 @@ public class PhieuCuaToiService(
         if (!QuyDinhDatLich.PhieuDuocHuy.Contains(phieu.TrangThai))
             throw new ConflictException("Phiếu đã được tiếp nhận hoặc đã kết thúc nên không thể hủy.");
         if (!DieuKienDatLich.DuocHuy(phieu.TrangThai, phieu.NgayHen))
-            throw new ConflictException("Chỉ hủy được phiếu trước ngày hẹn tiêm. Vui lòng liên hệ cơ sở y tế.");
+            throw new ConflictException("Lịch hẹn đã qua nên không thể hủy.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         // UPDATE có điều kiện: hai yêu cầu hủy cùng lúc thì chỉ một yêu cầu được trả chỗ khung giờ
@@ -126,16 +126,16 @@ public class PhieuCuaToiService(
                     ?? throw new NotFoundException("Không tìm thấy phiếu đăng ký.");
         if (phieu.MaKhungGio is not { } maKhungGioCu || !QuyDinhDatLich.PhieuDuocDoiLich.Contains(phieu.TrangThai))
             throw new ConflictException("Chỉ đổi lịch được phiếu tiêm dịch vụ chưa đến cơ sở.");
-        if (await db.KhungGio.AnyAsync(k => k.MaKhungGio == maKhungGioCu && k.Ngay <= GioVietNam.Today, ct))
-            throw new ConflictException("Chỉ đổi lịch được trước ngày hẹn. Vui lòng liên hệ cơ sở y tế.");
+        if (await db.KhungGio.AnyAsync(k => k.MaKhungGio == maKhungGioCu && k.Ngay < GioVietNam.Today, ct))
+            throw new ConflictException("Lịch hẹn đã qua nên không thể đổi. Vui lòng đặt lịch mới.");
         if (maKhungGioCu == request.MaKhungGio) throw new BadRequestException("Vui lòng chọn khung giờ khác khung giờ hiện tại.");
 
         var khungGio = await db.KhungGio.Where(k => k.MaKhungGio == request.MaKhungGio)
-                           .Select(k => new { k.MaCoSo, k.Ngay, CoSoHoatDong = k.CoSo.TrangThai })
+                           .Select(k => new { k.MaCoSo, k.Ngay, k.GioKetThuc, CoSoHoatDong = k.CoSo.TrangThai })
                            .FirstOrDefaultAsync(ct)
                        ?? throw new NotFoundException("Không tìm thấy khung giờ.");
-        if (khungGio.Ngay <= GioVietNam.Today || !khungGio.CoSoHoatDong)
-            throw new BadRequestException("Chỉ đặt được khung giờ từ ngày mai trở đi tại cơ sở đang hoạt động.");
+        if (!DieuKienDatLich.KhungGioConDatDuoc(khungGio.Ngay, khungGio.GioKetThuc) || !khungGio.CoSoHoatDong)
+            throw new BadRequestException("Khung giờ đã qua hoặc cơ sở tạm ngừng hoạt động, vui lòng chọn khung giờ khác.");
 
         // Điều kiện tiêm phụ thuộc ngày hẹn nên kiểm tra lại theo ngày mới
         var lyDo = new List<string>();

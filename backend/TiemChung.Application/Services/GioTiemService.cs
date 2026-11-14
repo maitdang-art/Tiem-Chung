@@ -32,7 +32,7 @@ public class GioTiemService(IAppDbContext db, ICurrentUser currentUser, IHoSoSer
             var dsVaccine = new List<GioTiemVaccineResponse>();
             foreach (var x in nhom)
             {
-                var dieuKien = await ruleEngine.KiemTraAsync(x.MaHoSo, x.MaVaccine, homNay.AddDays(1), ct);
+                var dieuKien = await ruleEngine.KiemTraAsync(x.MaHoSo, x.MaVaccine, homNay, ct);
                 dsVaccine.Add(new GioTiemVaccineResponse(x.MaVaccine, x.TenVaccine, x.HinhAnh, x.Gia, x.NgayThem, dieuKien));
             }
             var h = nhom.First();
@@ -84,13 +84,13 @@ public class GioTiemService(IAppDbContext db, ICurrentUser currentUser, IHoSoSer
     // ---------------- Hỗ trợ ----------------
 
     /// <summary>
-    /// Rule Engine kiểm tra nếu tiêm từ ngày mai. Nếu chỉ vướng thời điểm (chưa đủ tuổi, chưa đủ khoảng cách mũi) và ngày sớm nhất
+    /// Rule Engine kiểm tra nếu tiêm từ hôm nay. Nếu chỉ vướng thời điểm (chưa đủ tuổi, chưa đủ khoảng cách mũi) và ngày sớm nhất
     /// còn trong khoảng đặt lịch được thì vẫn cho vào giỏ – người dân chọn ngày hẹn từ ngày đó trở đi.
     /// </summary>
     private async Task KiemTraDieuKienTiemAsync(string maHoSo, string maVaccine, CancellationToken ct)
     {
         var homNay = GioVietNam.Today;
-        var ketQua = await ruleEngine.KiemTraAsync(maHoSo, maVaccine, homNay.AddDays(1), ct);
+        var ketQua = await ruleEngine.KiemTraAsync(maHoSo, maVaccine, homNay, ct);
         if (!ketQua.DuocTiem && ketQua.NgaySomNhat is { } somNhat && somNhat <= homNay.AddDays(QuyDinhDatLich.SoNgayXemKhungGioToiDa))
         {
             var tuNgaySomNhat = await ruleEngine.KiemTraAsync(maHoSo, maVaccine, somNhat, ct);

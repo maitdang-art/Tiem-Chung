@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void
 }
 
-/** Người dân chọn cơ sở + khung giờ mới cho phiếu dịch vụ đã đặt lịch, trước ngày hẹn (dùng lại bước chọn lịch của trang đặt lịch). */
+/** Người dân chọn cơ sở + khung giờ mới cho phiếu dịch vụ đã đặt lịch, trước khi đến cơ sở (dùng lại bước chọn lịch của trang đặt lịch). */
 export function DoiLichModal({ open, maPhieu, onClose }: Props) {
   const doiLich = useBaseMutation({
     mutationFn: (maKhungGio: string) => phieuCuaToiService.doiLich(maPhieu, maKhungGio),

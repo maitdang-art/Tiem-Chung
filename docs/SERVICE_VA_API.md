@@ -336,7 +336,7 @@ Quản trị viên theo dõi **mọi phiếu ở mọi cơ sở** (đơn hàng, 
 ### DatLichService
 | Hàm | Chức năng / quy tắc |
 |---|---|
-| `LayCoSoConChoAsync` | Cơ sở đang hoạt động còn khung giờ trống từ ngày mai. |
+| `LayCoSoConChoAsync` | Cơ sở đang hoạt động còn khung giờ trống **từ hôm nay** (khung hôm nay phải chưa kết thúc). |
 | `LayKhungGioAsync` | Khung giờ của cơ sở (mặc định 14, tối đa 60 ngày), kể cả khung đã đầy (`conLai = 0`). |
 | `DatLichAsync` | Tạo **phiếu DA_DAT_LICH** (không cần duyệt) từ vaccine trong giỏ của **một hồ sơ** + một khung giờ: Rule Engine **kiểm tra lại theo đúng ngày hẹn**; đơn giá chốt tại thời điểm đặt; **giữ chỗ bằng một câu UPDATE có điều kiện** (nhiều người cùng đặt chỗ cuối thì chỉ một người được); xóa vaccine đã đặt khỏi giỏ; **báo lễ tân của cơ sở** có lịch hẹn mới. Tất cả trong một transaction. |
 
@@ -351,8 +351,8 @@ Quản trị viên theo dõi **mọi phiếu ở mọi cơ sở** (đơn hàng, 
 |---|---|
 | `LayDanhSachAsync` | Phiếu của tôi (cả dịch vụ và TCMR), lọc theo trạng thái, hồ sơ, từ khóa. |
 | `LayChiTietAsync` | Người tiêm, cơ sở, lịch hẹn (khung giờ hoặc đợt), các mũi, giao dịch, **kết quả khám sàng lọc**; kèm cờ `duocHuy`, `duocDoiLich`, `duocThanhToan` để giao diện bật/tắt nút. |
-| `HuyAsync` | Hủy phiếu DA_DAT_LICH **trước ngày hẹn**: trả chỗ khung giờ, hủy các mũi; đã thanh toán online thì **ghi nhận hoàn tiền**. Phiếu người khác → 404. |
-| `DoiLichHenAsync` | Phiếu dịch vụ DA_DAT_LICH, **trước ngày hẹn**, đổi sang khung giờ khác: kiểm tra lại Rule Engine theo ngày mới, giữ chỗ khung mới, trả chỗ khung cũ; báo lễ tân. |
+| `HuyAsync` | Hủy phiếu DA_DAT_LICH **trước khi đến cơ sở** (kể cả trong ngày hẹn; lịch đã qua thì không): trả chỗ khung giờ, hủy các mũi; đã thanh toán online thì **ghi nhận hoàn tiền**. Phiếu người khác → 404. |
+| `DoiLichHenAsync` | Phiếu dịch vụ DA_DAT_LICH, **trước khi đến cơ sở**, đổi sang khung giờ khác: kiểm tra lại Rule Engine theo ngày mới, giữ chỗ khung mới, trả chỗ khung cũ; báo lễ tân. |
 
 | API | Quyền | Mô tả |
 |---|---|---|
@@ -716,8 +716,8 @@ client gọi `ThamGiaCuocTroChuyen(id)` để nghe tin của một cuộc trò c
 ```
 ĐẶT ONLINE:      DA_DAT_LICH ──(1) check-in──▶ CHO_KHAM ──(2) khám──▶ CHO_TIEM ──(3)(4)(5)(6) thu tiền, tiêm, theo dõi──▶ HOAN_THANH
                    │  ▲                                          └──▶ TAM_HOAN (không mũi nào được chỉ định)
-                   │  └─ đổi lịch (trước ngày hẹn)
-                   ├─▶ DA_HUY  (người dân trước ngày hẹn / lễ tân / quản trị)
+                   │  └─ đổi lịch (trước khi đến cơ sở)
+                   ├─▶ DA_HUY  (người dân trước khi đến / lễ tân / quản trị)
                    └─▶ QUA_HAN (hệ thống: quá ngày hẹn hoặc đợt TCMR kết thúc mà không đến)
 
 TẠI QUẦY:        (lễ tân tạo hồ sơ + đăng ký) ─────────────▶ CHO_KHAM ──▶ … như trên … ──▶ HOAN_THANH

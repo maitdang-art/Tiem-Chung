@@ -14,7 +14,7 @@ public record DatLichRequest(
     [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vaccine.")] List<string> DsMaVaccine,
     [Required(ErrorMessage = "Chọn khung giờ.")] string MaKhungGio);
 
-/// <summary>Khoảng ngày xem khung giờ; bỏ trống = từ ngày mai, 14 ngày.</summary>
+/// <summary>Khoảng ngày xem khung giờ; bỏ trống = từ hôm nay, 14 ngày (khung hôm nay đã kết thúc không hiện).</summary>
 public class KhungGioTrongQuery
 {
     public DateOnly? TuNgay { get; set; }

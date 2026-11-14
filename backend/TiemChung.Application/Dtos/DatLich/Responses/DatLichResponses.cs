@@ -7,7 +7,7 @@ public record GioTiemHoSoResponse(
     string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string QuanHe, decimal TongTien,
     List<GioTiemVaccineResponse> DsVaccine);
 
-/// <summary>Một vaccine trong giỏ kèm kết quả Rule Engine nếu tiêm từ ngày mai (mũi thứ mấy, ngày sớm nhất, lý do).</summary>
+/// <summary>Một vaccine trong giỏ kèm kết quả Rule Engine nếu tiêm từ hôm nay (mũi thứ mấy, ngày sớm nhất, lý do).</summary>
 public record GioTiemVaccineResponse(
     string MaVaccine, string TenVaccine, string? HinhAnh, decimal Gia, DateTime NgayThem, KiemTraTiemResponse DieuKien);
 

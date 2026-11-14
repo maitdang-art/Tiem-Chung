@@ -70,9 +70,9 @@ export interface PhieuChiTiet {
   dsChiTiet: ChiTietPhieu[]
   dsThanhToan: ThanhToanPhieu[]
   khamSangLoc: KhamSangLocTomTat | null
-  /** Người dân còn tự hủy được (đã đặt lịch, trước ngày hẹn). */
+  /** Người dân còn tự hủy được (đã đặt lịch, chưa đến cơ sở, chưa qua ngày hẹn). */
   duocHuy: boolean
-  /** Còn tự đổi khung giờ hẹn được (phiếu dịch vụ đã đặt lịch, trước ngày hẹn). */
+  /** Còn tự đổi khung giờ hẹn được (phiếu dịch vụ đã đặt lịch, chưa đến cơ sở, chưa qua ngày hẹn). */
   duocDoiLich: boolean
   /** Còn thanh toán trực tuyến được. */
   duocThanhToan: boolean

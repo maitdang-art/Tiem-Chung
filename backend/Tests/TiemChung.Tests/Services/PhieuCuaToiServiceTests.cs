@@ -141,14 +141,26 @@ public class PhieuCuaToiServiceTests(TestDatabase database) : DatLichTestBase(da
     }
 
     [Fact]
-    public async Task Huy_PhieuHenHomNay_BaoXungDot()
+    public async Task Huy_PhieuHenHomNayChuaDen_HuyDuoc()
     {
         var (tk, hoSo) = await TaoNguoiDanMoiAsync();
         var phieu = await TaoPhieuDichVuAsync(hoSo, await TaoKhungGioAsync(soNgayToi: 0), Vaxigrip);
         DangNhap(tk);
 
+        await Service.HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Bận"));
+
+        Assert.Equal(TrangThaiPhieu.DaHuy, (await DocPhieuAsync(phieu.MaPhieu)).TrangThai);
+    }
+
+    [Fact]
+    public async Task Huy_PhieuHenHomQua_BaoXungDot()
+    {
+        var (tk, hoSo) = await TaoNguoiDanMoiAsync();
+        var phieu = await TaoPhieuDichVuAsync(hoSo, await TaoKhungGioAsync(soNgayToi: -1), Vaxigrip);
+        DangNhap(tk);
+
         var ex = await Assert.ThrowsAsync<ConflictException>(() => Service.HuyAsync(phieu.MaPhieu, new HuyPhieuRequest("Bận")));
-        Assert.Contains("trước ngày hẹn", ex.Message);
+        Assert.Contains("đã qua", ex.Message);
     }
 
     [Fact]

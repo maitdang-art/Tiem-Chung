@@ -14,7 +14,7 @@ export interface GioTiemVaccine {
   hinhAnh: string | null
   gia: number
   ngayThem: string
-  /** Điều kiện nếu tiêm từ ngày mai. */
+  /** Điều kiện nếu tiêm từ hôm nay. */
   dieuKien: KiemTraTiem
 }
 

@@ -5,7 +5,7 @@ import { useCoSoDatLich, useKhungGio, type LichDaChon } from '@/pages/dat-lich/h
 import { formatGio, formatNgay, toDateOnly } from '@/utils/format'
 
 interface Props {
-  /** YYYY-MM-DD – ngày hẹn sớm nhất (ngày mai hoặc ngày Rule Engine cho phép muộn nhất trong các vaccine đã chọn). */
+  /** YYYY-MM-DD – ngày hẹn sớm nhất (hôm nay hoặc ngày Rule Engine cho phép muộn nhất trong các vaccine đã chọn). */
   ngayToiThieu: string
   lich?: LichDaChon
   onChon: (lich: LichDaChon) => void
@@ -24,11 +24,11 @@ export function ChonLichStep({ ngayToiThieu, lich, onChon, onQuayLai }: Props) {
   const ngayConCho = new Set(khungGio.data?.filter((k) => k.conLai > 0).map((k) => k.ngay))
   const trongNgay = khungGio.data?.filter((k) => k.ngay === ngay) ?? []
   const khungGioDaChon = trongNgay.find((k) => k.maKhungGio === maKhungGio && k.conLai > 0)
-  const ngayMai = toDateOnly(dayjs().add(1, 'day'))
+  const homNay = toDateOnly(dayjs())
 
   return (
     <Flex vertical gap={16}>
-      {ngayToiThieu > ngayMai && (
+      {ngayToiThieu > homNay && (
         <Alert
           type="info"
           showIcon
