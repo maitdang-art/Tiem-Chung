@@ -18,7 +18,7 @@ Danh sách được trích trực tiếp từ code (`TiemChung.Application/Servi
 1. [Xác thực & tài khoản](#1-xác-thực--tài-khoản) – AuthService
 2. [Hồ sơ người tiêm & Rule Engine](#2-hồ-sơ-người-tiêm--rule-engine) – HoSoService, LichTiemRuleEngine, TraCuuHoSoService
 3. [Danh mục & quản trị hệ thống](#3-danh-mục--quản-trị-hệ-thống) – VaccineService, DanhMucService, CoSoService, QuanLyKhungGioService, QuanLyKhoService, QuanLyTaiKhoanService, ThongKeService, QuanLyPhieuService
-4. [Đặt lịch dịch vụ & thanh toán](#4-đặt-lịch-dịch-vụ--thanh-toán) – GioTiemService, VaccineQuanTamService, DatLichService, PhieuCuaToiService, ThanhToanOnlineService
+4. [Đặt lịch dịch vụ & thanh toán](#4-đặt-lịch-dịch-vụ--thanh-toán) – GioTiemService, DatLichService, PhieuCuaToiService, ThanhToanOnlineService
 5. [Quy trình tại cơ sở](#5-quy-trình-tại-cơ-sở) – TiepNhanService, ThuNganService, KhamSangLocService, TiemChungService
 6. [Tiêm chủng mở rộng (TCMR)](#6-tiêm-chủng-mở-rộng-tcmr) – ChuongTrinhService, LichTcmrService, DotTiemService, MoiTiemService, DieuKienTcmrService, DangKyTcmrService
 7. [Thông báo & nhắc lịch](#7-thông-báo--nhắc-lịch) – ThongBaoService, NhacLichService
@@ -45,7 +45,7 @@ Mọi `{id}` trên đường dẫn API là mã có ý nghĩa (không còn UUID),
 5. Mã được sinh tự động khi lưu (lớp `SinhMaKhoaChinhInterceptor` + `QuyTacMaKhoaChinh` ở
    `TiemChung.Infrastructure/Data/MaKhoa`). Vì mã chứa dữ liệu nên hệ thống **không cho sửa** các trường nằm trong mã
    (hãng / chương trình của vaccine; vaccine / mũi của lịch TCMR; cơ sở / tháng bắt đầu của đợt tiêm). Muốn đổi thì tạo bản ghi mới.
-6. Bảng trung gian nhiều – nhiều (`vaccineNhomBenh`, `vaccineQuanTam`, `dotTiemVaccine`, `gioTiem`…) dùng khóa chính ghép từ 2 mã cha.
+6. Bảng trung gian nhiều – nhiều (`vaccineNhomBenh`, `dotTiemVaccine`, `danhSachDangKy`…) dùng khóa chính ghép từ 2 mã cha.
 
 | Bảng | Mẫu mã | Ví dụ | Đọc mã |
 |---|---|---|---|
@@ -332,17 +332,6 @@ Quản trị viên theo dõi **mọi phiếu ở mọi cơ sở** (đơn hàng, 
 | `GET /api/gio-tiem/so-luong` | Người dân | Đếm số vaccine |
 | `POST /api/gio-tiem` | Người dân | Thêm `{maHoSo, maVaccine}` |
 | `DELETE /api/gio-tiem/{maHoSo}/{maVaccine}` | Người dân | Bỏ khỏi giỏ |
-
-### VaccineQuanTamService
-| Hàm | Chức năng |
-|---|---|
-| `LayCuaToiAsync` | Vaccine tôi đánh dấu quan tâm. |
-| `DoiTrangThaiAsync` | Bật/tắt quan tâm (nút trái tim), trả về trạng thái mới. |
-
-| API | Quyền | Mô tả |
-|---|---|---|
-| `GET /api/vaccine-quan-tam` | Người dân | Danh sách quan tâm |
-| `POST /api/vaccine-quan-tam/{maVaccine}` | Người dân | Bật/tắt quan tâm |
 
 ### DatLichService
 | Hàm | Chức năng / quy tắc |

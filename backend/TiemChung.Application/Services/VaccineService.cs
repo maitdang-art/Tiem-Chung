@@ -127,7 +127,6 @@ public class VaccineService(IAppDbContext db, IFileStorage fileStorage) : IVacci
         || await db.DotTiemVaccine.AnyAsync(x => x.MaVaccine == ma, ct)
         || await db.LichTiemChuongTrinh.AnyAsync(x => x.MaVaccine == ma, ct)
         || await db.DanhSachDangKy.AnyAsync(x => x.MaVaccine == ma, ct)
-        || await db.VaccineQuanTam.AnyAsync(x => x.MaVaccine == ma, ct)
         || await db.KetQuaGoiYLich.AnyAsync(x => x.MaVaccine == ma, ct);
 
     private async Task GanDuLieuAsync(Vaccine v, LuuVaccineRequest r, CancellationToken ct)

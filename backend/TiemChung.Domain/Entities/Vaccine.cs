@@ -33,5 +33,4 @@ public partial class Vaccine
     public ICollection<LoVaccine> DsLoVaccine { get; set; } = new List<LoVaccine>();
     public ICollection<PhacDoTiem> DsPhacDoTiem { get; set; } = new List<PhacDoTiem>();
     public ICollection<VaccineNhomBenh> DsVaccineNhomBenh { get; set; } = new List<VaccineNhomBenh>();
-    public ICollection<VaccineQuanTam> DsVaccineQuanTam { get; set; } = new List<VaccineQuanTam>();
 }

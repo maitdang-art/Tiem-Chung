@@ -445,31 +445,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "VaccineQuanTam",
-                columns: table => new
-                {
-                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    ngayThem = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VaccineQuanTam", x => new { x.maTaiKhoan, x.maVaccine });
-                    table.ForeignKey(
-                        name: "FK_VaccineQuanTam_TaiKhoan_maTaiKhoan",
-                        column: x => x.maTaiKhoan,
-                        principalTable: "TaiKhoan",
-                        principalColumn: "maTaiKhoan",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_VaccineQuanTam_Vaccine_maVaccine",
-                        column: x => x.maVaccine,
-                        principalTable: "Vaccine",
-                        principalColumn: "maVaccine",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "XacThucOtp",
                 columns: table => new
                 {
@@ -1282,11 +1257,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maNhomBenh");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VaccineQuanTam_maVaccine",
-                table: "VaccineQuanTam",
-                column: "maVaccine");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_VaiTro_tenVaiTro",
                 table: "VaiTro",
                 column: "tenVaiTro",
@@ -1348,9 +1318,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "VaccineNhomBenh");
-
-            migrationBuilder.DropTable(
-                name: "VaccineQuanTam");
 
             migrationBuilder.DropTable(
                 name: "XacThucOtp");

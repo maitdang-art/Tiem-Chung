@@ -2,7 +2,6 @@ import { MedicineBoxOutlined } from '@ant-design/icons'
 import { Card, Flex, Tag, Typography } from 'antd'
 import { Link } from 'react-router'
 import { StatusTag } from '@/components/commons/status-tag'
-import { QuanTamButton } from '@/components/vaccine/quan-tam-button'
 import { ThemVaoGioButton } from '@/components/vaccine/them-vao-gio-button'
 import { LOAI_CHUONG_TRINH } from '@/constants/status'
 import { PATHS, toPath } from '@/routes/paths'
@@ -36,14 +35,11 @@ export function VaccineCard({ vaccine: v }: { vaccine: VaccineTomTat }) {
         </Link>
       }
     >
-      <Flex justify="space-between" align="flex-start" gap={8}>
-        <Link to={link}>
-          <Typography.Title level={5} ellipsis={{ rows: 2, tooltip: v.tenVaccine }} style={{ margin: 0, minHeight: 48 }}>
-            {v.tenVaccine}
-          </Typography.Title>
-        </Link>
-        <QuanTamButton maVaccine={v.maVaccine} />
-      </Flex>
+      <Link to={link}>
+        <Typography.Title level={5} ellipsis={{ rows: 2, tooltip: v.tenVaccine }} style={{ margin: 0, minHeight: 48 }}>
+          {v.tenVaccine}
+        </Typography.Title>
+      </Link>
       <Typography.Text type="secondary">{v.tenHang}</Typography.Text>
       <Flex wrap gap={4} style={{ minHeight: 52, alignContent: 'flex-start' }}>
         <StatusTag map={LOAI_CHUONG_TRINH} value={v.loaiChuongTrinh} />

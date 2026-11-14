@@ -36,7 +36,6 @@ public partial class AppDbContext : IAppDbContext
     public DbSet<TinNhan> TinNhan => Set<TinNhan>();
     public DbSet<Vaccine> Vaccine => Set<Vaccine>();
     public DbSet<VaccineNhomBenh> VaccineNhomBenh => Set<VaccineNhomBenh>();
-    public DbSet<VaccineQuanTam> VaccineQuanTam => Set<VaccineQuanTam>();
     public DbSet<VaiTro> VaiTro => Set<VaiTro>();
     public DbSet<XacThucOtp> XacThucOtp => Set<XacThucOtp>();
 
@@ -490,16 +489,6 @@ public partial class AppDbContext : IAppDbContext
             b.Property(x => x.MaNhomBenh).HasColumnName("maNhomBenh").HasMaxLength(50);
             b.HasOne(x => x.Vaccine).WithMany(p => p.DsVaccineNhomBenh).HasForeignKey(x => x.MaVaccine).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.NhomBenh).WithMany(p => p.DsVaccineNhomBenh).HasForeignKey(x => x.MaNhomBenh).OnDelete(DeleteBehavior.Restrict);
-        });
-        mb.Entity<VaccineQuanTam>(b =>
-        {
-            b.ToTable("VaccineQuanTam");
-            b.HasKey(x => new { x.MaTaiKhoan, x.MaVaccine });
-            b.Property(x => x.MaTaiKhoan).HasColumnName("maTaiKhoan").HasMaxLength(50);
-            b.Property(x => x.MaVaccine).HasColumnName("maVaccine").HasMaxLength(50);
-            b.Property(x => x.NgayThem).HasColumnName("ngayThem");
-            b.HasOne(x => x.TaiKhoan).WithMany(p => p.DsVaccineQuanTam).HasForeignKey(x => x.MaTaiKhoan).OnDelete(DeleteBehavior.Restrict);
-            b.HasOne(x => x.Vaccine).WithMany(p => p.DsVaccineQuanTam).HasForeignKey(x => x.MaVaccine).OnDelete(DeleteBehavior.Restrict);
         });
         mb.Entity<VaiTro>(b =>
         {

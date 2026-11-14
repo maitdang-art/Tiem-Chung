@@ -12,7 +12,7 @@ using TiemChung.Infrastructure.Data;
 namespace TiemChung.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261113175032_KhoiTao")]
+    [Migration("20261114001052_KhoiTao")]
     partial class KhoiTao
     {
         /// <inheritdoc />
@@ -1618,29 +1618,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.ToTable("VaccineNhomBenh", (string)null);
                 });
 
-            modelBuilder.Entity("TiemChung.Domain.Entities.VaccineQuanTam", b =>
-                {
-                    b.Property<string>("MaTaiKhoan")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("maTaiKhoan");
-
-                    b.Property<string>("MaVaccine")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("maVaccine");
-
-                    b.Property<DateTime>("NgayThem")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ngayThem");
-
-                    b.HasKey("MaTaiKhoan", "MaVaccine");
-
-                    b.HasIndex("MaVaccine");
-
-                    b.ToTable("VaccineQuanTam", (string)null);
-                });
-
             modelBuilder.Entity("TiemChung.Domain.Entities.VaiTro", b =>
                 {
                     b.Property<string>("MaVaiTro")
@@ -2241,25 +2218,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("Vaccine");
                 });
 
-            modelBuilder.Entity("TiemChung.Domain.Entities.VaccineQuanTam", b =>
-                {
-                    b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "TaiKhoan")
-                        .WithMany("DsVaccineQuanTam")
-                        .HasForeignKey("MaTaiKhoan")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TiemChung.Domain.Entities.Vaccine", "Vaccine")
-                        .WithMany("DsVaccineQuanTam")
-                        .HasForeignKey("MaVaccine")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("TaiKhoan");
-
-                    b.Navigation("Vaccine");
-                });
-
             modelBuilder.Entity("TiemChung.Domain.Entities.XacThucOtp", b =>
                 {
                     b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "TaiKhoan")
@@ -2383,8 +2341,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
                     b.Navigation("DsTinNhan");
 
-                    b.Navigation("DsVaccineQuanTam");
-
                     b.Navigation("DsXacThucOtp");
                 });
 
@@ -2407,8 +2363,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("DsPhacDoTiem");
 
                     b.Navigation("DsVaccineNhomBenh");
-
-                    b.Navigation("DsVaccineQuanTam");
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.VaiTro", b =>

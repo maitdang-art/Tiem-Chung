@@ -3,7 +3,6 @@ import { Alert, Button, Card, Col, Descriptions, Flex, Result, Row, Spin, Table,
 import { useNavigate, useParams } from 'react-router'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
-import { QuanTamButton } from '@/components/vaccine/quan-tam-button'
 import { ThemVaoGioButton } from '@/components/vaccine/them-vao-gio-button'
 import { DON_VI_TINH, DUONG_DUNG, LOAI_CHUONG_TRINH } from '@/constants/status'
 import { useVaccine } from '@/hooks/use-vaccine'
@@ -49,12 +48,7 @@ export default function VaccineDetailPage() {
               <Typography.Title level={3} style={{ margin: 0, color: '#cf1322' }}>
                 {formatTien(v.gia)}
               </Typography.Title>
-              <Flex gap={8} align="center">
-                <div style={{ flex: 1 }}>
-                  <ThemVaoGioButton maVaccine={v.maVaccine} tenVaccine={v.tenVaccine} block />
-                </div>
-                <QuanTamButton maVaccine={v.maVaccine} />
-              </Flex>
+              <ThemVaoGioButton maVaccine={v.maVaccine} tenVaccine={v.tenVaccine} block />
             </Flex>
           </Card>
         </Col>

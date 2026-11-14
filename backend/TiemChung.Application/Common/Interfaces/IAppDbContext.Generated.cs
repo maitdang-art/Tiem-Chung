@@ -35,7 +35,6 @@ public partial interface IAppDbContext
     DbSet<TinNhan> TinNhan { get; }
     DbSet<Vaccine> Vaccine { get; }
     DbSet<VaccineNhomBenh> VaccineNhomBenh { get; }
-    DbSet<VaccineQuanTam> VaccineQuanTam { get; }
     DbSet<VaiTro> VaiTro { get; }
     DbSet<XacThucOtp> XacThucOtp { get; }
 }

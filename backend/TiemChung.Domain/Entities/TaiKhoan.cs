@@ -31,6 +31,5 @@ public partial class TaiKhoan
     public ICollection<TheoDoiSauTiem> DsTheoDoiSauTiem { get; set; } = new List<TheoDoiSauTiem>();
     public ICollection<ThongBao> DsThongBao { get; set; } = new List<ThongBao>();
     public ICollection<TinNhan> DsTinNhan { get; set; } = new List<TinNhan>();
-    public ICollection<VaccineQuanTam> DsVaccineQuanTam { get; set; } = new List<VaccineQuanTam>();
     public ICollection<XacThucOtp> DsXacThucOtp { get; set; } = new List<XacThucOtp>();
 }
