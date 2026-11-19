@@ -155,6 +155,27 @@ public class DotTiemService(
         var soTcmr = await db.Vaccine.CountAsync(
             v => maVaccine.Contains(v.MaVaccine) && v.ChuongTrinh.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr, ct);
         if (soTcmr != maVaccine.Count) throw new BadRequestException("Chỉ được chọn vắc xin thuộc chương trình tiêm chủng mở rộng.");
+        await CanhBaoDoTuoiAsync(r, maVaccine, ct);
+    }
+
+    /// <summary>
+    /// Đợt rộng hơn khoảng tuổi của từng vắc xin là bình thường (đợt cho trẻ dưới 6 tuổi có cả vắc xin sởi từ 9 tháng).
+    /// Chỉ cảnh báo khi KHÔNG ai trong độ tuổi của đợt tiêm được vắc xin đó – thường là chọn nhầm; vẫn cho lưu khi đã xác nhận
+    /// (ví dụ đợt tiêm sởi sớm cho trẻ 6–8 tháng khi có dịch).
+    /// </summary>
+    private async Task CanhBaoDoTuoiAsync(LuuDotTiemRequest r, List<string> maVaccine, CancellationToken ct)
+    {
+        if (r.BoQuaCanhBao) return;
+        var dotTu = r.DoTuoiTuThang ?? 0;
+        var dotDen = r.DoTuoiDenThang ?? int.MaxValue;
+        var ds = await db.Vaccine.Where(v => maVaccine.Contains(v.MaVaccine))
+            .Select(v => new { v.TenVaccine, v.DoTuoiTu, v.DoTuoiDen }).ToListAsync(ct);
+        var canhBao = ds
+            .Where(v => (v.DoTuoiTu ?? 0) > dotDen || (v.DoTuoiDen ?? int.MaxValue) < dotTu)
+            .Select(v => $"{v.TenVaccine} được dùng {DoTuoiQuyTac.MoTa(v.DoTuoiTu, v.DoTuoiDen)} – "
+                         + $"không ai trong độ tuổi của đợt ({DoTuoiQuyTac.MoTa(r.DoTuoiTuThang, r.DoTuoiDenThang)}) tiêm được.")
+            .ToList();
+        if (canhBao.Count > 0) throw new CanhBaoException(canhBao);
     }
 
     private static void KiemTraNgayBatDau(DateOnly ngayBatDau)

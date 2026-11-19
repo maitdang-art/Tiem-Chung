@@ -17,3 +17,8 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Biến môi trường cục bộ (bí mật)
+.env
+.env.local
+.env.*.local

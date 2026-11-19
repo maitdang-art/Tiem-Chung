@@ -24,3 +24,14 @@ public class NotFoundException(string message) : ApiException(message, 404);
 public class ConflictException(string message) : ApiException(message, 409);
 
 public class TooManyRequestsException(string message) : ApiException(message, 429);
+
+/// <summary>
+/// Cảnh báo cần người dùng xác nhận (không phải lỗi chặn): trả 409 kèm <c>errors.canhBao</c>.
+/// Giao diện hiện danh sách cảnh báo; người dùng đồng ý thì gửi lại kèm cờ bỏ qua cảnh báo.
+/// </summary>
+public class CanhBaoException(IReadOnlyList<string> dsCanhBao)
+    : ApiException("Dữ liệu có điểm cần xác nhận trước khi lưu.", 409,
+        new Dictionary<string, string[]> { [Khoa] = [.. dsCanhBao] })
+{
+    public const string Khoa = "canhBao";
+}

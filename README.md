@@ -37,6 +37,19 @@ cd ../backend && dotnet test
 
 Tài khoản mẫu và quy ước code: xem [docs/QUY_UOC_CODE.md](docs/QUY_UOC_CODE.md).
 
+### Cấu hình
+
+Toàn bộ biến cấu hình kèm giải thích nằm trong [backend/TiemChung.Api/appsettings.example.json](backend/TiemChung.Api/appsettings.example.json)
+(frontend: [frontend/.env.example](frontend/.env.example)). Giá trị bí mật đặt bằng `dotnet user-secrets`, không ghi vào file trong git.
+
+| Mục | Bắt buộc | Để trống thì |
+|---|---|---|
+| `Jwt:Secret` | **Có** (≥ 32 ký tự) | Ứng dụng không khởi động |
+| `ConnectionStrings:Default` | Có | Dùng giá trị trong `appsettings.Development.json` (khớp docker-compose) |
+| `Smtp:*` – Gmail *(bên thứ 3)* | Không | Không gửi mail; nội dung mail (kể cả OTP) ghi ra log |
+| `VnPay:*` *(bên thứ 3)* | Không | Dùng cổng thanh toán giả lập để chạy thử |
+| `Ai:ApiKey` – Anthropic *(bên thứ 3)* | Không | Trợ lý AI chạy chế độ ngoại tuyến (tài liệu + Rule Engine) |
+
 ## Cấu trúc
 
 ```

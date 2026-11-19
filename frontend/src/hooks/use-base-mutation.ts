@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { App } from 'antd'
 import type { ApiRes } from '@/types/common'
-import { getApiErrorMessage } from '@/utils/error'
+import { getApiErrorMessage, layCanhBao } from '@/utils/error'
 
 interface Options<TData, TVariables> {
   mutationFn: (variables: TVariables) => Promise<ApiRes<TData>>
@@ -30,6 +30,8 @@ export function useBaseMutation<TData = unknown, TVariables = void>({
       onSuccess?.(res.data, variables)
     },
     onError: (error) => {
+      // Cảnh báo cần xác nhận do màn hình gọi tự hiện hộp thoại (useXacNhanCanhBao), không báo lỗi
+      if (layCanhBao(error)) return
       message.error(getApiErrorMessage(error))
     },
   })

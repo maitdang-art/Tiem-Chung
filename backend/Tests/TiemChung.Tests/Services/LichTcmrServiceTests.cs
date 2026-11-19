@@ -56,4 +56,18 @@ public class LichTcmrServiceTests : ServiceTestBase
 
         await Assert.ThrowsAsync<ConflictException>(() => _service.TaoAsync(req));
     }
+
+    [Fact]
+    public async Task Tao_MuiNgoaiKhoangTuoiCuaVaccine_CanhBao_XacNhanThiLuu()
+    {
+        // MVVAC (sởi) dùng từ 9 tháng tuổi – đặt mũi lúc 6 tháng (ví dụ chống dịch) phải được xác nhận
+        var soi = TimVaccine("Vắc xin Sởi (MVVAC)");
+        var req = new LuuLichTcmrRequest(soi.MaVaccine, 5, 6, false, "Tiêm sớm khi có dịch");
+
+        var loi = await Assert.ThrowsAsync<CanhBaoException>(() => _service.TaoAsync(req));
+        Assert.Contains("9 tháng tuổi", Assert.Single(loi.Errors![CanhBaoException.Khoa]));
+
+        var ma = await _service.TaoAsync(req with { BoQuaCanhBao = true });
+        Assert.False(string.IsNullOrEmpty(ma));
+    }
 }

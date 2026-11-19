@@ -21,6 +21,7 @@ public class LichTcmrService(IAppDbContext db) : ILichTcmrService
     {
         var maChuongTrinh = await KiemTraVaccineTcmrAsync(request.MaVaccine, ct);
         await KiemTraTrungMuiAsync(request, null, ct);
+        await CanhBaoDoTuoiAsync(request, ct);
 
         var lich = new LichTiemChuongTrinh { MaChuongTrinh = maChuongTrinh };
         GanDuLieu(lich, request);
@@ -37,6 +38,7 @@ public class LichTcmrService(IAppDbContext db) : ILichTcmrService
                 "Không thể đổi vaccine hoặc mũi thứ vì chúng là một phần mã lịch. Hãy xóa và tạo dòng lịch mới.");
         await KiemTraVaccineTcmrAsync(request.MaVaccine, ct);
         await KiemTraTrungMuiAsync(request, maLichCt, ct);
+        await CanhBaoDoTuoiAsync(request, ct);
 
         GanDuLieu(lich, request);
         await db.SaveChangesAsync(ct);
@@ -49,6 +51,30 @@ public class LichTcmrService(IAppDbContext db) : ILichTcmrService
     }
 
     // ---------------- Hỗ trợ ----------------
+
+    /// <summary>
+    /// Lịch quốc gia thường nằm trong khoảng tuổi cấp phép của vắc xin; lệch thường là nhập nhầm.
+    /// Không chặn cứng vì có trường hợp được chỉ đạo tiêm ngoài khoảng tuổi (ví dụ chống dịch) – yêu cầu xác nhận.
+    /// </summary>
+    private async Task CanhBaoDoTuoiAsync(LuuLichTcmrRequest r, CancellationToken ct)
+    {
+        if (r.BoQuaCanhBao) return;
+        var v = await db.Vaccine.Where(x => x.MaVaccine == r.MaVaccine)
+            .Select(x => new
+            {
+                x.TenVaccine, x.DoTuoiTu, x.DoTuoiDen,
+                TuoiToiThieuMui = x.DsPhacDoTiem.Where(p => p.MuiThu == r.MuiThu).Select(p => p.DoTuoiToiThieu).FirstOrDefault(),
+            })
+            .FirstAsync(ct);
+        var canhBao = new List<string>();
+        if ((v.DoTuoiTu is { } tu && r.DoTuoiThang < tu) || (v.DoTuoiDen is { } den && r.DoTuoiThang > den))
+            canhBao.Add($"{v.TenVaccine} được dùng {DoTuoiQuyTac.MoTa(v.DoTuoiTu, v.DoTuoiDen)}, "
+                        + $"nhưng mũi {r.MuiThu} đặt lúc {DoTuoiQuyTac.Thang(r.DoTuoiThang)}.");
+        if (v.TuoiToiThieuMui is { } toiThieu && r.DoTuoiThang < toiThieu)
+            canhBao.Add($"Phác đồ của {v.TenVaccine} quy định mũi {r.MuiThu} tiêm từ {DoTuoiQuyTac.Thang(toiThieu)}, "
+                        + $"lịch đang đặt lúc {DoTuoiQuyTac.Thang(r.DoTuoiThang)}.");
+        if (canhBao.Count > 0) throw new CanhBaoException(canhBao);
+    }
 
     private async Task<LichTiemChuongTrinh> TimAsync(string maLichCt, CancellationToken ct) =>
         await db.LichTiemChuongTrinh.FirstOrDefaultAsync(

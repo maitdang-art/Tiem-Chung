@@ -1,5 +1,6 @@
 import { Form, Input, InputNumber, Modal, Select, Switch } from 'antd'
 import { useEffect } from 'react'
+import { useXacNhanCanhBao } from '@/hooks/use-xac-nhan-canh-bao'
 import { useLichTcmrMutations, useVaccineTcmr } from '@/pages/admin/chuong-trinh-tcmr/hooks/use-lich-tcmr'
 import type { LichTcmr, LuuLichTcmrRequest } from '@/types/tcmr'
 import { applyFormErrors } from '@/utils/error'
@@ -15,6 +16,7 @@ export function LichTcmrFormModal({ open, lich, onClose }: Props) {
   const [form] = Form.useForm<LuuLichTcmrRequest>()
   const { data: vaccine, isLoading } = useVaccineTcmr()
   const { create, update } = useLichTcmrMutations()
+  const xacNhanCanhBao = useXacNhanCanhBao()
 
   useEffect(() => {
     if (!open) return
@@ -22,11 +24,18 @@ export function LichTcmrFormModal({ open, lich, onClose }: Props) {
     if (lich) form.setFieldsValue(lich)
   }, [open, lich, form])
 
-  const onFinish = (data: LuuLichTcmrRequest) => {
-    const callbacks = { onSuccess: onClose, onError: (e: unknown) => applyFormErrors(form, e) }
+  const gui = (data: LuuLichTcmrRequest) => {
+    const callbacks = {
+      onSuccess: onClose,
+      onError: (e: unknown) => {
+        if (!xacNhanCanhBao(e, () => gui({ ...data, boQuaCanhBao: true }))) applyFormErrors(form, e)
+      },
+    }
     if (lich) update.mutate({ id: lich.maLichCt, data }, callbacks)
     else create.mutate(data, callbacks)
   }
+
+  const onFinish = (data: LuuLichTcmrRequest) => gui(data)
 
   return (
     <Modal

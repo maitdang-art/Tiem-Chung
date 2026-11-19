@@ -52,6 +52,8 @@ export interface LuuLichTcmrRequest {
   doTuoiThang: number
   batBuoc: boolean
   ghiChu?: string | null
+  /** Đã xác nhận cảnh báo lệch độ tuổi. */
+  boQuaCanhBao?: boolean
 }
 
 // ---------------- Đợt tiêm ----------------
@@ -106,6 +108,8 @@ export interface LuuDotTiemRequest {
   doTuoiDenThang?: number | null
   soLuongToiDa: number
   vaccine: { maVaccine: string; soLuongCap: number }[]
+  /** Đã xác nhận cảnh báo lệch độ tuổi giữa đợt và vắc xin. */
+  boQuaCanhBao?: boolean
 }
 
 export interface DoiTrangThaiDotRequest {

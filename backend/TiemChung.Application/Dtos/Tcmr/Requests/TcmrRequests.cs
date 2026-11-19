@@ -20,7 +20,9 @@ public record LuuLichTcmrRequest(
     [Range(1, 10, ErrorMessage = "Mũi thứ từ 1 đến 10.")] int MuiThu,
     [Range(0, 1200, ErrorMessage = "Tháng tuổi không hợp lệ.")] int DoTuoiThang,
     bool BatBuoc,
-    string? GhiChu);
+    string? GhiChu,
+    // Đã xác nhận cảnh báo lệch độ tuổi (ví dụ tiêm sớm hơn chỉ định khi có dịch theo chỉ đạo của Bộ Y tế)
+    bool BoQuaCanhBao = false);
 
 // ---------------- Đợt tiêm (quản trị) ----------------
 
@@ -45,7 +47,9 @@ public record LuuDotTiemRequest(
     [Range(0, 1200, ErrorMessage = "Độ tuổi không hợp lệ.")] int? DoTuoiTuThang,
     [Range(0, 1200, ErrorMessage = "Độ tuổi không hợp lệ.")] int? DoTuoiDenThang,
     [Range(1, 100_000, ErrorMessage = "Số lượng tối đa phải lớn hơn 0.")] int SoLuongToiDa,
-    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vắc xin cho đợt.")] List<DotVaccineRequest> Vaccine);
+    [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vắc xin cho đợt.")] List<DotVaccineRequest> Vaccine,
+    // Đã xác nhận cảnh báo lệch độ tuổi giữa đợt và vắc xin
+    bool BoQuaCanhBao = false);
 
 public record DoiTrangThaiDotRequest(
     [Required, RegularExpression("^(SAP_DIEN_RA|DANG_DIEN_RA|TAM_DUNG|DA_KET_THUC|DA_HUY)$", ErrorMessage = "Trạng thái không hợp lệ.")]

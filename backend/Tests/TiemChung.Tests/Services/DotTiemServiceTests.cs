@@ -226,4 +226,28 @@ public class DotTiemServiceTests : TcmrTestBase
         Assert.Contains(ds.Data, d => d.MaDot == huy.MaDot);
         Assert.All(ds.Data, d => Assert.Equal(TrangThaiDot.DaHuy, d.TrangThai));
     }
+
+    [Fact]
+    public async Task Tao_VaccineKhongAiTrongDoTuoiCuaDotTiemDuoc_CanhBao_XacNhanThiLuu()
+    {
+        DangNhap(QuanTriMau);
+        // Đợt cho trẻ 0–6 tháng nhưng có vắc xin Sởi – Rubella (từ 18 tháng)
+        var req = await RequestAsync(null, "Vắc xin 5 trong 1", "Vắc xin Sởi – Rubella") with { DoTuoiTuThang = 0, DoTuoiDenThang = 6 };
+
+        var loi = await Assert.ThrowsAsync<CanhBaoException>(() => _service.TaoAsync(req));
+        var canhBao = Assert.Single(loi.Errors![CanhBaoException.Khoa]);
+        Assert.Contains("Sởi – Rubella", canhBao);
+
+        Assert.False(string.IsNullOrEmpty(await _service.TaoAsync(req with { BoQuaCanhBao = true })));
+    }
+
+    [Fact]
+    public async Task Tao_DotRongHonKhoangTuoiVaccine_KhongCanhBao()
+    {
+        DangNhap(QuanTriMau);
+        // Đợt 0–24 tháng có vắc xin Sởi (từ 9 tháng): một phần trẻ tiêm được – bình thường
+        var req = await RequestAsync(null, "Vắc xin 5 trong 1", "Vắc xin Sởi (MVVAC)");
+
+        Assert.False(string.IsNullOrEmpty(await _service.TaoAsync(req)));
+    }
 }

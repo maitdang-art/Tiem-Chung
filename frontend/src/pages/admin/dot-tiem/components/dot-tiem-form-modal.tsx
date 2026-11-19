@@ -2,6 +2,7 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Col, DatePicker, Flex, Form, Input, InputNumber, Modal, Row, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect } from 'react'
+import { useXacNhanCanhBao } from '@/hooks/use-xac-nhan-canh-bao'
 import { useVaccineTcmr } from '@/pages/admin/chuong-trinh-tcmr/hooks/use-lich-tcmr'
 import { useCoSoLuaChon, useDotTiemMutations } from '@/pages/admin/dot-tiem/hooks/use-dot-tiem-admin'
 import type { DotTiem, LuuDotTiemRequest } from '@/types/tcmr'
@@ -27,6 +28,7 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
   const coSo = useCoSoLuaChon()
   const vaccine = useVaccineTcmr()
   const { create, update } = useDotTiemMutations()
+  const xacNhanCanhBao = useXacNhanCanhBao()
 
   useEffect(() => {
     if (!open) return
@@ -48,7 +50,16 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
       gioBatDau: toTimeOnly(gio[0]),
       gioKetThuc: toTimeOnly(gio[1]),
     }
-    const callbacks = { onSuccess: onClose, onError: (e: unknown) => applyFormErrors(form, e) }
+    gui(data)
+  }
+
+  const gui = (data: LuuDotTiemRequest) => {
+    const callbacks = {
+      onSuccess: onClose,
+      onError: (e: unknown) => {
+        if (!xacNhanCanhBao(e, () => gui({ ...data, boQuaCanhBao: true }))) applyFormErrors(form, e)
+      },
+    }
     if (dot) update.mutate({ id: dot.maDot, data }, callbacks)
     else create.mutate(data, callbacks)
   }
