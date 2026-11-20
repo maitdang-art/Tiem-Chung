@@ -1,7 +1,7 @@
-import { MedicineBoxFilled } from '@ant-design/icons'
 import { Flex, Layout, Menu, Typography } from 'antd'
 import { useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { LogoMark } from '@/components/logo-mark'
 import { NotificationBell } from '@/components/thong-bao/notification-bell'
 import { useAuth } from '@/hooks/use-auth'
 import { DASHBOARD_MENU } from '@/layouts/menu-config'
@@ -32,7 +32,7 @@ export function DashboardLayout() {
         style={{ borderRight: '1px solid #f0f0f0', position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}>
         <Link to={PATHS.HOME}>
           <Flex align="center" justify="center" gap={8} style={{ height: 64 }}>
-            <MedicineBoxFilled style={{ fontSize: 24, color: 'var(--tc-color-primary)' }} />
+            <LogoMark size={30} />
             {!collapsed && <Typography.Text strong>Tiêm chủng Đà Nẵng</Typography.Text>}
           </Flex>
         </Link>

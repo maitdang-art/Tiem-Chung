@@ -1,9 +1,10 @@
-import { MedicineBoxFilled, MenuOutlined } from '@ant-design/icons'
+import { MenuOutlined } from '@ant-design/icons'
 import { Button, Drawer, Flex, Menu } from 'antd'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ChatWidget } from '@/components/chat/chat-widget'
 import { GioTiemBadge } from '@/components/gio-tiem/gio-tiem-badge'
+import { LogoMark } from '@/components/logo-mark'
 import { NotificationBell } from '@/components/thong-bao/notification-bell'
 import { VAI_TRO } from '@/constants/roles'
 import { useAuth } from '@/hooks/use-auth'
@@ -22,9 +23,7 @@ const MENU = [
 export function Logo() {
   return (
     <Link to={PATHS.HOME} className="pl-logo">
-      <span className="pl-logo-icon">
-        <MedicineBoxFilled />
-      </span>
+      <LogoMark size={38} />
       <span>
         Tiêm chủng Đà Nẵng
         <small>Sổ tiêm điện tử · Đặt lịch trực tuyến</small>

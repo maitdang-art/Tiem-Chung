@@ -65,15 +65,10 @@ a {
   white-space: nowrap;
 }
 
-.pl-logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 18px;
-  background: linear-gradient(135deg, var(--c-chinh), #2aa3b3);
+.pl-logo svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(15, 107, 122, 0.25));
+  border-radius: 13px;
 }
 
 .pl-logo small {
