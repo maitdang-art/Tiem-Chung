@@ -4,15 +4,29 @@
       <stop offset="0" stop-color="#0a4d5a"/>
       <stop offset="1" stop-color="#2aa3b3"/>
     </linearGradient>
-    <linearGradient id="giot" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2aa3b3"/>
-      <stop offset="1" stop-color="#0f6b7a"/>
-    </linearGradient>
   </defs>
   <rect width="48" height="48" rx="13" fill="url(#nen)"/>
-  <path d="M4 40.5c5-3 10-3 15 0s10 3 15 0 7-2.4 10-1.2V48H4z" fill="#ffffff" opacity="0.14"/>
-  <path d="M24 7.5 37.5 12.6v10.2c0 8.6-5.7 14.8-13.5 17.7-7.8-2.9-13.5-9.1-13.5-17.7V12.6z" fill="#ffffff"/>
-  <path d="M24 14.2c-3.4 4.1-6.4 8.3-6.4 11.6a6.4 6.4 0 0 0 12.8 0c0-3.3-3-7.5-6.4-11.6z" fill="url(#giot)"/>
-  <rect x="22.9" y="22.4" width="2.2" height="7.4" rx="1.1" fill="#ffffff"/>
-  <rect x="20.3" y="25" width="7.4" height="2.2" rx="1.1" fill="#ffffff"/>
+  <!-- Khiên -->
+  <path d="M24 4.5 36 9v9c0 7.6-5 13-12 15.6C17 31 12 25.6 12 18V9z" fill="#ffffff"/>
+  <!-- Ống tiêm (vẽ đứng rồi xoay 45°) -->
+  <g transform="rotate(45 24 19.3)" fill="#0f6b7a">
+    <rect x="20.5" y="7.6" width="7" height="1.8" rx="0.9"/>
+    <rect x="23.2" y="9" width="1.6" height="4.2"/>
+    <rect x="20.8" y="12.8" width="6.4" height="11" rx="1.4"/>
+    <rect x="20.8" y="15.4" width="2.6" height="0.9" fill="#ffffff"/>
+    <rect x="20.8" y="18" width="2.6" height="0.9" fill="#ffffff"/>
+    <rect x="20.8" y="20.6" width="2.6" height="0.9" fill="#ffffff"/>
+    <path d="M22.4 23.6h3.2l-.7 2.2h-1.8z"/>
+    <rect x="23.6" y="25.6" width="0.8" height="5.2" rx="0.4"/>
+  </g>
+  <!-- Cầu Rồng: thân rồng uốn lượn qua mặt cầu -->
+  <path d="M5.5 41.5C8 35.5 11.5 35 14 39.2c2 3.4 4 3.4 6 0 2.6-4.4 6.4-4.4 9 0 2 3.4 4 3.4 6 0 1.5-2.6 3.6-3.4 5.6-2.4"
+        fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39.6 36.4 43 34.6l.4 2.3-2.8 1.1z" fill="#ffffff"/>
+  <path d="M43.6 33.4l2-1.4-.5 2.4z" fill="#ffd36b"/>
+  <g stroke="#ffffff" stroke-width="0.8" opacity="0.7">
+    <line x1="8.4" y1="37.6" x2="8.4" y2="41.6"/><line x1="11.6" y1="37.4" x2="11.6" y2="41.6"/>
+    <line x1="22.6" y1="37.2" x2="22.6" y2="41.6"/><line x1="26.4" y1="37.2" x2="26.4" y2="41.6"/>
+  </g>
+  <rect x="4" y="41.6" width="40" height="1.6" rx="0.8" fill="#ffffff" opacity="0.85"/>
 </svg>

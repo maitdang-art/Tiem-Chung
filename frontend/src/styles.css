@@ -65,7 +65,7 @@ a {
   white-space: nowrap;
 }
 
-.pl-logo svg {
+.pl-logo img {
   flex-shrink: 0;
   filter: drop-shadow(0 4px 10px rgba(15, 107, 122, 0.25));
   border-radius: 13px;
