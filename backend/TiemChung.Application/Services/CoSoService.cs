@@ -56,7 +56,7 @@ public class CoSoService(IAppDbContext db) : ICoSoService
 
     private static Task<List<CoSoResponse>> LayAsync(IQueryable<CoSoYTe> q, CancellationToken ct) =>
         q.OrderBy(c => c.TenCoSo)
-            .Select(c => new CoSoResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.QuanHuyen, c.SoDienThoai, c.GioLamViec, c.TrangThai))
+            .Select(c => new CoSoResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.MaPhuongXa, c.PhuongXa.TenPhuongXa, c.SoDienThoai, c.GioLamViec, c.TrangThai))
             .ToListAsync(ct);
 
     private async Task<CoSoYTe> TimAsync(string maCoSo, CancellationToken ct) =>
@@ -70,7 +70,9 @@ public class CoSoService(IAppDbContext db) : ICoSoService
             throw new ConflictException("Đã có cơ sở y tế cùng tên.");
         coSo.TenCoSo = ten;
         coSo.DiaChi = r.DiaChi.Trim();
-        coSo.QuanHuyen = r.QuanHuyen.Trim();
+        if (!await db.PhuongXa.AnyAsync(p => p.MaPhuongXa == r.MaPhuongXa, ct))
+            throw BadRequestException.Truong("maPhuongXa", "Phường/xã không hợp lệ.");
+        coSo.MaPhuongXa = r.MaPhuongXa;
         coSo.SoDienThoai = string.IsNullOrWhiteSpace(r.SoDienThoai) ? null : r.SoDienThoai.Trim();
         coSo.GioLamViec = string.IsNullOrWhiteSpace(r.GioLamViec) ? null : r.GioLamViec.Trim();
     }

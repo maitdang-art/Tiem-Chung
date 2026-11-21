@@ -46,6 +46,43 @@ public class DotTiemServiceTests : TcmrTestBase
     }
 
     [Fact]
+    public async Task Tao_DotCuaTram_PhamViLaPhuongCuaTram_BoQuaPhamViGuiLen()
+    {
+        DangNhap(QuanTriMau);
+        var tram = await TramYTeAsync();
+
+        var ma = await _service.TaoAsync(await RequestAsync() with { PhamVi = [PhuongHaiChau] });
+
+        var dot = await _service.LayAsync(ma);
+        Assert.Equal(tram.MaPhuongXa, Assert.Single(dot.PhamVi).MaPhuongXa);
+    }
+
+    [Fact]
+    public async Task Tao_DotCuaTrungTam_LuuPhamViDaChon_SuaDuoc()
+    {
+        DangNhap(QuanTriMau);
+        var trungTam = await Db.CoSoYTe.AsNoTracking().FirstAsync(c => c.MaCoSo.StartsWith("TT-"));
+        var request = await RequestAsync() with { MaCoSo = trungTam.MaCoSo, PhamVi = [PhuongHaiChau, PhuongThanhKhe] };
+
+        var ma = await _service.TaoAsync(request);
+        Assert.Equal(2, (await _service.LayAsync(ma)).PhamVi.Count);
+
+        await _service.CapNhatAsync(ma, request with { PhamVi = [] }); // bỏ hết = toàn thành phố
+        Assert.Empty((await _service.LayAsync(ma)).PhamVi);
+    }
+
+    [Fact]
+    public async Task Tao_PhamViKhongHopLe_BaoLoiTheoTruong()
+    {
+        DangNhap(QuanTriMau);
+        var trungTam = await Db.CoSoYTe.AsNoTracking().FirstAsync(c => c.MaCoSo.StartsWith("TT-"));
+
+        var loi = await Assert.ThrowsAsync<BadRequestException>(async () =>
+            await _service.TaoAsync(await RequestAsync() with { MaCoSo = trungTam.MaCoSo, PhamVi = ["99999"] }));
+        Assert.Contains("phamVi", loi.Errors!.Keys);
+    }
+
+    [Fact]
     public async Task Tao_VaccineDichVu_BaoLoi()
     {
         DangNhap(QuanTriMau);

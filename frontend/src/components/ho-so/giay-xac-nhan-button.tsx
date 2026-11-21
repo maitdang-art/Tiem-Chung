@@ -3,6 +3,7 @@ import { Button } from 'antd'
 import dayjs from 'dayjs'
 import { useRef } from 'react'
 import { GIOI_TINH, VI_TRI_TIEM } from '@/constants/status'
+import { usePhuongXa } from '@/hooks/use-phuong-xa'
 import type { HoSo, MuiDaTiem } from '@/types/ho-so'
 import { formatNgay, formatNgayGio } from '@/utils/format'
 import { inNoiDung } from '@/utils/print'
@@ -15,6 +16,7 @@ interface Props {
 /** In giấy xác nhận tiêm chủng (chứng nhận các mũi đã tiêm) từ sổ tiêm chủng điện tử. */
 export function GiayXacNhanButton({ hoSo, soTiem }: Props) {
   const noiDungRef = useRef<HTMLDivElement>(null)
+  const { diaChiDayDu } = usePhuongXa()
   const dsMui = [...(soTiem ?? [])].sort((a, b) => a.ngayTiem.localeCompare(b.ngayTiem))
 
   return (
@@ -42,10 +44,10 @@ export function GiayXacNhanButton({ hoSo, soTiem }: Props) {
               Số định danh cá nhân: {hoSo.soDinhDanh}
             </>
           )}
-          {hoSo.diaChi && (
+          {diaChiDayDu(hoSo) && (
             <>
               <br />
-              Địa chỉ: {hoSo.diaChi}
+              Địa chỉ: {diaChiDayDu(hoSo)}
             </>
           )}
         </p>

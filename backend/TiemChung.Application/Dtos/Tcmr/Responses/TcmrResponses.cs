@@ -1,3 +1,5 @@
+using TiemChung.Application.Dtos.PhuongXa;
+
 namespace TiemChung.Application.Dtos.Tcmr.Responses;
 
 // ---------------- Chương trình & lịch TCMR quốc gia ----------------
@@ -13,7 +15,7 @@ public record LichTcmrResponse(string MaLichCt, string MaVaccine, string TenVacc
 
 // ---------------- Đợt tiêm ----------------
 
-public record CoSoLuaChonResponse(string MaCoSo, string TenCoSo, string DiaChi, string QuanHuyen);
+public record CoSoLuaChonResponse(string MaCoSo, string TenCoSo, string DiaChi, string MaPhuongXa, string TenPhuongXa);
 
 public record DotVaccineResponse(string MaVaccine, string TenVaccine, int SoLuongCap);
 
@@ -21,7 +23,9 @@ public record DotTiemResponse(
     string MaDot, string TenDot, string MaCoSo, string TenCoSo, string DiaChiCoSo,
     DateOnly NgayBatDau, DateOnly NgayKetThuc, TimeOnly GioBatDau, TimeOnly GioKetThuc,
     int? DoTuoiTuThang, int? DoTuoiDenThang, int SoLuongToiDa, int SoDaDangKy, string TrangThai,
-    List<DotVaccineResponse> Vaccine)
+    List<DotVaccineResponse> Vaccine,
+    // Phạm vi địa bàn mời tiêm; rỗng = toàn thành phố
+    List<PhuongXaResponse> PhamVi)
 {
     /// <summary>Số chỗ còn lại = số lượng tối đa − số phiếu còn hiệu lực.</summary>
     public int ConLai => Math.Max(0, SoLuongToiDa - SoDaDangKy);
@@ -39,15 +43,39 @@ public record DangKyDotResponse(
 /// <summary>Mũi TCMR đến hạn/quá hạn mà hồ sơ tiêm được trong đợt.</summary>
 public record MuiCoTheTiemResponse(string MaVaccine, string TenVaccine, int MuiThu, DateOnly NgayDuKien, string TrangThai);
 
+/// <summary>
+/// Hồ sơ thuộc đối tượng mời của đợt. Kênh TAI_KHOAN: gửi thông báo + email vào tài khoản quản lý hồ sơ;
+/// kênh LIEN_HE: hồ sơ chưa có tài khoản (tạo tại quầy) – cán bộ trạm gọi điện cho người liên hệ.
+/// </summary>
 public record UngVienMoiTiemResponse(
-    string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string MaTaiKhoan, string ChuTaiKhoan, string SoDienThoai,
-    List<MuiCoTheTiemResponse> Mui, bool DaMoi, bool DaDangKy)
+    string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string Kenh, string? MaTaiKhoan, string ChuTaiKhoan,
+    string SoDienThoai, string? TenPhuongXa, List<MuiCoTheTiemResponse> Mui, bool DaMoi, bool DaDangKy)
 {
-    /// <summary>Tài khoản chưa được mời cho đợt này và hồ sơ chưa đăng ký.</summary>
+    /// <summary>Chưa được mời cho đợt này và chưa đăng ký.</summary>
     public bool SeMoi => !DaMoi && !DaDangKy;
 }
 
-public record XemTruocMoiTiemResponse(int SoTaiKhoanSeMoi, List<UngVienMoiTiemResponse> DanhSach);
+/// <param name="SoHoSoChuaKhaiPhuongXa">Hồ sơ trong độ tuổi của đợt nhưng chưa khai phường/xã nên không xét mời (đợt có phạm vi địa bàn).</param>
+public record XemTruocMoiTiemResponse(
+    int SoTaiKhoanSeMoi, int SoHoSoSeLienHe, int SoHoSoChuaKhaiPhuongXa, List<PhuongXaResponse> PhamVi,
+    List<UngVienMoiTiemResponse> DanhSach);
+
+public record KetQuaMoiTiemResponse(int SoTaiKhoan, int SoHoSoCanLienHe)
+{
+    public int Tong => SoTaiKhoan + SoHoSoCanLienHe;
+}
+
+/// <summary>Đợt đang mở kèm tình hình mời – màn "Mời tiêm chủng mở rộng" của lễ tân trạm.</summary>
+public record DotMoiTiemResponse(
+    string MaDot, string TenDot, string MaCoSo, string TenCoSo, DateOnly NgayBatDau, DateOnly NgayKetThuc, string TrangThai,
+    int SoDaDangKy, int SoLuongToiDa, int SoDaMoiTaiKhoan, int SoCanLienHe, int SoChoLienHe, List<PhuongXaResponse> PhamVi);
+
+/// <summary>Một hồ sơ chưa có tài khoản cần liên hệ mời tiêm (gọi điện / gửi giấy mời).</summary>
+public record LienHeMoiTiemResponse(
+    string MaMoiTiem, string MaHoSo, string HoTen, DateOnly NgaySinh, int TuoiThang, string GioiTinh,
+    string? HoTenNguoiLienHe, string? SdtNguoiLienHe, string? DiaChi, string? TenPhuongXa,
+    List<MuiCoTheTiemResponse> Mui, string TrangThai, string? GhiChu, DateTime ThoiGian, string? NguoiCapNhat, bool TuDong,
+    bool DaDangKy);
 
 // ---------------- Người dân ----------------
 

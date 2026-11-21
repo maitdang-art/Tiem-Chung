@@ -9,6 +9,7 @@ import {
   FileTextOutlined,
   InboxOutlined,
   MedicineBoxOutlined,
+  NotificationOutlined,
   ProfileOutlined,
   RobotOutlined,
   ScheduleOutlined,
@@ -33,6 +34,7 @@ export const DASHBOARD_MENU: MenuItem[] = [
   { path: PATHS.NV_TIEP_NHAN, label: 'Tiếp nhận & thu ngân', icon: <SolutionOutlined />, roles: [LE_TAN_THU_NGAN] },
   { path: PATHS.NV_KHAM_SANG_LOC, label: 'Khám sàng lọc', icon: <MedicineBoxOutlined />, roles: [BAC_SI] },
   { path: PATHS.NV_TIEM_CHUNG, label: 'Tiêm & theo dõi', icon: <ExperimentOutlined />, roles: [DIEU_DUONG] },
+  { path: PATHS.NV_MOI_TIEM, label: 'Mời tiêm TCMR', icon: <NotificationOutlined />, roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN] },
   { path: PATHS.NV_TRA_CUU, label: 'Tra cứu hồ sơ', icon: <FileSearchOutlined />, roles: [LE_TAN_THU_NGAN, BAC_SI, DIEU_DUONG] },
   { path: PATHS.NV_TU_VAN, label: 'Tư vấn trực tuyến', icon: <CommentOutlined />, roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN] },
 
@@ -53,5 +55,6 @@ export const DASHBOARD_MENU: MenuItem[] = [
 /** Trang đầu tiên của mỗi vai trò sau khi đăng nhập. */
 export function trangChuTheoVaiTro(vaiTro: VaiTro): string {
   if (vaiTro === VAI_TRO.NGUOI_DAN) return PATHS.HOME
+  if (vaiTro === VAI_TRO.QUAN_TRI_VIEN) return PATHS.QUAN_TRI
   return DASHBOARD_MENU.find((m) => m.roles.includes(vaiTro))?.path ?? PATHS.HOME
 }

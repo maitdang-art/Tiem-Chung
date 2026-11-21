@@ -23,6 +23,19 @@ public class HoSoServiceTests : ServiceTestBase
         new(ten, GioVietNam.Today.AddMonths(-5), GioiTinh.Nu, quanHe, null, "Đà Nẵng", null, null);
 
     [Fact]
+    public async Task Tao_LuuPhuongXa_PhuongXaKhongHopLe_BaoLoiTheoTruong()
+    {
+        var (tk, _) = await TaoNguoiDanMoiAsync();
+        DangNhap(tk);
+
+        var ma = await _service.TaoAsync(Request() with { MaPhuongXa = PhuongHaiChau });
+        Assert.Equal(PhuongHaiChau, (await _service.LayAsync(ma)).MaPhuongXa);
+
+        var loi = await Assert.ThrowsAsync<BadRequestException>(() => _service.TaoAsync(Request() with { MaPhuongXa = "99999" }));
+        Assert.Contains("maPhuongXa", loi.Errors!.Keys);
+    }
+
+    [Fact]
     public async Task LayCuaToi_ChiTraHoSoCuaTaiKhoanDangNhap_BanThanDauTien()
     {
         DangNhapNguoiDan();

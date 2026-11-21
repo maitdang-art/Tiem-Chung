@@ -53,7 +53,8 @@ Mọi `{id}` trên đường dẫn API là mã có ý nghĩa (không còn UUID),
 | chuongTrinhTiemChung | `MR` / `DV` | `MR` | Tiêm chủng mở rộng / dịch vụ |
 | nhomBenh | viết tắt tên bệnh | `VGB`, `SOI`, `HG`, `CUM` | Viêm gan B, sởi, ho gà, cúm |
 | hangSanXuat | viết tắt tên hãng | `SAN`, `GSK`, `MSD`, `PFI` | Sanofi, GSK, MSD, Pfizer |
-| coSoYTe | `{TT/TYT}-{quận}-{STT}` | `TT-HC-01`, `TYT-TK-01` | Trung tâm số 1 ở Hải Châu; trạm y tế số 1 ở Thanh Khê |
+| phuongXa | mã đơn vị hành chính 5 số (không tự sinh) | `20242`, `20209` | Phường Hải Châu, Phường Thanh Khê (94 đơn vị sau sắp xếp 1/7/2025) |
+| coSoYTe | `{TT/TYT}-{viết tắt phường/xã}-{STT}` | `TT-HC-01`, `TYT-TK-01` | Trung tâm số 1 ở phường Hải Châu; trạm y tế số 1 ở phường Thanh Khê |
 | taiKhoan | `{ND/NV}-{STT 5 số}` | `ND-00001`, `NV-00003` | Người dân / nhân viên |
 | hoSoBenhNhan | `{mã tài khoản}-H{STT}` / `HS-{yyMMdd}-{STT}` | `ND-00001-H02`, `HS-261114-0003` | Hồ sơ thứ 2 của tài khoản ND-00001; hồ sơ lễ tân tạo tại quầy (chưa có tài khoản) – giữ nguyên mã khi được liên kết |
 | vaccine | `{chương trình}-{loại}-{hãng}-{STT}` | `DV-6T1-SAN-01`, `MR-VGB-VAB-01` | Vaccine dịch vụ 6 trong 1 của Sanofi; vaccine TCMR viêm gan B của Vabiotech. Loại = mã bệnh nếu phòng 1 bệnh, `nT1` nếu phòng n bệnh |
@@ -61,6 +62,7 @@ Mọi `{id}` trên đường dẫn API là mã có ý nghĩa (không còn UUID),
 | loVaccine | `{cơ sở}-{vaccine}-{yyMM nhập}-{STT}` | `TT-HC-01-DV-6T1-SAN-01-2611-01` | Lô 6 trong 1 thứ nhất nhập tại TT Hải Châu tháng 11/2026 |
 | khungGio | `{cơ sở}-{yyMMdd}-{HHmm}` | `TT-HC-01-261114-0730` | Khung 7h30 ngày 14/11/2026 tại TT Hải Châu |
 | dotTiemChung | `DOT-{cơ sở}-{yyMM bắt đầu}-{STT}` | `DOT-TYT-TK-01-2611-01` | Đợt TCMR thứ 1 tháng 11/2026 ở TYT Thanh Khê |
+| moiTiem | `MT-{mã đợt}-{STT 4 số}` | `MT-DOT-TYT-TK-01-2611-01-0007` | Lời mời thứ 7 của đợt đó |
 | phieuDangKy | `PDK-{DV/MR}-{yyMMdd}-{STT 3 số}` | `PDK-DV-261113-003` | Phiếu dịch vụ thứ 3 đặt ngày 13/11/2026 (cũng là **số đơn**) |
 | chiTietPhieuDangKy | `{mã phiếu}-{mã vaccine}` | `PDK-DV-261113-003-DV-TH-SAN-01` | Mũi Typhim Vi trong phiếu đó |
 | thanhToan | `{mã phiếu}-{VNP/TM/CK/THE}-{lần}` | `PDK-DV-261113-003-TM-1` | Lần thu tiền mặt thứ 1 của phiếu |
@@ -216,12 +218,13 @@ Nhóm bệnh, hãng sản xuất, chương trình tiêm chủng.
 |---|---|
 | `LayDangHoatDongAsync` | Cơ sở đang hoạt động (công khai). |
 | `LayTatCaAsync` | Mọi cơ sở, kể cả đã ngừng (quản trị). |
-| `TaoAsync` / `CapNhatAsync` / `DoiTrangThaiAsync` | Thêm, sửa, ngừng/mở cơ sở. |
+| `TaoAsync` / `CapNhatAsync` / `DoiTrangThaiAsync` | Thêm, sửa, ngừng/mở cơ sở. Bắt buộc chọn **phường/xã** (`maPhuongXa`) – với trạm y tế đây là địa bàn quản lý TCMR. |
 | `XoaAsync` | Chỉ xóa cơ sở chưa có dữ liệu (nhân viên, khung giờ, kho, phiếu…), còn lại 409. |
 
 | API | Quyền | Mô tả |
 |---|---|---|
 | `GET /api/co-so` | Công khai | Cơ sở đang hoạt động |
+| `GET /api/phuong-xa` | Công khai | Danh mục 94 phường/xã Đà Nẵng (`PhuongXaService`, trình duyệt lưu đệm 1 ngày) |
 | `GET /api/quan-tri/co-so` | Quản trị | Tất cả cơ sở |
 | `POST /api/quan-tri/co-so` | Quản trị | Thêm cơ sở |
 | `PUT /api/quan-tri/co-so/{id}` | Quản trị | Sửa cơ sở |
@@ -494,7 +497,7 @@ Hàm hỗ trợ dùng chung `DotTiemQuyTac`: quy tắc chuyển trạng thái đ
 | Hàm | Chức năng / quy tắc |
 |---|---|
 | `LayDanhSachAsync` / `LayAsync` / `LayCoSoAsync` | Danh sách đợt (lọc trạng thái, cơ sở), chi tiết, cơ sở để chọn. |
-| `TaoAsync` / `CapNhatAsync` | Cơ sở, ngày, giờ, độ tuổi, sức chứa, **vaccine + số liều cấp**. Đã có người đăng ký thì khóa cơ sở/ngày, không giảm sức chứa dưới số đã đăng ký, không bỏ vaccine đã có người đăng ký. |
+| `TaoAsync` / `CapNhatAsync` | Cơ sở, ngày, giờ, độ tuổi, sức chứa, **vaccine + số liều cấp**, **phạm vi địa bàn** (`phamVi`): đợt của **trạm y tế** tự lấy đúng phường/xã của trạm; đợt của **trung tâm** lưu các phường/xã đã chọn, trống = toàn thành phố. Đã có người đăng ký thì khóa cơ sở/ngày, không giảm sức chứa dưới số đã đăng ký, không bỏ vaccine đã có người đăng ký. |
 | `XoaAsync` | Chỉ xóa đợt chưa có đăng ký và chưa gửi lời mời; còn lại phải hủy đợt. |
 | `DoiTrangThaiAsync` | SAP_DIEN_RA → DANG_DIEN_RA → DA_KET_THUC; **TAM_DUNG** (vd. có phản ứng nặng phải dừng buổi tiêm) và **DA_HUY** bắt buộc lý do. Không mở đợt trước ngày bắt đầu. Hủy đợt → hủy mọi phiếu chưa xong; hủy/tạm dừng/tiếp tục đều **báo người đã đăng ký**. |
 | `LayDangKyAsync` | Danh sách người đã đăng ký của đợt. |
@@ -510,16 +513,32 @@ Hàm hỗ trợ dùng chung `DotTiemQuyTac`: quy tắc chuyển trạng thái đ
 | `PUT /api/quan-tri/dot-tiem/{id}/trang-thai` | Quản trị | Đổi trạng thái `{trangThai, lyDo}` |
 | `GET /api/quan-tri/dot-tiem/{id}/dang-ky` | Quản trị | Người đã đăng ký |
 
-### MoiTiemService – mời tiêm
+### MoiTiemService – mời tiêm theo địa bàn
+TCMR quản lý đối tượng **theo địa bàn**: trạm y tế phường/xã mời trẻ thường trú tại phường/xã của mình. Mỗi lời mời ghi vào bảng `moiTiem` (unique `maDot` + `maHoSo`) nên **mỗi hồ sơ chỉ được mời 1 lần cho 1 đợt**.
+
+**Đối tượng mời:** hồ sơ có `maPhuongXa` thuộc phạm vi đợt (phạm vi trống = toàn thành phố), trong độ tuổi của đợt, có ít nhất 1 **mũi đến hạn/quá hạn** với vaccine của đợt (Rule Engine), chưa đăng ký, chưa được mời. Hồ sơ **chưa khai phường/xã** không được xét (đếm riêng để cán bộ biết).
+
+| Kênh | Hồ sơ | Cách mời |
+|---|---|---|
+| `TAI_KHOAN` | Có tài khoản người dân đang hoạt động | Thông báo **MOI_TIEM_TCMR** + email, **1 thông báo/tài khoản** gộp các hồ sơ và mũi |
+| `LIEN_HE` | Chưa có tài khoản (tạo tại quầy), có SĐT người liên hệ | Vào **danh sách cần liên hệ** (`CHO_LIEN_HE`); cán bộ gọi điện / in giấy mời rồi ghi `DA_LIEN_HE` / `KHONG_LIEN_LAC_DUOC` |
+
 | Hàm | Chức năng / quy tắc |
 |---|---|
-| `XemTruocAsync` | Tìm hồ sơ **trong độ tuổi của đợt** có **mũi đến hạn/quá hạn** (theo Rule Engine) mà vaccine có trong đợt; đánh dấu ai đã mời, ai đã đăng ký. |
-| `GuiAsync` | Gửi thông báo **MOI_TIEM_TCMR** (kèm email): **1 thông báo/tài khoản/đợt**, liệt kê các hồ sơ và mũi; bỏ qua tài khoản đã mời và hồ sơ đã đăng ký. |
+| `XemTruocAsync` | Đối tượng mời kèm cờ đã mời / đã đăng ký, số tài khoản và số hồ sơ cần liên hệ sẽ mời, số hồ sơ chưa khai phường/xã. |
+| `GuiAsync` | Mời ngay những hồ sơ chưa mời (`tuDong = false`, ghi người bấm). |
+| `TuDongMoiAsync` | **Tác vụ nền** (cùng chu kỳ nhắc lịch): mời cho các đợt SAP_DIEN_RA / DANG_DIEN_RA, còn chỗ, bắt đầu trong **`NhacLich:SoNgayMoiTruoc`** ngày tới (mặc định 7). Trẻ mới đủ điều kiện được mời bổ sung ở lần chạy sau; không bao giờ mời trùng. |
+| `LayDotAsync` | Đợt đang mở kèm số đã đăng ký, số đã mời qua tài khoản, số cần liên hệ / còn chờ liên hệ. Lễ tân chỉ thấy đợt của cơ sở mình. |
+| `LayCanLienHeAsync` | Danh sách hồ sơ kênh `LIEN_HE` của đợt: người liên hệ, SĐT, địa chỉ, mũi cần tiêm (tính lại lúc xem), kết quả liên hệ, đã đăng ký chưa. |
+| `CapNhatLienHeAsync` | Ghi kết quả liên hệ + ghi chú; chỉ cho lời mời kênh `LIEN_HE`. |
 
 | API | Quyền | Mô tả |
 |---|---|---|
-| `GET /api/quan-tri/dot-tiem/{id}/moi-tiem` | Quản trị | Xem trước danh sách mời |
-| `POST /api/quan-tri/dot-tiem/{id}/moi-tiem` | Quản trị | Gửi lời mời |
+| `GET /api/moi-tiem/dot` | Lễ tân (cơ sở mình), quản trị | Đợt đang mở + tình hình mời |
+| `GET /api/moi-tiem/dot/{maDot}` | Lễ tân (cơ sở mình), quản trị | Xem trước đối tượng mời |
+| `POST /api/moi-tiem/dot/{maDot}/gui` | Lễ tân (cơ sở mình), quản trị | Gửi lời mời ngay |
+| `GET /api/moi-tiem/dot/{maDot}/can-lien-he` | Lễ tân (cơ sở mình), quản trị | Hồ sơ cần liên hệ |
+| `PUT /api/moi-tiem/{maMoiTiem}` | Lễ tân (cơ sở mình), quản trị | Ghi kết quả liên hệ `{trangThai, ghiChu}` |
 
 ### DieuKienTcmrService (không có API riêng)
 | Hàm | Chức năng |
@@ -564,7 +583,7 @@ Hàm hỗ trợ dùng chung `DotTiemQuyTac`: quy tắc chuyển trạng thái đ
 Chạy cùng tác vụ nhắc lịch, và khi quản trị **kết thúc đợt TCMR**: phiếu DA_DAT_LICH quá ngày hẹn (khung giờ đã qua, đợt đã kết thúc) → **QUA_HAN**, hủy các mũi, **ghi nhận hoàn tiền** nếu đã trả online, báo người đặt. Phiếu quá hạn không còn chặn việc đặt lại vaccine đó.
 
 ### NhacLichService (tác vụ nền, không có API)
-Chạy định kỳ (mặc định mỗi 60 phút, cấu hình `NhacLich:*`); chạy lại nhiều lần **không gửi trùng**.
+Chạy định kỳ (mặc định mỗi 60 phút, cấu hình `NhacLich:*`) cùng **tự động mời tiêm TCMR** (`MoiTiemService.TuDongMoiAsync`) và đóng phiếu quá hạn; chạy lại nhiều lần **không gửi trùng**.
 
 | Hàm | Chức năng |
 |---|---|

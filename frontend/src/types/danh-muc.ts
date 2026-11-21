@@ -27,7 +27,8 @@ export interface CoSo {
   maCoSo: string
   tenCoSo: string
   diaChi: string
-  quanHuyen: string
+  maPhuongXa: string
+  tenPhuongXa: string
   soDienThoai: string | null
   gioLamViec: string | null
   trangThai: boolean
@@ -46,7 +47,7 @@ export interface LuuNhomBenhRequest {
 export interface LuuCoSoRequest {
   tenCoSo: string
   diaChi: string
-  quanHuyen: string
+  maPhuongXa: string
   soDienThoai?: string | null
   gioLamViec?: string | null
 }

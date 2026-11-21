@@ -8,11 +8,11 @@ using TiemChung.Domain.Constants;
 
 namespace TiemChung.Api.Controllers.Api;
 
-/// <summary>Quản trị đợt tiêm chủng mở rộng và mời tiêm.</summary>
+/// <summary>Quản trị đợt tiêm chủng mở rộng (mời tiêm: MoiTiemController).</summary>
 [ApiController]
 [Authorize(Roles = VaiTros.QuanTriVien)]
 [Route("api/quan-tri/dot-tiem")]
-public class DotTiemController(IDotTiemService dotTiemService, IMoiTiemService moiTiemService) : ControllerBase
+public class DotTiemController(IDotTiemService dotTiemService) : ControllerBase
 {
     [HttpGet]
     public async Task<ApiResponse<BasePaginationResponse<DotTiemResponse>>> LayDanhSach(
@@ -56,16 +56,4 @@ public class DotTiemController(IDotTiemService dotTiemService, IMoiTiemService m
     public async Task<ApiResponse<BasePaginationResponse<DangKyDotResponse>>> DangKy(
         string id, [FromQuery] DangKyDotQuery query, CancellationToken ct) =>
         ApiResponse<BasePaginationResponse<DangKyDotResponse>>.Ok(await dotTiemService.LayDangKyAsync(id, query, ct));
-
-    [HttpGet("{id}/moi-tiem")]
-    public async Task<ApiResponse<XemTruocMoiTiemResponse>> XemTruocMoiTiem(string id, CancellationToken ct) =>
-        ApiResponse<XemTruocMoiTiemResponse>.Ok(await moiTiemService.XemTruocAsync(id, ct));
-
-    [HttpPost("{id}/moi-tiem")]
-    public async Task<ApiResponse<int>> GuiMoiTiem(string id, CancellationToken ct)
-    {
-        var soTaiKhoan = await moiTiemService.GuiAsync(id, ct);
-        return ApiResponse<int>.Ok(soTaiKhoan,
-            soTaiKhoan == 0 ? "Không có tài khoản nào cần mời thêm" : $"Đã gửi lời mời tới {soTaiKhoan} tài khoản");
-    }
 }

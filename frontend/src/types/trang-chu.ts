@@ -2,7 +2,8 @@ export interface CoSoCongKhai {
   maCoSo: string
   tenCoSo: string
   diaChi: string
-  quanHuyen: string
+  maPhuongXa: string
+  tenPhuongXa: string
   soDienThoai: string | null
   gioLamViec: string | null
   laTramYTe: boolean

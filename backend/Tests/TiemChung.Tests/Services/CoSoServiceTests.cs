@@ -17,7 +17,7 @@ public class CoSoServiceTests : ServiceTestBase
     }
 
     private static LuuCoSoRequest Request(string ten) =>
-        new(ten, "1 Bạch Đằng, Đà Nẵng", "Hải Châu", "02363999999", "7h–17h");
+        new(ten, "1 Bạch Đằng, Đà Nẵng", PhuongHaiChau, "02363999999", "7h–17h");
 
     [Fact]
     public async Task NgungHoatDong_KhongHienThiCongKhai_VanCoTrongDanhSachQuanTri()
@@ -62,5 +62,12 @@ public class CoSoServiceTests : ServiceTestBase
     public async Task Xoa_CoSoDaCoNhanVien_BaoXungDot()
     {
         await Assert.ThrowsAsync<ConflictException>(() => _service.XoaAsync(LeTanMau.MaCoSo!));
+    }
+
+    [Fact]
+    public async Task Tao_PhuongXaKhongHopLe_BaoLoiTheoTruong()
+    {
+        var loi = await Assert.ThrowsAsync<BadRequestException>(() => _service.TaoAsync(Request("Cơ sở sai phường") with { MaPhuongXa = "99999" }));
+        Assert.Contains("maPhuongXa", loi.Errors!.Keys);
     }
 }

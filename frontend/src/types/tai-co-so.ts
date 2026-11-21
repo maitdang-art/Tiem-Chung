@@ -205,6 +205,7 @@ export interface TaoHoSoTaiQuayRequest {
   soDinhDanh?: string | null
   hoTenNguoiLienHe: string
   sdtNguoiLienHe: string
+  maPhuongXa?: string | null
   diaChi?: string | null
   tienSuBenh?: string | null
   diUng?: string | null

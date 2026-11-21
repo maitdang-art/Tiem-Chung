@@ -1,5 +1,5 @@
 import { DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons'
-import { App, Avatar, Button, Card, Col, Empty, Flex, Row, Spin, Typography } from 'antd'
+import { Alert, App, Avatar, Button, Card, Col, Empty, Flex, Row, Spin, Typography } from 'antd'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { PageHeader } from '@/components/commons/page-header'
@@ -22,6 +22,7 @@ export default function HoSoPage() {
   const { remove } = useHoSoMutations()
   const [modalState, setModalState] = useState<ModalState>({ open: false })
   const [moLienKet, setMoLienKet] = useState(false)
+  const chuaKhaiPhuong = data?.filter((h) => !h.maPhuongXa) ?? []
 
   const xacNhanXoa = (h: HoSo) =>
     modal.confirm({
@@ -48,6 +49,20 @@ export default function HoSoPage() {
           </>
         }
       />
+      {chuaKhaiPhuong.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          title={`Bổ sung phường/xã thường trú cho: ${chuaKhaiPhuong.map((h) => h.hoTen).join(', ')}`}
+          description="Tiêm chủng mở rộng được tổ chức theo địa bàn: trạm y tế phường/xã chỉ gửi lời mời tiêm miễn phí cho hồ sơ thuộc phường/xã của mình."
+          action={
+            <Button size="small" onClick={() => setModalState({ open: true, hoSo: chuaKhaiPhuong[0] })}>
+              Cập nhật ngay
+            </Button>
+          }
+        />
+      )}
       <Spin spinning={isLoading}>
         {data?.length === 0 && <Empty description="Chưa có hồ sơ nào. Thêm hồ sơ để bắt đầu đặt lịch tiêm." />}
         <Row gutter={[16, 16]}>

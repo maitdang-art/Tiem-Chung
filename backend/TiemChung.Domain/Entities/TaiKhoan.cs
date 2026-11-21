@@ -25,6 +25,7 @@ public partial class TaiKhoan
     public ICollection<HoaDon> DsHoaDon { get; set; } = new List<HoaDon>();
     public ICollection<KhamSangLoc> DsKhamSangLoc { get; set; } = new List<KhamSangLoc>();
     public ICollection<LichSuTiem> DsLichSuTiem { get; set; } = new List<LichSuTiem>();
+    public ICollection<MoiTiem> DsMoiTiem { get; set; } = new List<MoiTiem>();
     public ICollection<RefreshToken> DsRefreshToken { get; set; } = new List<RefreshToken>();
     public ICollection<TaiLieuAi> DsTaiLieuAi { get; set; } = new List<TaiLieuAi>();
     public ICollection<ThanhToan> DsThanhToan { get; set; } = new List<ThanhToan>();

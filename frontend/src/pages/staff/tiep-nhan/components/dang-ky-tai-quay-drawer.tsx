@@ -25,6 +25,7 @@ import {
 import dayjs, { type Dayjs } from 'dayjs'
 import { useState } from 'react'
 import { StatusTag } from '@/components/commons/status-tag'
+import { PhuongXaSelect } from '@/components/phuong-xa/phuong-xa-select'
 import { GIOI_TINH, LOAI_CHUONG_TRINH } from '@/constants/status'
 import { useVaccineSearch } from '@/hooks/use-vaccine'
 import { useKhungGioHomNay, useTiepNhanMutations } from '@/pages/staff/tiep-nhan/hooks/use-tiep-nhan'
@@ -259,7 +260,17 @@ function ChonNguoiTiem({ onChon }: { onChon: (n: NguoiTiem) => void }) {
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
-                  <Form.Item name="diaChi" label="Địa chỉ">
+                  <Form.Item
+                    name="maPhuongXa"
+                    label="Phường/xã thường trú"
+                    tooltip="Để trạm y tế phường/xã mời tiêm chủng mở rộng (gọi điện cho người liên hệ)"
+                    rules={[{ required: true, message: 'Chọn phường/xã' }]}
+                  >
+                    <PhuongXaSelect />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item name="diaChi" label="Số nhà, tên đường">
                     <Input maxLength={255} />
                   </Form.Item>
                 </Col>

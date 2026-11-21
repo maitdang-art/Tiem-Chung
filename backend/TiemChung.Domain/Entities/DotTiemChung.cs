@@ -21,7 +21,9 @@ public partial class DotTiemChung
     public CoSoYTe CoSo { get; set; } = null!;
     public TaiKhoan NguoiTao { get; set; } = null!;
 
+    public ICollection<DotTiemPhuongXa> DsDotTiemPhuongXa { get; set; } = new List<DotTiemPhuongXa>();
     public ICollection<DotTiemVaccine> DsDotTiemVaccine { get; set; } = new List<DotTiemVaccine>();
+    public ICollection<MoiTiem> DsMoiTiem { get; set; } = new List<MoiTiem>();
     public ICollection<PhieuDangKy> DsPhieuDangKy { get; set; } = new List<PhieuDangKy>();
     public ICollection<ThongBao> DsThongBao { get; set; } = new List<ThongBao>();
 }

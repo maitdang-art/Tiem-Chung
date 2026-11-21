@@ -12,7 +12,7 @@ public class TrangChuService(IAppDbContext db) : ITrangChuService
     {
         var dsCoSo = await db.CoSoYTe.AsNoTracking().Where(c => c.TrangThai)
             .OrderBy(c => c.MaCoSo)
-            .Select(c => new CoSoCongKhaiResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.QuanHuyen, c.SoDienThoai, c.GioLamViec,
+            .Select(c => new CoSoCongKhaiResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.MaPhuongXa, c.PhuongXa.TenPhuongXa, c.SoDienThoai, c.GioLamViec,
                 c.MaCoSo.StartsWith("TYT-")))
             .ToListAsync(ct);
 

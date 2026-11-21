@@ -8,12 +8,11 @@ import type {
   DotTiem,
   DotTiemQuery,
   LuuDotTiemRequest,
-  XemTruocMoiTiem,
 } from '@/types/tcmr'
 
 const resource = '/api/quan-tri/dot-tiem'
 
-/** Quản trị đợt tiêm chủng mở rộng + mời tiêm. */
+/** Quản trị đợt tiêm chủng mở rộng (mời tiêm: moi-tiem-service). */
 const dotTiemService = {
   getAll: (params: DotTiemQuery) => http.get<PaginationResponse<DotTiem>>(resource, { params: { ...params } }),
   getById: (id: string) => http.get<DotTiem>(`${resource}/${id}`),
@@ -24,8 +23,6 @@ const dotTiemService = {
   doiTrangThai: (id: string, data: DoiTrangThaiDotRequest) => http.put<boolean>(`${resource}/${id}/trang-thai`, data),
   dangKy: (id: string, params: DangKyDotQuery) =>
     http.get<PaginationResponse<DangKyDot>>(`${resource}/${id}/dang-ky`, { params: { ...params } }),
-  xemTruocMoiTiem: (id: string) => http.get<XemTruocMoiTiem>(`${resource}/${id}/moi-tiem`),
-  guiMoiTiem: (id: string) => http.post<number>(`${resource}/${id}/moi-tiem`),
 }
 
 export default dotTiemService

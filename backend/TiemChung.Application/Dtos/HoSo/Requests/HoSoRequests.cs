@@ -11,7 +11,9 @@ public record LuuHoSoRequest(
     [RegularExpression(@"^\d{12}$", ErrorMessage = "Số định danh cá nhân / CCCD gồm 12 chữ số.")] string? SoDinhDanh,
     [StringLength(255)] string? DiaChi,
     string? TienSuBenh,
-    string? DiUng);
+    string? DiUng,
+    // Phường/xã thường trú – căn cứ mời tiêm chủng mở rộng theo địa bàn
+    [StringLength(10)] string? MaPhuongXa = null);
 
 /// <summary>
 /// Liên kết hồ sơ đã được tạo tại quầy (chưa có tài khoản) vào tài khoản đang đăng nhập.

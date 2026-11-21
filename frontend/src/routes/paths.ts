@@ -27,6 +27,7 @@ export const PATHS = {
   NV_TIEM_CHUNG: '/nhan-vien/tiem-chung',
   NV_TRA_CUU: '/nhan-vien/tra-cuu-ho-so',
   NV_TU_VAN: '/nhan-vien/tu-van',
+  NV_MOI_TIEM: '/nhan-vien/moi-tiem',
 
   // Quản trị
   QUAN_TRI: '/quan-tri',

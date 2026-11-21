@@ -16,7 +16,7 @@ public record LuuNhomBenhRequest(
 public record LuuCoSoRequest(
     [Required(ErrorMessage = "Nhập tên cơ sở."), StringLength(200)] string TenCoSo,
     [Required(ErrorMessage = "Nhập địa chỉ."), StringLength(255)] string DiaChi,
-    [Required(ErrorMessage = "Nhập quận/huyện."), StringLength(100)] string QuanHuyen,
+    [Required(ErrorMessage = "Chọn phường/xã."), StringLength(10)] string MaPhuongXa,
     [RegularExpression(@"^0\d{9,10}$", ErrorMessage = "Số điện thoại gồm 10–11 số, bắt đầu bằng 0.")] string? SoDienThoai,
     [StringLength(100)] string? GioLamViec);
 

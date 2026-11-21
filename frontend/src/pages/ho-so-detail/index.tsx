@@ -9,6 +9,7 @@ import { LichDeXuatTable } from '@/components/ho-so/lich-de-xuat-table'
 import { SoTiemTable } from '@/components/ho-so/so-tiem-table'
 import { GIOI_TINH, QUAN_HE } from '@/constants/status'
 import { useHoSo, useLichDeXuat, useSoTiem } from '@/hooks/use-ho-so'
+import { usePhuongXa } from '@/hooks/use-phuong-xa'
 import { PATHS } from '@/routes/paths'
 import { formatNgay, formatTuoi } from '@/utils/format'
 
@@ -18,6 +19,7 @@ export default function HoSoDetailPage() {
   const hoSo = useHoSo(id)
   const lich = useLichDeXuat(id)
   const soTiem = useSoTiem(id)
+  const { diaChiDayDu } = usePhuongXa()
 
   if (hoSo.isError) return <Result status="404" title="Không tìm thấy hồ sơ" />
   if (!hoSo.data) return <Spin style={{ display: 'block', margin: '80px auto' }} />
@@ -46,7 +48,7 @@ export default function HoSoDetailPage() {
               { label: 'Giới tính', children: <StatusTag map={GIOI_TINH} value={h.gioiTinh} /> },
               { label: 'Quan hệ', children: <StatusTag map={QUAN_HE} value={h.quanHe} /> },
               { label: 'Số định danh', children: h.soDinhDanh ?? '—' },
-              { label: 'Địa chỉ', children: h.diaChi ?? '—' },
+              { label: 'Địa chỉ', children: diaChiDayDu(h) || '—' },
               { label: 'Tiền sử bệnh', children: h.tienSuBenh || '—' },
               { label: 'Dị ứng', children: h.diUng || '—' },
             ]}

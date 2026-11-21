@@ -12,7 +12,12 @@ public class ApiException(string message, int statusCode, IReadOnlyDictionary<st
 }
 
 public class BadRequestException(string message, IReadOnlyDictionary<string, string[]>? errors = null)
-    : ApiException(message, 400, errors);
+    : ApiException(message, 400, errors)
+{
+    /// <summary>Lỗi gắn vào một trường của form (frontend hiển thị dưới ô nhập).</summary>
+    public static BadRequestException Truong(string truong, string message) =>
+        new(message, new Dictionary<string, string[]> { [truong] = [message] });
+}
 
 public class UnauthorizedException(string message) : ApiException(message, 401);
 

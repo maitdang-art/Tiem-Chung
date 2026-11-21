@@ -101,6 +101,7 @@ public class TiepNhanService(
         _ = currentUser.CoSoBatBuoc;
         HoSoService.KiemTraNgaySinh(request.NgaySinh);
         await HoSoService.KiemTraSoDinhDanhAsync(db, request.SoDinhDanh, null, ct);
+        await HoSoService.KiemTraPhuongXaAsync(db, request.MaPhuongXa, ct);
 
         var hoSo = new HoSoBenhNhan
         {
@@ -109,6 +110,7 @@ public class TiepNhanService(
             HoTenNguoiLienHe = request.HoTenNguoiLienHe.Trim(), SdtNguoiLienHe = request.SdtNguoiLienHe.Trim(),
             // Quan hệ với chủ tài khoản chưa biết – người dân chọn lại khi liên kết hồ sơ
             QuanHe = QuanHe.Khac,
+            MaPhuongXa = string.IsNullOrWhiteSpace(request.MaPhuongXa) ? null : request.MaPhuongXa,
             DiaChi = request.DiaChi?.Trim(), TienSuBenh = request.TienSuBenh?.Trim(), DiUng = request.DiUng?.Trim(),
             MaLienKet = TaoMaLienKet(), NgayTao = DateTime.UtcNow,
         };

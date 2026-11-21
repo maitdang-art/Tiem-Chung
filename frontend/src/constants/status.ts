@@ -168,3 +168,15 @@ export const LOAI_TAI_LIEU: StatusMap = {
 
 /** Dùng cho <Select options={toOptions(QUAN_HE)} /> */
 export const toOptions = (map: StatusMap) => Object.entries(map).map(([value, s]) => ({ value, label: s.label }))
+
+/** Kết quả liên hệ mời tiêm (hồ sơ chưa có tài khoản). */
+export const TRANG_THAI_LIEN_HE: StatusMap = {
+  CHO_LIEN_HE: { label: 'Chờ liên hệ', color: 'gold' },
+  DA_LIEN_HE: { label: 'Đã liên hệ', color: 'green' },
+  KHONG_LIEN_LAC_DUOC: { label: 'Không liên lạc được', color: 'red' },
+}
+
+export const KENH_MOI_TIEM: StatusMap = {
+  TAI_KHOAN: { label: 'Thông báo + email', color: 'blue' },
+  LIEN_HE: { label: 'Gọi điện / giấy mời', color: 'purple' },
+}

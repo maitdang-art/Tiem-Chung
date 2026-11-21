@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Common.Utilities;
+using TiemChung.Application.Dtos.PhuongXa;
 using TiemChung.Application.Dtos.Tcmr.Responses;
 using TiemChung.Domain.Constants;
 using TiemChung.Domain.Entities;
@@ -47,7 +48,12 @@ internal static class DotTiemQuyTac
         d.DoTuoiTuThang, d.DoTuoiDenThang, d.SoLuongToiDa,
         d.DsPhieuDangKy.Count(p => TrangThaiPhieu.ConHieuLuc.Contains(p.TrangThai)), d.TrangThai,
         d.DsDotTiemVaccine.OrderBy(v => v.Vaccine.DoTuoiTu).ThenBy(v => v.Vaccine.TenVaccine)
-            .Select(v => new DotVaccineResponse(v.MaVaccine, v.Vaccine.TenVaccine, v.SoLuongCap)).ToList());
+            .Select(v => new DotVaccineResponse(v.MaVaccine, v.Vaccine.TenVaccine, v.SoLuongCap)).ToList(),
+        d.DsDotTiemPhuongXa.OrderBy(p => p.PhuongXa.TenPhuongXa)
+            .Select(p => new PhuongXaResponse(p.MaPhuongXa, p.PhuongXa.TenPhuongXa, p.PhuongXa.Loai)).ToList());
+
+    /// <summary>Trạm y tế phường/xã (mã cơ sở TYT-…): quản lý TCMR đúng địa bàn phường/xã nơi đặt trạm.</summary>
+    public static bool LaTramYTe(string maCoSo) => maCoSo.StartsWith("TYT-");
 
     /// <summary>Số mũi đã đăng ký (phiếu còn hiệu lực, chi tiết chưa hủy) theo từng vắc xin của đợt.</summary>
     public static async Task<Dictionary<string, int>> DemLieuDaDangKyAsync(this IAppDbContext db, string maDot, CancellationToken ct) =>

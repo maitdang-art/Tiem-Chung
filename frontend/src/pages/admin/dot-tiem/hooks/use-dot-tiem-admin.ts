@@ -8,7 +8,6 @@ export const DOT_TIEM_ADMIN_KEYS = {
   list: (query: DotTiemQuery) => ['quan-tri', 'dot-tiem', 'list', query] as const,
   coSo: ['quan-tri', 'dot-tiem', 'co-so'] as const,
   dangKy: (id: string, query: DangKyDotQuery) => ['quan-tri', 'dot-tiem', id, 'dang-ky', query] as const,
-  moiTiem: (id: string) => ['quan-tri', 'dot-tiem', id, 'moi-tiem'] as const,
 }
 
 export function useDotTiemList(query: DotTiemQuery) {
@@ -32,16 +31,6 @@ export function useDangKyDot(id: string | null, query: DangKyDotQuery) {
   })
 }
 
-/** Danh sách mời tiêm do Rule Engine tính – luôn lấy mới khi mở. */
-export function useXemTruocMoiTiem(id: string | null) {
-  return useQuery({
-    queryKey: DOT_TIEM_ADMIN_KEYS.moiTiem(id ?? ''),
-    queryFn: async () => (await dotTiemService.xemTruocMoiTiem(id!)).data,
-    enabled: !!id,
-    staleTime: 0,
-  })
-}
-
 export function useDotTiemMutations() {
   const invalidateQueries = [DOT_TIEM_ADMIN_KEYS.all]
 
@@ -55,7 +44,6 @@ export function useDotTiemMutations() {
     mutationFn: ({ id, data }: { id: string; data: DoiTrangThaiDotRequest }) => dotTiemService.doiTrangThai(id, data),
     invalidateQueries,
   })
-  const guiMoiTiem = useBaseMutation({ mutationFn: (id: string) => dotTiemService.guiMoiTiem(id), invalidateQueries })
 
-  return { create, update, remove, doiTrangThai, guiMoiTiem }
+  return { create, update, remove, doiTrangThai }
 }

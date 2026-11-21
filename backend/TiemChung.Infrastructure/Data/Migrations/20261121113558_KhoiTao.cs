@@ -43,23 +43,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "CoSoYTe",
-                columns: table => new
-                {
-                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    tenCoSo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    diaChi = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    quanHuyen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    soDienThoai = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: true),
-                    gioLamViec = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    trangThai = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_CoSoYTe", x => x.maCoSo);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "HangSanXuat",
                 columns: table => new
                 {
@@ -86,6 +69,19 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PhuongXa",
+                columns: table => new
+                {
+                    maPhuongXa = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    tenPhuongXa = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    loai = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PhuongXa", x => x.maPhuongXa);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "VaiTro",
                 columns: table => new
                 {
@@ -96,29 +92,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_VaiTro", x => x.maVaiTro);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "KhungGio",
-                columns: table => new
-                {
-                    maKhungGio = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    ngay = table.Column<DateOnly>(type: "date", nullable: false),
-                    gioBatDau = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
-                    gioKetThuc = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
-                    soLuongToiDa = table.Column<int>(type: "integer", nullable: false),
-                    soLuongDaDat = table.Column<int>(type: "integer", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_KhungGio", x => x.maKhungGio);
-                    table.ForeignKey(
-                        name: "FK_KhungGio_CoSoYTe_maCoSo",
-                        column: x => x.maCoSo,
-                        principalTable: "CoSoYTe",
-                        principalColumn: "maCoSo",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -161,35 +134,25 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "TaiKhoan",
+                name: "CoSoYTe",
                 columns: table => new
                 {
-                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maVaiTro = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    hoTen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    soDienThoai = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: false),
-                    email = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    cccd = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true),
-                    matKhau = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    anhDaiDien = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    trangThai = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    ngayTao = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    tenCoSo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    diaChi = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    maPhuongXa = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    soDienThoai = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: true),
+                    gioLamViec = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    trangThai = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TaiKhoan", x => x.maTaiKhoan);
+                    table.PrimaryKey("PK_CoSoYTe", x => x.maCoSo);
                     table.ForeignKey(
-                        name: "FK_TaiKhoan_CoSoYTe_maCoSo",
-                        column: x => x.maCoSo,
-                        principalTable: "CoSoYTe",
-                        principalColumn: "maCoSo",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_TaiKhoan_VaiTro_maVaiTro",
-                        column: x => x.maVaiTro,
-                        principalTable: "VaiTro",
-                        principalColumn: "maVaiTro",
+                        name: "FK_CoSoYTe_PhuongXa_maPhuongXa",
+                        column: x => x.maPhuongXa,
+                        principalTable: "PhuongXa",
+                        principalColumn: "maPhuongXa",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -216,42 +179,6 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_LichTiemChuongTrinh_Vaccine_maVaccine",
-                        column: x => x.maVaccine,
-                        principalTable: "Vaccine",
-                        principalColumn: "maVaccine",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "LoVaccine",
-                columns: table => new
-                {
-                    maLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    soLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    ngaySanXuat = table.Column<DateOnly>(type: "date", nullable: true),
-                    hanSuDung = table.Column<DateOnly>(type: "date", nullable: false),
-                    ngayNhap = table.Column<DateOnly>(type: "date", nullable: false),
-                    nguonCap = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
-                    soLuongNhap = table.Column<int>(type: "integer", nullable: false),
-                    soLuongTon = table.Column<int>(type: "integer", nullable: false),
-                    donViTinh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    soLieuMoiDonVi = table.Column<int>(type: "integer", nullable: false),
-                    soLieuHuy = table.Column<int>(type: "integer", nullable: false),
-                    lyDoHuy = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_LoVaccine", x => x.maLo);
-                    table.ForeignKey(
-                        name: "FK_LoVaccine_CoSoYTe_maCoSo",
-                        column: x => x.maCoSo,
-                        principalTable: "CoSoYTe",
-                        principalColumn: "maCoSo",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_LoVaccine_Vaccine_maVaccine",
                         column: x => x.maVaccine,
                         principalTable: "Vaccine",
                         principalColumn: "maVaccine",
@@ -301,6 +228,98 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         column: x => x.maVaccine,
                         principalTable: "Vaccine",
                         principalColumn: "maVaccine",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "KhungGio",
+                columns: table => new
+                {
+                    maKhungGio = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    ngay = table.Column<DateOnly>(type: "date", nullable: false),
+                    gioBatDau = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
+                    gioKetThuc = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
+                    soLuongToiDa = table.Column<int>(type: "integer", nullable: false),
+                    soLuongDaDat = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_KhungGio", x => x.maKhungGio);
+                    table.ForeignKey(
+                        name: "FK_KhungGio_CoSoYTe_maCoSo",
+                        column: x => x.maCoSo,
+                        principalTable: "CoSoYTe",
+                        principalColumn: "maCoSo",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LoVaccine",
+                columns: table => new
+                {
+                    maLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaccine = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    soLo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    ngaySanXuat = table.Column<DateOnly>(type: "date", nullable: true),
+                    hanSuDung = table.Column<DateOnly>(type: "date", nullable: false),
+                    ngayNhap = table.Column<DateOnly>(type: "date", nullable: false),
+                    nguonCap = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    soLuongNhap = table.Column<int>(type: "integer", nullable: false),
+                    soLuongTon = table.Column<int>(type: "integer", nullable: false),
+                    donViTinh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    soLieuMoiDonVi = table.Column<int>(type: "integer", nullable: false),
+                    soLieuHuy = table.Column<int>(type: "integer", nullable: false),
+                    lyDoHuy = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LoVaccine", x => x.maLo);
+                    table.ForeignKey(
+                        name: "FK_LoVaccine_CoSoYTe_maCoSo",
+                        column: x => x.maCoSo,
+                        principalTable: "CoSoYTe",
+                        principalColumn: "maCoSo",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LoVaccine_Vaccine_maVaccine",
+                        column: x => x.maVaccine,
+                        principalTable: "Vaccine",
+                        principalColumn: "maVaccine",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TaiKhoan",
+                columns: table => new
+                {
+                    maTaiKhoan = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maVaiTro = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maCoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    hoTen = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    soDienThoai = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: false),
+                    email = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    cccd = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true),
+                    matKhau = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    anhDaiDien = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    trangThai = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    ngayTao = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TaiKhoan", x => x.maTaiKhoan);
+                    table.ForeignKey(
+                        name: "FK_TaiKhoan_CoSoYTe_maCoSo",
+                        column: x => x.maCoSo,
+                        principalTable: "CoSoYTe",
+                        principalColumn: "maCoSo",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_TaiKhoan_VaiTro_maVaiTro",
+                        column: x => x.maVaiTro,
+                        principalTable: "VaiTro",
+                        principalColumn: "maVaiTro",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -382,6 +401,7 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     hoTenNguoiLienHe = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     sdtNguoiLienHe = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: true),
                     quanHe = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhuongXa = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
                     diaChi = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     tienSuBenh = table.Column<string>(type: "text", nullable: true),
                     diUng = table.Column<string>(type: "text", nullable: true),
@@ -391,6 +411,12 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_HoSoBenhNhan", x => x.maHoSo);
+                    table.ForeignKey(
+                        name: "FK_HoSoBenhNhan_PhuongXa_maPhuongXa",
+                        column: x => x.maPhuongXa,
+                        principalTable: "PhuongXa",
+                        principalColumn: "maPhuongXa",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_HoSoBenhNhan_TaiKhoan_maTaiKhoan",
                         column: x => x.maTaiKhoan,
@@ -464,6 +490,30 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         column: x => x.maTaiKhoan,
                         principalTable: "TaiKhoan",
                         principalColumn: "maTaiKhoan",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DotTiemPhuongXa",
+                columns: table => new
+                {
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maPhuongXa = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DotTiemPhuongXa", x => new { x.maDot, x.maPhuongXa });
+                    table.ForeignKey(
+                        name: "FK_DotTiemPhuongXa_DotTiemChung_maDot",
+                        column: x => x.maDot,
+                        principalTable: "DotTiemChung",
+                        principalColumn: "maDot",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DotTiemPhuongXa_PhuongXa_maPhuongXa",
+                        column: x => x.maPhuongXa,
+                        principalTable: "PhuongXa",
+                        principalColumn: "maPhuongXa",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -559,6 +609,43 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         column: x => x.maVaccine,
                         principalTable: "Vaccine",
                         principalColumn: "maVaccine",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MoiTiem",
+                columns: table => new
+                {
+                    maMoiTiem = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maDot = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maHoSo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    maNguoiThucHien = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    kenh = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    trangThai = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    tuDong = table.Column<bool>(type: "boolean", nullable: false),
+                    thoiGian = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ghiChu = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MoiTiem", x => x.maMoiTiem);
+                    table.ForeignKey(
+                        name: "FK_MoiTiem_DotTiemChung_maDot",
+                        column: x => x.maDot,
+                        principalTable: "DotTiemChung",
+                        principalColumn: "maDot",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MoiTiem_HoSoBenhNhan_maHoSo",
+                        column: x => x.maHoSo,
+                        principalTable: "HoSoBenhNhan",
+                        principalColumn: "maHoSo",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MoiTiem_TaiKhoan_maNguoiThucHien",
+                        column: x => x.maNguoiThucHien,
+                        principalTable: "TaiKhoan",
+                        principalColumn: "maTaiKhoan",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -955,6 +1042,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maVaccine");
 
             migrationBuilder.CreateIndex(
+                name: "IX_CoSoYTe_maPhuongXa",
+                table: "CoSoYTe",
+                column: "maPhuongXa");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CuocTroChuyen_maHoSo",
                 table: "CuocTroChuyen",
                 column: "maHoSo");
@@ -995,6 +1087,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maNguoiTao");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DotTiemPhuongXa_maPhuongXa",
+                table: "DotTiemPhuongXa",
+                column: "maPhuongXa");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DotTiemVaccine_maVaccine",
                 table: "DotTiemVaccine",
                 column: "maVaccine");
@@ -1022,6 +1119,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 column: "maLienKet",
                 unique: true,
                 filter: "\"maLienKet\" IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HoSoBenhNhan_maPhuongXa",
+                table: "HoSoBenhNhan",
+                column: "maPhuongXa");
 
             migrationBuilder.CreateIndex(
                 name: "IX_HoSoBenhNhan_maTaiKhoan",
@@ -1115,6 +1217,22 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "IX_LoVaccine_maVaccine_soLo",
                 table: "LoVaccine",
                 columns: new[] { "maVaccine", "soLo" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MoiTiem_maDot_maHoSo",
+                table: "MoiTiem",
+                columns: new[] { "maDot", "maHoSo" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MoiTiem_maHoSo",
+                table: "MoiTiem",
+                column: "maHoSo");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MoiTiem_maNguoiThucHien",
+                table: "MoiTiem",
+                column: "maNguoiThucHien");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PhacDoTiem_maVaccine",
@@ -1281,6 +1399,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
                 name: "DanhSachDangKy");
 
             migrationBuilder.DropTable(
+                name: "DotTiemPhuongXa");
+
+            migrationBuilder.DropTable(
                 name: "DotTiemVaccine");
 
             migrationBuilder.DropTable(
@@ -1294,6 +1415,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "LichTiemChuongTrinh");
+
+            migrationBuilder.DropTable(
+                name: "MoiTiem");
 
             migrationBuilder.DropTable(
                 name: "PhacDoTiem");
@@ -1366,6 +1490,9 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "VaiTro");
+
+            migrationBuilder.DropTable(
+                name: "PhuongXa");
         }
     }
 }

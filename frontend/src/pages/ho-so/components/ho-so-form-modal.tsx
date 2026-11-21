@@ -1,6 +1,7 @@
 import { DatePicker, Form, Input, Modal, Radio, Select } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect } from 'react'
+import { PhuongXaSelect } from '@/components/phuong-xa/phuong-xa-select'
 import { QUAN_HE, toOptions } from '@/constants/status'
 import { useHoSoMutations } from '@/pages/ho-so/hooks/use-ho-so-mutations'
 import type { HoSo, LuuHoSoRequest } from '@/types/ho-so'
@@ -30,6 +31,7 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
         gioiTinh: hoSo.gioiTinh,
         quanHe: hoSo.quanHe,
         soDinhDanh: hoSo.soDinhDanh,
+        maPhuongXa: hoSo.maPhuongXa,
         diaChi: hoSo.diaChi,
         tienSuBenh: hoSo.tienSuBenh,
         diUng: hoSo.diUng,
@@ -73,8 +75,16 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
         >
           <Input maxLength={12} />
         </Form.Item>
-        <Form.Item name="diaChi" label="Địa chỉ">
-          <Input />
+        <Form.Item
+          name="maPhuongXa"
+          label="Phường/xã thường trú"
+          tooltip="Trạm y tế phường/xã nơi bạn ở sẽ mời tiêm chủng mở rộng miễn phí cho trẻ theo địa bàn này"
+          rules={[{ required: true, message: 'Chọn phường/xã' }]}
+        >
+          <PhuongXaSelect />
+        </Form.Item>
+        <Form.Item name="diaChi" label="Số nhà, tên đường">
+          <Input placeholder="Ví dụ: 45 Hà Huy Tập" />
         </Form.Item>
         <Form.Item name="tienSuBenh" label="Tiền sử bệnh" tooltip="Bệnh nền, sinh non, bệnh tim bẩm sinh… – bác sĩ xem khi khám sàng lọc">
           <Input.TextArea rows={2} />

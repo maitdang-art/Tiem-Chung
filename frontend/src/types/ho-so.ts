@@ -8,6 +8,8 @@ export interface HoSo {
   quanHe: string
   /** Số định danh cá nhân / CCCD (12 số) */
   soDinhDanh: string | null
+  /** Phường/xã thường trú – căn cứ mời tiêm chủng mở rộng theo địa bàn */
+  maPhuongXa: string | null
   diaChi: string | null
   tienSuBenh: string | null
   diUng: string | null
@@ -23,6 +25,7 @@ export interface LuuHoSoRequest {
   gioiTinh: string
   quanHe: string
   soDinhDanh?: string | null
+  maPhuongXa?: string | null
   diaChi?: string | null
   tienSuBenh?: string | null
   diUng?: string | null

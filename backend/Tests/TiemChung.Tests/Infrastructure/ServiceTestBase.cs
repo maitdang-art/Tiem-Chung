@@ -75,7 +75,12 @@ public abstract class ServiceTestBase : IClassFixture<TestDatabase>, IDisposable
     }
 
     /// <summary>Tạo nhanh một tài khoản người dân mới (có 1 hồ sơ bản thân) để test không đụng dữ liệu mẫu.</summary>
-    protected async Task<(TaiKhoan TaiKhoan, HoSoBenhNhan HoSo)> TaoNguoiDanMoiAsync(DateOnly? ngaySinhHoSo = null)
+    /// <summary>Phường Thanh Khê – cùng phường với trạm y tế mẫu tổ chức đợt TCMR trong test.</summary>
+    protected const string PhuongThanhKhe = "20209";
+    protected const string PhuongHaiChau = "20242";
+
+    protected async Task<(TaiKhoan TaiKhoan, HoSoBenhNhan HoSo)> TaoNguoiDanMoiAsync(
+        DateOnly? ngaySinhHoSo = null, string? maPhuongXa = PhuongThanhKhe)
     {
         var vaiTro = await Db.VaiTro.FirstAsync(x => x.TenVaiTro == VaiTros.NguoiDan);
         var sdt = "09" + Random.Shared.Next(10_000_000, 99_999_999);
@@ -88,7 +93,7 @@ public abstract class ServiceTestBase : IClassFixture<TestDatabase>, IDisposable
         var hoSo = new HoSoBenhNhan
         {
             TaiKhoan = tk, HoTen = "Hồ sơ test", NgaySinh = ngaySinhHoSo ?? new DateOnly(2000, 1, 1),
-            GioiTinh = GioiTinh.Nu, QuanHe = QuanHe.BanThan, NgayTao = DateTime.UtcNow,
+            GioiTinh = GioiTinh.Nu, QuanHe = QuanHe.BanThan, MaPhuongXa = maPhuongXa, NgayTao = DateTime.UtcNow,
         };
         Db.AddRange(tk, hoSo);
         await Db.SaveChangesAsync();

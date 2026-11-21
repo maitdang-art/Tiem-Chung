@@ -28,7 +28,9 @@ public record TaoHoSoTaiQuayRequest(
      RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại gồm 10 số, bắt đầu bằng 0.")] string SdtNguoiLienHe,
     [StringLength(255)] string? DiaChi,
     string? TienSuBenh,
-    string? DiUng);
+    string? DiUng,
+    // Phường/xã thường trú – để trạm y tế mời tiêm chủng mở rộng (gọi điện cho người liên hệ)
+    [StringLength(10)] string? MaPhuongXa = null);
 
 /// <summary>
 /// Đăng ký tiêm tại quầy cho hồ sơ có sẵn: phiếu tạo xong vào thẳng CHO_KHAM.

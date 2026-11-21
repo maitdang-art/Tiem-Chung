@@ -33,6 +33,8 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         modelBuilder.Entity<HoSoBenhNhan>().HasIndex(x => x.MaLienKet).IsUnique().HasFilter("\"maLienKet\" IS NOT NULL");
         // Mỗi phiếu chỉ một hóa đơn (hai thu ngân bấm cùng lúc không tạo hai hóa đơn)
         modelBuilder.Entity<HoaDon>().HasIndex(x => x.MaPhieu).IsUnique();
+        // Mỗi hồ sơ chỉ được mời 1 lần cho 1 đợt (tác vụ tự mời chạy lặp lại không gửi trùng)
+        modelBuilder.Entity<MoiTiem>().HasIndex(x => new { x.MaDot, x.MaHoSo }).IsUnique();
         // Tra một số lô (mẻ sản xuất) trên mọi cơ sở
         modelBuilder.Entity<LoVaccine>().HasIndex(x => new { x.MaVaccine, x.SoLo });
         modelBuilder.Entity<RefreshToken>().HasIndex(x => x.Token).IsUnique();

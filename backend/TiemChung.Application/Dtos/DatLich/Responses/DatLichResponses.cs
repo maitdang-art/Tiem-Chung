@@ -13,7 +13,7 @@ public record GioTiemVaccineResponse(
 
 /// <summary>Cơ sở còn khung giờ trống để đặt lịch.</summary>
 public record CoSoDatLichResponse(
-    string MaCoSo, string TenCoSo, string DiaChi, string QuanHuyen, string? SoDienThoai, string? GioLamViec,
+    string MaCoSo, string TenCoSo, string DiaChi, string MaPhuongXa, string TenPhuongXa, string? SoDienThoai, string? GioLamViec,
     DateOnly NgayTrongGanNhat);
 
 public record KhungGioTrongResponse(

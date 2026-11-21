@@ -14,6 +14,7 @@ public partial class AppDbContext : IAppDbContext
     public DbSet<CuocTroChuyen> CuocTroChuyen => Set<CuocTroChuyen>();
     public DbSet<DanhSachDangKy> DanhSachDangKy => Set<DanhSachDangKy>();
     public DbSet<DotTiemChung> DotTiemChung => Set<DotTiemChung>();
+    public DbSet<DotTiemPhuongXa> DotTiemPhuongXa => Set<DotTiemPhuongXa>();
     public DbSet<DotTiemVaccine> DotTiemVaccine => Set<DotTiemVaccine>();
     public DbSet<HangSanXuat> HangSanXuat => Set<HangSanXuat>();
     public DbSet<HoSoBenhNhan> HoSoBenhNhan => Set<HoSoBenhNhan>();
@@ -24,9 +25,11 @@ public partial class AppDbContext : IAppDbContext
     public DbSet<LichSuTiem> LichSuTiem => Set<LichSuTiem>();
     public DbSet<LichTiemChuongTrinh> LichTiemChuongTrinh => Set<LichTiemChuongTrinh>();
     public DbSet<LoVaccine> LoVaccine => Set<LoVaccine>();
+    public DbSet<MoiTiem> MoiTiem => Set<MoiTiem>();
     public DbSet<NhomBenh> NhomBenh => Set<NhomBenh>();
     public DbSet<PhacDoTiem> PhacDoTiem => Set<PhacDoTiem>();
     public DbSet<PhieuDangKy> PhieuDangKy => Set<PhieuDangKy>();
+    public DbSet<PhuongXa> PhuongXa => Set<PhuongXa>();
     public DbSet<RefreshToken> RefreshToken => Set<RefreshToken>();
     public DbSet<TaiKhoan> TaiKhoan => Set<TaiKhoan>();
     public DbSet<TaiLieuAi> TaiLieuAi => Set<TaiLieuAi>();
@@ -89,10 +92,11 @@ public partial class AppDbContext : IAppDbContext
             b.Property(x => x.MaCoSo).HasColumnName("maCoSo").HasMaxLength(50);
             b.Property(x => x.TenCoSo).HasColumnName("tenCoSo").HasMaxLength(200);
             b.Property(x => x.DiaChi).HasColumnName("diaChi").HasMaxLength(255);
-            b.Property(x => x.QuanHuyen).HasColumnName("quanHuyen").HasMaxLength(100);
+            b.Property(x => x.MaPhuongXa).HasColumnName("maPhuongXa").HasMaxLength(10);
             b.Property(x => x.SoDienThoai).HasColumnName("soDienThoai").HasMaxLength(15);
             b.Property(x => x.GioLamViec).HasColumnName("gioLamViec").HasMaxLength(100);
             b.Property(x => x.TrangThai).HasColumnName("trangThai");
+            b.HasOne(x => x.PhuongXa).WithMany(p => p.DsCoSoYTe).HasForeignKey(x => x.MaPhuongXa).OnDelete(DeleteBehavior.Restrict);
         });
         mb.Entity<CuocTroChuyen>(b =>
         {
@@ -145,6 +149,15 @@ public partial class AppDbContext : IAppDbContext
             b.HasOne(x => x.CoSo).WithMany(p => p.DsDotTiemChung).HasForeignKey(x => x.MaCoSo).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.NguoiTao).WithMany(p => p.DsDotTiemChung).HasForeignKey(x => x.MaNguoiTao).OnDelete(DeleteBehavior.Restrict);
         });
+        mb.Entity<DotTiemPhuongXa>(b =>
+        {
+            b.ToTable("DotTiemPhuongXa");
+            b.HasKey(x => new { x.MaDot, x.MaPhuongXa });
+            b.Property(x => x.MaDot).HasColumnName("maDot").HasMaxLength(50);
+            b.Property(x => x.MaPhuongXa).HasColumnName("maPhuongXa").HasMaxLength(10);
+            b.HasOne(x => x.Dot).WithMany(p => p.DsDotTiemPhuongXa).HasForeignKey(x => x.MaDot).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.PhuongXa).WithMany(p => p.DsDotTiemPhuongXa).HasForeignKey(x => x.MaPhuongXa).OnDelete(DeleteBehavior.Restrict);
+        });
         mb.Entity<DotTiemVaccine>(b =>
         {
             b.ToTable("DotTiemVaccine");
@@ -176,12 +189,14 @@ public partial class AppDbContext : IAppDbContext
             b.Property(x => x.HoTenNguoiLienHe).HasColumnName("hoTenNguoiLienHe").HasMaxLength(100);
             b.Property(x => x.SdtNguoiLienHe).HasColumnName("sdtNguoiLienHe").HasMaxLength(15);
             b.Property(x => x.QuanHe).HasColumnName("quanHe").HasMaxLength(50);
+            b.Property(x => x.MaPhuongXa).HasColumnName("maPhuongXa").HasMaxLength(10);
             b.Property(x => x.DiaChi).HasColumnName("diaChi").HasMaxLength(255);
             b.Property(x => x.TienSuBenh).HasColumnName("tienSuBenh").HasColumnType("text");
             b.Property(x => x.DiUng).HasColumnName("diUng").HasColumnType("text");
             b.Property(x => x.NgayTao).HasColumnName("ngayTao");
             b.Property(x => x.MaLienKet).HasColumnName("maLienKet").HasMaxLength(12);
             b.HasOne(x => x.TaiKhoan).WithMany(p => p.DsHoSoBenhNhan).HasForeignKey(x => x.MaTaiKhoan).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.PhuongXa).WithMany(p => p.DsHoSoBenhNhan).HasForeignKey(x => x.MaPhuongXa).OnDelete(DeleteBehavior.Restrict);
         });
         mb.Entity<HoaDon>(b =>
         {
@@ -304,6 +319,23 @@ public partial class AppDbContext : IAppDbContext
             b.HasOne(x => x.Vaccine).WithMany(p => p.DsLoVaccine).HasForeignKey(x => x.MaVaccine).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.CoSo).WithMany(p => p.DsLoVaccine).HasForeignKey(x => x.MaCoSo).OnDelete(DeleteBehavior.Restrict);
         });
+        mb.Entity<MoiTiem>(b =>
+        {
+            b.ToTable("MoiTiem");
+            b.HasKey(x => x.MaMoiTiem);
+            b.Property(x => x.MaMoiTiem).HasColumnName("maMoiTiem").HasMaxLength(50);
+            b.Property(x => x.MaDot).HasColumnName("maDot").HasMaxLength(50);
+            b.Property(x => x.MaHoSo).HasColumnName("maHoSo").HasMaxLength(50);
+            b.Property(x => x.MaNguoiThucHien).HasColumnName("maNguoiThucHien").HasMaxLength(50);
+            b.Property(x => x.Kenh).HasColumnName("kenh").HasMaxLength(20);
+            b.Property(x => x.TrangThai).HasColumnName("trangThai").HasMaxLength(30);
+            b.Property(x => x.TuDong).HasColumnName("tuDong");
+            b.Property(x => x.ThoiGian).HasColumnName("thoiGian");
+            b.Property(x => x.GhiChu).HasColumnName("ghiChu").HasMaxLength(255);
+            b.HasOne(x => x.Dot).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaDot).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.HoSo).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaHoSo).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.NguoiThucHien).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaNguoiThucHien).OnDelete(DeleteBehavior.Restrict);
+        });
         mb.Entity<NhomBenh>(b =>
         {
             b.ToTable("NhomBenh");
@@ -348,6 +380,14 @@ public partial class AppDbContext : IAppDbContext
             b.HasOne(x => x.KhungGio).WithMany(p => p.DsPhieuDangKy).HasForeignKey(x => x.MaKhungGio).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.Dot).WithMany(p => p.DsPhieuDangKy).HasForeignKey(x => x.MaDot).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.NguoiTiepNhan).WithMany().HasForeignKey(x => x.MaNguoiTiepNhan).OnDelete(DeleteBehavior.Restrict);
+        });
+        mb.Entity<PhuongXa>(b =>
+        {
+            b.ToTable("PhuongXa");
+            b.HasKey(x => x.MaPhuongXa);
+            b.Property(x => x.MaPhuongXa).HasColumnName("maPhuongXa").HasMaxLength(10);
+            b.Property(x => x.TenPhuongXa).HasColumnName("tenPhuongXa").HasMaxLength(100);
+            b.Property(x => x.Loai).HasColumnName("loai").HasMaxLength(20);
         });
         mb.Entity<RefreshToken>(b =>
         {

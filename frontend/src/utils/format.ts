@@ -33,3 +33,7 @@ export const toDateOnly = (d: dayjs.Dayjs) => d.format('YYYY-MM-DD')
 
 /** Thể tích một liều: 0.5 -> "0.5 ml" */
 export const formatLieuLuong = (ml: number | null | undefined) => (ml ? `${Number(ml)} ml` : '')
+
+/** Bỏ dấu tiếng Việt + chữ thường để tìm kiếm: "Hải Châu" → "hai chau". */
+export const khongDau = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()

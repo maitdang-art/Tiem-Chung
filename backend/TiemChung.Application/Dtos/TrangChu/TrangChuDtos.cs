@@ -6,4 +6,4 @@ public record TrangChuResponse(
 
 /// <summary>Cơ sở y tế đang hoạt động (thông tin liên hệ công khai).</summary>
 public record CoSoCongKhaiResponse(
-    string MaCoSo, string TenCoSo, string DiaChi, string QuanHuyen, string? SoDienThoai, string? GioLamViec, bool LaTramYTe);
+    string MaCoSo, string TenCoSo, string DiaChi, string MaPhuongXa, string TenPhuongXa, string? SoDienThoai, string? GioLamViec, bool LaTramYTe);

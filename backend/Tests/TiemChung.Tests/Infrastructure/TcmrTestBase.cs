@@ -29,29 +29,36 @@ public abstract class TcmrTestBase(TestDatabase database) : ServiceTestBase(data
 
     protected async Task<CoSoYTe> TramYTeAsync() => await Db.CoSoYTe.FirstAsync(c => c.TenCoSo.StartsWith("Trạm Y tế phường Thanh Khê"));
 
-    /// <summary>Đợt TCMR mới ở trạm y tế, mặc định sau 7 ngày, trẻ 0–72 tháng, đủ 7 vắc xin của đợt mẫu.</summary>
+    /// <summary>
+    /// Đợt TCMR mới ở trạm y tế, mặc định sau 7 ngày, trẻ 0–72 tháng, đủ 7 vắc xin của đợt mẫu.
+    /// Phạm vi địa bàn mặc định = phường của trạm; truyền mảng rỗng = toàn thành phố.
+    /// </summary>
     protected async Task<DotTiemChung> TaoDotAsync(
-        DateOnly? ngay = null, int soLuongToiDa = 50, int soLuongCap = 100, string trangThai = TrangThaiDot.SapDienRa)
+        DateOnly? ngay = null, int soLuongToiDa = 50, int soLuongCap = 100, string trangThai = TrangThaiDot.SapDienRa,
+        string[]? phamVi = null)
     {
+        var tram = await TramYTeAsync();
         var ngayDot = ngay ?? GioVietNam.Today.AddDays(7);
         var tcmr = await Db.ChuongTrinhTiemChung.FirstAsync(c => c.LoaiChuongTrinh == LoaiChuongTrinh.Tcmr);
         var dot = new DotTiemChung
         {
-            MaChuongTrinh = tcmr.MaChuongTrinh, MaCoSo = (await TramYTeAsync()).MaCoSo, MaNguoiTao = QuanTriMau.MaTaiKhoan,
+            MaChuongTrinh = tcmr.MaChuongTrinh, MaCoSo = tram.MaCoSo, MaNguoiTao = QuanTriMau.MaTaiKhoan,
             TenDot = $"Đợt test {Guid.NewGuid():N}"[..20], NgayBatDau = ngayDot, NgayKetThuc = ngayDot,
             GioBatDau = new TimeOnly(7, 30), GioKetThuc = new TimeOnly(11, 0), DoTuoiTuThang = 0, DoTuoiDenThang = 72,
             SoLuongToiDa = soLuongToiDa, TrangThai = trangThai,
         };
         foreach (var ten in VaccineTrongDot)
             dot.DsDotTiemVaccine.Add(new DotTiemVaccine { MaVaccine = TimVaccine(ten).MaVaccine, SoLuongCap = soLuongCap });
+        foreach (var maPhuongXa in phamVi ?? [tram.MaPhuongXa])
+            dot.DsDotTiemPhuongXa.Add(new DotTiemPhuongXa { MaPhuongXa = maPhuongXa });
         Db.DotTiemChung.Add(dot);
         await Db.SaveChangesAsync();
         return dot;
     }
 
     /// <summary>Tài khoản mới có 1 hồ sơ là trẻ đủ <paramref name="thangTuoi"/> tháng (cộng 3 ngày) tính đến hôm nay.</summary>
-    protected Task<(TaiKhoan TaiKhoan, HoSoBenhNhan HoSo)> TaoTreAsync(int thangTuoi = 2) =>
-        TaoNguoiDanMoiAsync(GioVietNam.Today.AddMonths(-thangTuoi).AddDays(-3));
+    protected Task<(TaiKhoan TaiKhoan, HoSoBenhNhan HoSo)> TaoTreAsync(int thangTuoi = 2, string? maPhuongXa = PhuongThanhKhe) =>
+        TaoNguoiDanMoiAsync(GioVietNam.Today.AddMonths(-thangTuoi).AddDays(-3), maPhuongXa);
 
     /// <summary>Đăng nhập tài khoản rồi đăng ký hồ sơ vào đợt (mặc định mũi 5 trong 1).</summary>
     protected async Task<string> DangKyAsync(DotTiemChung dot, TaiKhoan tk, HoSoBenhNhan hoSo, string vaccine = "Vắc xin 5 trong 1")

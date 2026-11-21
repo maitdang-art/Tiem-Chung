@@ -52,6 +52,31 @@ public static class LoaiChuongTrinh
     public const string DichVu = "DICH_VU";
 }
 
+public static class LoaiPhuongXa
+{
+    public const string Phuong = "PHUONG";
+    public const string Xa = "XA";
+    public const string DacKhu = "DAC_KHU";
+}
+
+/// <summary>Kênh mời tiêm: qua tài khoản (thông báo web + email) hoặc cán bộ trạm liên hệ trực tiếp (hồ sơ không có tài khoản).</summary>
+public static class KenhMoiTiem
+{
+    public const string TaiKhoan = "TAI_KHOAN";
+    public const string LienHe = "LIEN_HE";
+}
+
+public static class TrangThaiMoiTiem
+{
+    public const string DaGui = "DA_GUI";
+    public const string ChoLienHe = "CHO_LIEN_HE";
+    public const string DaLienHe = "DA_LIEN_HE";
+    public const string KhongLienLacDuoc = "KHONG_LIEN_LAC_DUOC";
+
+    /// <summary>Kết quả cán bộ được ghi cho lời mời kênh liên hệ.</summary>
+    public static readonly string[] KetQuaLienHe = [ChoLienHe, DaLienHe, KhongLienLacDuoc];
+}
+
 public static class TrangThaiDot
 {
     public const string SapDienRa = "SAP_DIEN_RA";

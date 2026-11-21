@@ -13,6 +13,7 @@ public partial interface IAppDbContext
     DbSet<CuocTroChuyen> CuocTroChuyen { get; }
     DbSet<DanhSachDangKy> DanhSachDangKy { get; }
     DbSet<DotTiemChung> DotTiemChung { get; }
+    DbSet<DotTiemPhuongXa> DotTiemPhuongXa { get; }
     DbSet<DotTiemVaccine> DotTiemVaccine { get; }
     DbSet<HangSanXuat> HangSanXuat { get; }
     DbSet<HoSoBenhNhan> HoSoBenhNhan { get; }
@@ -23,9 +24,11 @@ public partial interface IAppDbContext
     DbSet<LichSuTiem> LichSuTiem { get; }
     DbSet<LichTiemChuongTrinh> LichTiemChuongTrinh { get; }
     DbSet<LoVaccine> LoVaccine { get; }
+    DbSet<MoiTiem> MoiTiem { get; }
     DbSet<NhomBenh> NhomBenh { get; }
     DbSet<PhacDoTiem> PhacDoTiem { get; }
     DbSet<PhieuDangKy> PhieuDangKy { get; }
+    DbSet<PhuongXa> PhuongXa { get; }
     DbSet<RefreshToken> RefreshToken { get; }
     DbSet<TaiKhoan> TaiKhoan { get; }
     DbSet<TaiLieuAi> TaiLieuAi { get; }

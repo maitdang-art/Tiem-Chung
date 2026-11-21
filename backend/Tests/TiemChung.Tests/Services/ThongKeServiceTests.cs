@@ -46,7 +46,7 @@ public class ThongKeServiceTests : ServiceTestBase
         var ngay = new DateOnly(2020, 4, 1);
         var (_, hoSo) = await TaoNguoiDanMoiAsync();
         var lichSu = await GhiMuiDaTiemAsync(hoSo, TimVaccine("Hexaxim"), ngay);
-        var coSoKhac = new CoSoYTe { TenCoSo = "Cơ sở thống kê test", DiaChi = "Đà Nẵng", QuanHuyen = "Cẩm Lệ", TrangThai = true };
+        var coSoKhac = new CoSoYTe { TenCoSo = "Cơ sở thống kê test", DiaChi = "Đà Nẵng", MaPhuongXa = "20260", TrangThai = true };
         Db.CoSoYTe.Add(coSoKhac);
         await Db.SaveChangesAsync();
 

@@ -35,6 +35,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
 
         var hoSo = new HoSoBenhNhan { MaTaiKhoan = ma, NgayTao = DateTime.UtcNow };
         await KiemTraSoDinhDanhAsync(db, request.SoDinhDanh, null, ct);
+        await KiemTraPhuongXaAsync(db, request.MaPhuongXa, ct);
         GanDuLieu(hoSo, request);
         db.HoSoBenhNhan.Add(hoSo);
         await db.SaveChangesAsync(ct);
@@ -48,6 +49,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         if (request.NgaySinh != hoSo.NgaySinh && await db.LichSuTiem.AnyAsync(l => l.MaHoSo == maHoSo, ct))
             throw new ConflictException("Hồ sơ đã có lịch sử tiêm nên không thể đổi ngày sinh. Vui lòng liên hệ cơ sở y tế.");
         await KiemTraSoDinhDanhAsync(db, request.SoDinhDanh, maHoSo, ct);
+        await KiemTraPhuongXaAsync(db, request.MaPhuongXa, ct);
         GanDuLieu(hoSo, request);
         await db.SaveChangesAsync(ct);
     }
@@ -142,6 +144,12 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
             : "Số định danh này đã được dùng cho một hồ sơ khác.");
     }
 
+    internal static async Task KiemTraPhuongXaAsync(IAppDbContext db, string? maPhuongXa, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(maPhuongXa) && !await db.PhuongXa.AnyAsync(p => p.MaPhuongXa == maPhuongXa, ct))
+            throw BadRequestException.Truong("maPhuongXa", "Phường/xã không hợp lệ.");
+    }
+
     internal static void KiemTraNgaySinh(DateOnly ngaySinh)
     {
         if (ngaySinh > GioVietNam.Today) throw new BadRequestException("Ngày sinh không được ở tương lai.");
@@ -155,6 +163,7 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
         h.GioiTinh = r.GioiTinh;
         h.QuanHe = r.QuanHe;
         h.SoDinhDanh = string.IsNullOrWhiteSpace(r.SoDinhDanh) ? null : r.SoDinhDanh.Trim();
+        h.MaPhuongXa = string.IsNullOrWhiteSpace(r.MaPhuongXa) ? null : r.MaPhuongXa;
         h.DiaChi = r.DiaChi?.Trim();
         h.TienSuBenh = r.TienSuBenh?.Trim();
         h.DiUng = r.DiUng?.Trim();
@@ -162,5 +171,5 @@ public class HoSoService(IAppDbContext db, ICurrentUser currentUser, ILichTiemRu
 
     internal static HoSoResponse ToResponse(HoSoBenhNhan h) => new(
         h.MaHoSo, h.HoTen, h.NgaySinh, GioVietNam.TuoiThang(h.NgaySinh, GioVietNam.Today), h.GioiTinh, h.QuanHe,
-        h.SoDinhDanh, h.DiaChi, h.TienSuBenh, h.DiUng, h.NgayTao, h.HoTenNguoiLienHe, h.SdtNguoiLienHe);
+        h.SoDinhDanh, h.DiaChi, h.TienSuBenh, h.DiUng, h.NgayTao, h.HoTenNguoiLienHe, h.SdtNguoiLienHe, h.MaPhuongXa);
 }

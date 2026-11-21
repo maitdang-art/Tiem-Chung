@@ -29,7 +29,7 @@ public class DatLichService(
             .Where(x => x.NgayTrong != null)
             .OrderBy(x => x.CoSo.TenCoSo)
             .Select(x => new CoSoDatLichResponse(
-                x.CoSo.MaCoSo, x.CoSo.TenCoSo, x.CoSo.DiaChi, x.CoSo.QuanHuyen, x.CoSo.SoDienThoai, x.CoSo.GioLamViec,
+                x.CoSo.MaCoSo, x.CoSo.TenCoSo, x.CoSo.DiaChi, x.CoSo.MaPhuongXa, x.CoSo.PhuongXa.TenPhuongXa, x.CoSo.SoDienThoai, x.CoSo.GioLamViec,
                 x.NgayTrong!.Value))
             .ToListAsync(ct);
     }

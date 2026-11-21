@@ -5,7 +5,7 @@ using TiemChung.Application.Services.Interfaces;
 namespace TiemChung.Api.BackgroundJobs;
 
 /// <summary>
-/// Định kỳ gọi <see cref="INhacLichService"/> (nhắc lịch) và <see cref="IPhieuQuaHanService"/> (đóng lịch hẹn quá hạn).
+/// Định kỳ gọi <see cref="INhacLichService"/> (nhắc lịch), <see cref="IMoiTiemService"/> (tự động mời tiêm TCMR) và <see cref="IPhieuQuaHanService"/> (đóng lịch hẹn quá hạn).
 /// Nghiệp vụ nằm ở tầng Application để test được.
 /// </summary>
 public class NhacLichHostedService(
@@ -38,6 +38,8 @@ public class NhacLichHostedService(
             var ketQua = await scope.ServiceProvider.GetRequiredService<INhacLichService>().ChayAsync(ct);
             if (ketQua.Tong > 0)
                 logger.LogInformation("Nhắc lịch: {LichHen} nhắc lịch hẹn, {MuiTiep} nhắc mũi tiếp", ketQua.NhacLichHen, ketQua.NhacMuiTiep);
+            var soMoi = await scope.ServiceProvider.GetRequiredService<IMoiTiemService>().TuDongMoiAsync(options.Value.SoNgayMoiTruoc, ct);
+            if (soMoi > 0) logger.LogInformation("Tự động mời tiêm chủng mở rộng: {SoLoiMoi} hồ sơ", soMoi);
             var soQuaHan = await scope.ServiceProvider.GetRequiredService<IPhieuQuaHanService>().DongPhieuQuaHanAsync(ct: ct);
             if (soQuaHan > 0) logger.LogInformation("Đã đóng {SoPhieu} lịch hẹn quá hạn", soQuaHan);
         }

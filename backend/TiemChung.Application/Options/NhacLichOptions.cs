@@ -12,4 +12,7 @@ public class NhacLichOptions
 
     /// <summary>Chờ sau khi khởi động ứng dụng rồi mới chạy lần đầu (giây).</summary>
     public int TreKhoiDongGiay { get; set; } = 60;
+
+    /// <summary>Tự động mời tiêm chủng mở rộng cho đợt bắt đầu trong số ngày này (không mời quá sớm cho đợt còn xa).</summary>
+    public int SoNgayMoiTruoc { get; set; } = 7;
 }

@@ -22,7 +22,7 @@ public class QuanLyKhungGioServiceTests : ServiceTestBase
     /// <summary>Mỗi test dùng cơ sở riêng để không đụng khung giờ của test khác.</summary>
     private async Task<string> TaoCoSoAsync(bool trangThai = true)
     {
-        var coSo = new CoSoYTe { TenCoSo = $"Cơ sở {Guid.NewGuid():N}", DiaChi = "Đà Nẵng", QuanHuyen = "Hải Châu", TrangThai = trangThai };
+        var coSo = new CoSoYTe { TenCoSo = $"Cơ sở {Guid.NewGuid():N}", DiaChi = "Đà Nẵng", MaPhuongXa = "20242", TrangThai = trangThai };
         Db.CoSoYTe.Add(coSo);
         await Db.SaveChangesAsync();
         return coSo.MaCoSo;

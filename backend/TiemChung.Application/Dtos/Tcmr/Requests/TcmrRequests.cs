@@ -49,7 +49,9 @@ public record LuuDotTiemRequest(
     [Range(1, 100_000, ErrorMessage = "Số lượng tối đa phải lớn hơn 0.")] int SoLuongToiDa,
     [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một vắc xin cho đợt.")] List<DotVaccineRequest> Vaccine,
     // Đã xác nhận cảnh báo lệch độ tuổi giữa đợt và vắc xin
-    bool BoQuaCanhBao = false);
+    bool BoQuaCanhBao = false,
+    // Phạm vi địa bàn (mã phường/xã) – chỉ dùng cho đợt của trung tâm; trống = toàn thành phố. Đợt của trạm tự lấy phường của trạm.
+    List<string>? PhamVi = null);
 
 public record DoiTrangThaiDotRequest(
     [Required, RegularExpression("^(SAP_DIEN_RA|DANG_DIEN_RA|TAM_DUNG|DA_KET_THUC|DA_HUY)$", ErrorMessage = "Trạng thái không hợp lệ.")]
@@ -68,3 +70,8 @@ public record DangKyDotRequest(
     [Required, MinLength(1, ErrorMessage = "Chọn ít nhất một mũi tiêm.")] List<string> MaVaccine);
 
 public record HuyDangKyRequest([StringLength(500)] string? LyDo);
+
+/// <summary>Cán bộ ghi kết quả liên hệ mời tiêm cho hồ sơ chưa có tài khoản.</summary>
+public record CapNhatLienHeMoiTiemRequest(
+    [Required, RegularExpression("^(CHO_LIEN_HE|DA_LIEN_HE|KHONG_LIEN_LAC_DUOC)$", ErrorMessage = "Kết quả liên hệ không hợp lệ.")] string TrangThai,
+    [StringLength(255, ErrorMessage = "Ghi chú tối đa 255 ký tự.")] string? GhiChu);

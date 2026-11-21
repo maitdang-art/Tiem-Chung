@@ -23,7 +23,7 @@ public class QuanLyKhoServiceTests : ServiceTestBase
     /// <summary>Cơ sở riêng cho mỗi test để số liệu kho không bị lẫn.</summary>
     private async Task<string> TaoCoSoAsync()
     {
-        var coSo = new CoSoYTe { TenCoSo = $"Kho {Guid.NewGuid():N}", DiaChi = "Đà Nẵng", QuanHuyen = "Sơn Trà", TrangThai = true };
+        var coSo = new CoSoYTe { TenCoSo = $"Kho {Guid.NewGuid():N}", DiaChi = "Đà Nẵng", MaPhuongXa = "20263", TrangThai = true };
         Db.CoSoYTe.Add(coSo);
         await Db.SaveChangesAsync();
         return coSo.MaCoSo;

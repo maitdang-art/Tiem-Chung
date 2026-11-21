@@ -1,4 +1,5 @@
 import type { BaseQuery } from '@/types/common'
+import type { PhuongXa } from '@/types/phuong-xa'
 
 // ---------------- Chương trình & lịch TCMR quốc gia ----------------
 
@@ -62,7 +63,8 @@ export interface CoSoLuaChon {
   maCoSo: string
   tenCoSo: string
   diaChi: string
-  quanHuyen: string
+  maPhuongXa: string
+  tenPhuongXa: string
 }
 
 export interface DotVaccine {
@@ -90,6 +92,8 @@ export interface DotTiem {
   conLai: number
   trangThai: string
   vaccine: DotVaccine[]
+  /** Phạm vi địa bàn mời tiêm; rỗng = toàn thành phố */
+  phamVi: PhuongXa[]
 }
 
 export interface DotTiemQuery extends BaseQuery {
@@ -110,6 +114,8 @@ export interface LuuDotTiemRequest {
   vaccine: { maVaccine: string; soLuongCap: number }[]
   /** Đã xác nhận cảnh báo lệch độ tuổi giữa đợt và vắc xin. */
   boQuaCanhBao?: boolean
+  /** Mã phường/xã – chỉ dùng cho đợt của trung tâm; trống = toàn thành phố. Đợt của trạm tự lấy phường của trạm. */
+  phamVi?: string[]
 }
 
 export interface DoiTrangThaiDotRequest {
@@ -156,14 +162,20 @@ export interface MuiCoTheTiem {
   trangThai: string
 }
 
+export type KenhMoiTiem = 'TAI_KHOAN' | 'LIEN_HE'
+
 export interface UngVienMoiTiem {
   maHoSo: string
   hoTen: string
   ngaySinh: string
   tuoiThang: number
-  maTaiKhoan: string
+  /** TAI_KHOAN: thông báo + email; LIEN_HE: hồ sơ chưa có tài khoản, cán bộ gọi điện */
+  kenh: KenhMoiTiem
+  maTaiKhoan: string | null
+  /** Chủ tài khoản, hoặc người liên hệ nếu hồ sơ chưa có tài khoản */
   chuTaiKhoan: string
   soDienThoai: string
+  tenPhuongXa: string | null
   mui: MuiCoTheTiem[]
   daMoi: boolean
   daDangKy: boolean
@@ -172,7 +184,62 @@ export interface UngVienMoiTiem {
 
 export interface XemTruocMoiTiem {
   soTaiKhoanSeMoi: number
+  soHoSoSeLienHe: number
+  /** Hồ sơ trong độ tuổi nhưng chưa khai phường/xã nên không xét mời */
+  soHoSoChuaKhaiPhuongXa: number
+  phamVi: PhuongXa[]
   danhSach: UngVienMoiTiem[]
+}
+
+export interface KetQuaMoiTiem {
+  soTaiKhoan: number
+  soHoSoCanLienHe: number
+  tong: number
+}
+
+/** Đợt đang mở kèm tình hình mời (màn mời tiêm của lễ tân trạm). */
+export interface DotMoiTiem {
+  maDot: string
+  tenDot: string
+  maCoSo: string
+  tenCoSo: string
+  ngayBatDau: string
+  ngayKetThuc: string
+  trangThai: string
+  soDaDangKy: number
+  soLuongToiDa: number
+  soDaMoiTaiKhoan: number
+  soCanLienHe: number
+  soChoLienHe: number
+  phamVi: PhuongXa[]
+}
+
+export type TrangThaiLienHe = 'CHO_LIEN_HE' | 'DA_LIEN_HE' | 'KHONG_LIEN_LAC_DUOC'
+
+/** Hồ sơ chưa có tài khoản cần liên hệ mời tiêm. */
+export interface LienHeMoiTiem {
+  maMoiTiem: string
+  maHoSo: string
+  hoTen: string
+  ngaySinh: string
+  tuoiThang: number
+  gioiTinh: string
+  hoTenNguoiLienHe: string | null
+  sdtNguoiLienHe: string | null
+  diaChi: string | null
+  tenPhuongXa: string | null
+  mui: MuiCoTheTiem[]
+  trangThai: TrangThaiLienHe
+  ghiChu: string | null
+  thoiGian: string
+  nguoiCapNhat: string | null
+  tuDong: boolean
+  daDangKy: boolean
+}
+
+export interface CapNhatLienHeMoiTiemRequest {
+  trangThai: TrangThaiLienHe
+  ghiChu?: string | null
 }
 
 // ---------------- Người dân ----------------

@@ -18,7 +18,7 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
     [
         typeof(VaiTro), typeof(ChuongTrinhTiemChung), typeof(NhomBenh), typeof(HangSanXuat), typeof(CoSoYTe),
         typeof(TaiKhoan), typeof(HoSoBenhNhan), typeof(Vaccine), typeof(PhacDoTiem), typeof(LichTiemChuongTrinh),
-        typeof(LoVaccine), typeof(KhungGio), typeof(DotTiemChung), typeof(PhieuDangKy), typeof(ChiTietPhieuDangKy),
+        typeof(LoVaccine), typeof(KhungGio), typeof(DotTiemChung), typeof(MoiTiem), typeof(PhieuDangKy), typeof(ChiTietPhieuDangKy),
         typeof(ThanhToan), typeof(HoaDon), typeof(KhamSangLoc), typeof(LichSuTiem), typeof(TheoDoiSauTiem),
         typeof(ThongBao), typeof(CuocTroChuyen), typeof(TinNhan), typeof(KetQuaGoiYLich), typeof(TaiLieuAi),
         typeof(CauHinhAi), typeof(XacThucOtp), typeof(RefreshToken),
@@ -41,9 +41,9 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
         NhomBenh x => await DuyNhatAsync(e, VietTat.MaNgan(x.TenNhomBenh)),         // VGB, BH, SOI, SXH…
         HangSanXuat x => await DuyNhatAsync(e, VietTat.MaHang(x.TenHang)),          // SAN, GSK, MSD, PFI…
 
-        // TT-HC-01: Trung tâm (TT) / Trạm y tế (TYT) – viết tắt phường/quận – STT
+        // TT-HC-01: Trung tâm (TT) / Trạm y tế (TYT) – viết tắt phường/xã nơi đặt cơ sở – STT
         CoSoYTe x => await DemAsync(
-            $"{(VietTat.KhongDau(x.TenCoSo).StartsWith("TRAM") ? "TYT" : "TT")}-{VietTat.ChuCaiDau(x.QuanHuyen)}", 2),
+            $"{(VietTat.KhongDau(x.TenCoSo).StartsWith("TRAM") ? "TYT" : "TT")}-{VietTat.ChuCaiDau(await TenPhuongXaAsync(x))}", 2),
 
         // ND-00005 (người dân) / NV-00003 (nhân viên, quản trị) – người dân và nhân viên không đổi qua lại được
         TaiKhoan x => await DemAsync(Cha(e, nameof(TaiKhoan.MaVaiTro)) == "ND" ? "ND" : "NV", 5),
@@ -71,6 +71,9 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
 
         // DOT-TYT-TK-01-2611-01: đợt TCMR thứ 1 bắt đầu tháng 11/2026 tại trạm
         DotTiemChung x => await DemAsync($"DOT-{Cha(e, nameof(DotTiemChung.MaCoSo))}-{x.NgayBatDau:yyMM}", 2),
+
+        // MT-DOT-TYT-TK-01-2611-01-0007: lời mời thứ 7 của đợt
+        MoiTiem => await DemAsync($"MT-{Cha(e, nameof(MoiTiem.MaDot))}", 4),
 
         // PDK-DV-261105-012: phiếu dịch vụ (DV) / tiêm chủng mở rộng (MR) thứ 12 đặt ngày 05/11/2026
         PhieuDangKy x => await DemAsync($"PDK-{(x.MaKhungGio != null || x.KhungGio != null ? "DV" : "MR")}-{Ngay(x.NgayTao)}", 3),
@@ -129,6 +132,17 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
             .Select(n => n.Entity.NhomBenh is { } nb ? Cha(db.Entry(nb), nameof(NhomBenh.MaNhomBenh)) : n.Property(x => x.MaNhomBenh).CurrentValue)
             .Distinct().ToList();
         return maBenh.Count switch { 0 => "KHAC", 1 => maBenh[0], var n => $"{n}T1" };
+    }
+
+    /// <summary>Tên phường/xã bỏ chữ "Phường"/"Xã"/"Đặc khu": "Phường Hải Châu" → "Hải Châu".</summary>
+    private async Task<string> TenPhuongXaAsync(CoSoYTe coSo)
+    {
+        var ten = coSo.PhuongXa?.TenPhuongXa
+                  ?? (await db.Set<PhuongXa>().FindAsync([coSo.MaPhuongXa], ct))?.TenPhuongXa
+                  ?? throw new InvalidOperationException($"Không tìm thấy phường/xã '{coSo.MaPhuongXa}'.");
+        foreach (var loai in new[] { "Phường ", "Xã ", "Đặc khu " })
+            if (ten.StartsWith(loai, StringComparison.OrdinalIgnoreCase)) return ten[loai.Length..];
+        return ten;
     }
 
     private static string MaPhuongThuc(string phuongThuc) => phuongThuc switch

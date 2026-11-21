@@ -1,13 +1,17 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Col, DatePicker, Flex, Form, Input, InputNumber, Modal, Row, Select, TimePicker } from 'antd'
+import { Alert, Button, Col, DatePicker, Flex, Form, Input, InputNumber, Modal, Row, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect } from 'react'
+import { PhuongXaSelect } from '@/components/phuong-xa/phuong-xa-select'
 import { useXacNhanCanhBao } from '@/hooks/use-xac-nhan-canh-bao'
 import { useVaccineTcmr } from '@/pages/admin/chuong-trinh-tcmr/hooks/use-lich-tcmr'
 import { useCoSoLuaChon, useDotTiemMutations } from '@/pages/admin/dot-tiem/hooks/use-dot-tiem-admin'
 import type { DotTiem, LuuDotTiemRequest } from '@/types/tcmr'
 import { applyFormErrors } from '@/utils/error'
 import { toDateOnly } from '@/utils/format'
+
+/** Trạm y tế phường/xã (mã TYT-…): đợt chỉ mời trẻ thuộc phường/xã của trạm. */
+const laTramYTe = (maCoSo?: string) => !!maCoSo?.startsWith('TYT-')
 
 type FormValues = Omit<LuuDotTiemRequest, 'ngayBatDau' | 'ngayKetThuc' | 'gioBatDau' | 'gioKetThuc'> & {
   ngay: [Dayjs, Dayjs]
@@ -29,6 +33,8 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
   const vaccine = useVaccineTcmr()
   const { create, update } = useDotTiemMutations()
   const xacNhanCanhBao = useXacNhanCanhBao()
+  const maCoSo = Form.useWatch('maCoSo', form)
+  const coSoChon = coSo.data?.find((c) => c.maCoSo === maCoSo)
 
   useEffect(() => {
     if (!open) return
@@ -39,6 +45,7 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
         ngay: [dayjs(dot.ngayBatDau), dayjs(dot.ngayKetThuc)],
         gio: [dayjs(dot.gioBatDau, 'HH:mm:ss'), dayjs(dot.gioKetThuc, 'HH:mm:ss')],
         vaccine: dot.vaccine.map((v) => ({ maVaccine: v.maVaccine, soLuongCap: v.soLuongCap })),
+        phamVi: dot.phamVi.map((p) => p.maPhuongXa),
       })
   }, [open, dot, form])
 
@@ -49,6 +56,7 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
       ngayKetThuc: toDateOnly(ngay[1]),
       gioBatDau: toTimeOnly(gio[0]),
       gioKetThuc: toTimeOnly(gio[1]),
+      phamVi: laTramYTe(v.maCoSo) ? [] : (v.phamVi ?? []),
     }
     gui(data)
   }
@@ -94,9 +102,26 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
           <Select
             loading={coSo.isLoading}
             showSearch={{ optionFilterProp: 'label' }}
-            options={coSo.data?.map((c) => ({ value: c.maCoSo, label: `${c.tenCoSo} – ${c.quanHuyen}` }))}
+            options={coSo.data?.map((c) => ({ value: c.maCoSo, label: `${c.tenCoSo} – ${c.tenPhuongXa}` }))}
           />
         </Form.Item>
+        {laTramYTe(maCoSo) ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            title={`Phạm vi mời tiêm: ${coSoChon?.tenPhuongXa ?? 'phường/xã của trạm'}`}
+            description="Tiêm chủng mở rộng quản lý theo địa bàn: đợt của trạm y tế chỉ mời trẻ thường trú tại phường/xã của trạm. Người ngoài địa bàn vẫn có thể tự đăng ký."
+          />
+        ) : (
+          <Form.Item
+            name="phamVi"
+            label="Phạm vi địa bàn mời tiêm"
+            extra="Để trống = mời trên toàn thành phố (ví dụ chiến dịch tiêm bổ sung)."
+          >
+            <PhuongXaSelect mode="multiple" placeholder="Toàn thành phố" maxTagCount="responsive" />
+          </Form.Item>
+        )}
         <Row gutter={16}>
           <Col xs={24} md={12}>
             <Form.Item name="ngay" label="Ngày tổ chức" rules={[{ required: true, message: 'Chọn ngày tổ chức' }]}>

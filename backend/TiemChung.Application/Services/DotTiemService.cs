@@ -34,7 +34,7 @@ public class DotTiemService(
 
     public Task<List<CoSoLuaChonResponse>> LayCoSoAsync(CancellationToken ct = default) =>
         db.CoSoYTe.Where(c => c.TrangThai).OrderBy(c => c.TenCoSo)
-            .Select(c => new CoSoLuaChonResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.QuanHuyen))
+            .Select(c => new CoSoLuaChonResponse(c.MaCoSo, c.TenCoSo, c.DiaChi, c.MaPhuongXa, c.PhuongXa.TenPhuongXa))
             .ToListAsync(ct);
 
     public async Task<string> TaoAsync(LuuDotTiemRequest request, CancellationToken ct = default)
@@ -49,6 +49,8 @@ public class DotTiemService(
         GanDuLieu(dot, request);
         foreach (var v in request.Vaccine)
             dot.DsDotTiemVaccine.Add(new DotTiemVaccine { MaVaccine = v.MaVaccine, SoLuongCap = v.SoLuongCap });
+        foreach (var maPhuongXa in await PhamViAsync(request, ct))
+            dot.DsDotTiemPhuongXa.Add(new DotTiemPhuongXa { MaPhuongXa = maPhuongXa });
         db.DotTiemChung.Add(dot);
         await db.SaveChangesAsync(ct);
         return dot.MaDot;
@@ -56,7 +58,8 @@ public class DotTiemService(
 
     public async Task CapNhatAsync(string maDot, LuuDotTiemRequest request, CancellationToken ct = default)
     {
-        var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
+        var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).Include(d => d.DsDotTiemPhuongXa)
+                      .FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
                   ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
         if (dot.TrangThai is TrangThaiDot.DaKetThuc or TrangThaiDot.DaHuy)
             throw new ConflictException("Đợt tiêm đã kết thúc hoặc đã hủy nên không thể sửa.");
@@ -78,17 +81,26 @@ public class DotTiemService(
             if (cu is null) dot.DsDotTiemVaccine.Add(new DotTiemVaccine { MaVaccine = maVaccine, SoLuongCap = soLuongCap });
             else cu.SoLuongCap = soLuongCap;
         }
+        // Phạm vi mới chỉ ảnh hưởng lời mời gửi sau; lời mời đã gửi giữ nguyên
+        var phamVi = await PhamViAsync(request, ct);
+        foreach (var cu in dot.DsDotTiemPhuongXa.Where(p => !phamVi.Contains(p.MaPhuongXa)).ToList())
+            db.DotTiemPhuongXa.Remove(cu);
+        foreach (var maPhuongXa in phamVi.Where(m => dot.DsDotTiemPhuongXa.All(p => p.MaPhuongXa != m)))
+            dot.DsDotTiemPhuongXa.Add(new DotTiemPhuongXa { MaPhuongXa = maPhuongXa });
         await db.SaveChangesAsync(ct);
     }
 
     public async Task XoaAsync(string maDot, CancellationToken ct = default)
     {
-        var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
+        var dot = await db.DotTiemChung.Include(d => d.DsDotTiemVaccine).Include(d => d.DsDotTiemPhuongXa)
+                      .FirstOrDefaultAsync(d => d.MaDot == maDot, ct)
                   ?? throw new NotFoundException("Không tìm thấy đợt tiêm.");
-        if (await db.PhieuDangKy.AnyAsync(p => p.MaDot == maDot, ct) || await db.ThongBao.AnyAsync(t => t.MaDot == maDot, ct))
+        if (await db.PhieuDangKy.AnyAsync(p => p.MaDot == maDot, ct) || await db.ThongBao.AnyAsync(t => t.MaDot == maDot, ct)
+            || await db.MoiTiem.AnyAsync(m => m.MaDot == maDot, ct))
             throw new ConflictException("Đợt đã có người đăng ký hoặc đã gửi lời mời nên không thể xóa. Hãy hủy đợt.");
 
         db.DotTiemVaccine.RemoveRange(dot.DsDotTiemVaccine);
+        db.DotTiemPhuongXa.RemoveRange(dot.DsDotTiemPhuongXa);
         db.DotTiemChung.Remove(dot);
         await db.SaveChangesAsync(ct);
     }
@@ -178,6 +190,20 @@ public class DotTiemService(
         if (canhBao.Count > 0) throw new CanhBaoException(canhBao);
     }
 
+    /// <summary>
+    /// Phạm vi địa bàn mời tiêm: đợt của trạm y tế = đúng phường/xã của trạm (TCMR quản lý theo địa bàn);
+    /// đợt của trung tâm = các phường/xã quản trị viên chọn, trống = toàn thành phố.
+    /// </summary>
+    private async Task<List<string>> PhamViAsync(LuuDotTiemRequest r, CancellationToken ct)
+    {
+        if (DotTiemQuyTac.LaTramYTe(r.MaCoSo))
+            return [await db.CoSoYTe.Where(c => c.MaCoSo == r.MaCoSo).Select(c => c.MaPhuongXa).FirstAsync(ct)];
+        var ds = (r.PhamVi ?? []).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct().ToList();
+        if (ds.Count > 0 && await db.PhuongXa.CountAsync(p => ds.Contains(p.MaPhuongXa), ct) != ds.Count)
+            throw LoiTruong("phamVi", "Có phường/xã không hợp lệ trong phạm vi địa bàn.");
+        return ds;
+    }
+
     private static void KiemTraNgayBatDau(DateOnly ngayBatDau)
     {
         if (ngayBatDau < GioVietNam.Today) throw LoiTruong("ngayBatDau", "Ngày bắt đầu không được ở quá khứ.");
@@ -255,6 +281,5 @@ public class DotTiemService(
         _ => null,
     };
 
-    private static BadRequestException LoiTruong(string truong, string message) =>
-        new(message, new Dictionary<string, string[]> { [truong] = [message] });
+    private static BadRequestException LoiTruong(string truong, string message) => BadRequestException.Truong(truong, message);
 }

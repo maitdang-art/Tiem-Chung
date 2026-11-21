@@ -5,11 +5,13 @@ import { LichDeXuatTable } from '@/components/ho-so/lich-de-xuat-table'
 import { SoTiemTable } from '@/components/ho-so/so-tiem-table'
 import { GIOI_TINH, QUAN_HE } from '@/constants/status'
 import { useHoSo, useLichDeXuat, useSoTiem } from '@/hooks/use-ho-so'
+import { usePhuongXa } from '@/hooks/use-phuong-xa'
 import { formatNgay, formatTuoi } from '@/utils/format'
 
 /** Hồ sơ + sổ tiêm + lịch đề xuất của một người (dùng lại API /api/ho-so/{id}). */
 export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
   const hoSo = useHoSo(maHoSo)
+  const { diaChiDayDu } = usePhuongXa()
   const soTiem = useSoTiem(maHoSo)
   const lich = useLichDeXuat(maHoSo)
   const h = hoSo.data
@@ -29,7 +31,7 @@ export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
                 ...(h.hoTenNguoiLienHe
                   ? [{ label: 'Người liên hệ', children: `${h.hoTenNguoiLienHe}${h.sdtNguoiLienHe ? ` · ${h.sdtNguoiLienHe}` : ''}` }]
                   : []),
-                { label: 'Địa chỉ', children: h.diaChi ?? '—' },
+                { label: 'Địa chỉ', children: diaChiDayDu(h) || '—' },
                 { label: 'Tiền sử bệnh', children: h.tienSuBenh || '—' },
                 { label: 'Dị ứng', children: h.diUng || '—' },
               ]}

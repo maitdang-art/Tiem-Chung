@@ -69,6 +69,9 @@ export default function AdminDotTiemPage() {
           <div>
             <Typography.Text type="secondary">{d.tenCoSo}</Typography.Text>
           </div>
+          <small style={{ color: '#8c8c8c' }}>
+            Địa bàn: {d.phamVi.length ? d.phamVi.map((p) => p.tenPhuongXa).join(', ') : 'toàn thành phố'}
+          </small>
         </>
       ),
     },

@@ -2,6 +2,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { App, Button, Form, Input, Modal, Space, Switch, Table, type TableColumnsType } from 'antd'
 import { useEffect, useState } from 'react'
 import { PageHeader } from '@/components/commons/page-header'
+import { PhuongXaSelect } from '@/components/phuong-xa/phuong-xa-select'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import { DANH_MUC_KEYS, useCoSoQuanTri } from '@/hooks/use-danh-muc'
 import coSoService from '@/services/co-so-service'
@@ -56,7 +57,7 @@ export default function AdminCoSoPage() {
   const columns: TableColumnsType<CoSo> = [
     { title: 'Tên cơ sở', dataIndex: 'tenCoSo' },
     { title: 'Địa chỉ', dataIndex: 'diaChi', responsive: ['md'] },
-    { title: 'Quận/huyện', dataIndex: 'quanHuyen', width: 130 },
+    { title: 'Phường/xã', dataIndex: 'tenPhuongXa', width: 150 },
     { title: 'Điện thoại', dataIndex: 'soDienThoai', width: 130, responsive: ['lg'] },
     { title: 'Giờ làm việc', dataIndex: 'gioLamViec', responsive: ['xl'] },
     {
@@ -109,8 +110,13 @@ export default function AdminCoSoPage() {
           <Form.Item name="diaChi" label="Địa chỉ" rules={[{ required: true, message: 'Nhập địa chỉ' }]}>
             <Input />
           </Form.Item>
-          <Form.Item name="quanHuyen" label="Quận/huyện" rules={[{ required: true, message: 'Nhập quận/huyện' }]}>
-            <Input />
+          <Form.Item
+            name="maPhuongXa"
+            label="Phường/xã"
+            extra="Trạm y tế: đây là địa bàn quản lý tiêm chủng mở rộng của trạm."
+            rules={[{ required: true, message: 'Chọn phường/xã' }]}
+          >
+            <PhuongXaSelect />
           </Form.Item>
           <Form.Item
             name="soDienThoai"

@@ -46,7 +46,7 @@ export function ChonLichStep({ ngayToiThieu, lich, onChon, onQuayLai }: Props) {
             setNgay(undefined)
             setMaKhungGio(undefined)
           }}
-          options={coSo.data?.map((c) => ({ value: c.maCoSo, label: `${c.tenCoSo} – ${c.quanHuyen}` }))}
+          options={coSo.data?.map((c) => ({ value: c.maCoSo, label: `${c.tenCoSo} – ${c.tenPhuongXa}` }))}
           notFoundContent={<Empty description="Hiện chưa có cơ sở nào còn lịch trống" />}
         />
         {coSoDaChon && (

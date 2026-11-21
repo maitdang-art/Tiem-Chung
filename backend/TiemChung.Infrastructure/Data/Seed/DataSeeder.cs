@@ -21,6 +21,7 @@ public static class DataSeeder
 
         var vaiTro = SeedVaiTro(db);
         var (tcmr, dichVu) = SeedChuongTrinh(db);
+        db.PhuongXa.AddRange(DanhMucPhuongXa.DaNang.Select(p => new PhuongXa { MaPhuongXa = p.Ma, TenPhuongXa = p.Ten, Loai = p.Loai }));
         var coSo = SeedCoSo(db);
         var tk = SeedTaiKhoan(db, vaiTro, coSo.TrungTam, coSo.Tram, matKhau);
         SeedNhanVienCacCoSoKhac(db, vaiTro, coSo, matKhau);
@@ -71,27 +72,27 @@ public static class DataSeeder
     /// <summary>Cơ sở mẫu: trung tâm tiêm dịch vụ và trạm y tế phường tổ chức tiêm chủng mở rộng (địa chỉ minh họa).</summary>
     private static CoSoMau SeedCoSo(AppDbContext db)
     {
-        CoSoYTe Tao(string ten, string diaChi, string quan, string sdt, string gio) => new()
+        CoSoYTe Tao(string ten, string diaChi, string maPhuongXa, string sdt, string gio) => new()
         {
-            TenCoSo = $"{ten} (mẫu)", DiaChi = diaChi, QuanHuyen = quan, SoDienThoai = sdt, GioLamViec = gio, TrangThai = true,
+            TenCoSo = $"{ten} (mẫu)", DiaChi = diaChi, MaPhuongXa = maPhuongXa, SoDienThoai = sdt, GioLamViec = gio, TrangThai = true,
         };
         const string gioTrungTam = "7h30–17h00, Thứ 2 – Chủ nhật";
         const string gioTram = "7h00–11h00; tiêm chủng mở rộng theo đợt hằng tháng";
 
         var dsTrungTam = new List<CoSoYTe>
         {
-            Tao("Trung tâm Tiêm chủng Hải Châu", "123 Lê Duẩn, phường Hải Châu, Đà Nẵng", "Hải Châu", "02363000001", gioTrungTam),
-            Tao("Trung tâm Tiêm chủng Hòa Khánh", "10 Âu Cơ, phường Hòa Khánh, Đà Nẵng", "Liên Chiểu", "02363000003", "7h30–17h00, Thứ 2 – Thứ 7"),
-            Tao("Trung tâm Tiêm chủng Sơn Trà", "88 Ngô Quyền, phường An Hải, Đà Nẵng", "Sơn Trà", "02363000004", gioTrungTam),
-            Tao("Trung tâm Tiêm chủng Cẩm Lệ", "25 Ông Ích Đường, phường Cẩm Lệ, Đà Nẵng", "Cẩm Lệ", "02363000005", gioTrungTam),
-            Tao("Trung tâm Tiêm chủng Ngũ Hành Sơn", "150 Lê Văn Hiến, phường Ngũ Hành Sơn, Đà Nẵng", "Ngũ Hành Sơn", "02363000006", "7h30–17h00, Thứ 2 – Thứ 7"),
+            Tao("Trung tâm Tiêm chủng Hải Châu", "123 Lê Duẩn, phường Hải Châu, Đà Nẵng", DanhMucPhuongXa.HaiChau, "02363000001", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Hòa Khánh", "10 Âu Cơ, phường Hòa Khánh, Đà Nẵng", DanhMucPhuongXa.HoaKhanh, "02363000003", "7h30–17h00, Thứ 2 – Thứ 7"),
+            Tao("Trung tâm Tiêm chủng Sơn Trà", "88 Ngô Quyền, phường An Hải, Đà Nẵng", DanhMucPhuongXa.AnHai, "02363000004", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Cẩm Lệ", "25 Ông Ích Đường, phường Cẩm Lệ, Đà Nẵng", DanhMucPhuongXa.CamLe, "02363000005", gioTrungTam),
+            Tao("Trung tâm Tiêm chủng Ngũ Hành Sơn", "150 Lê Văn Hiến, phường Ngũ Hành Sơn, Đà Nẵng", DanhMucPhuongXa.NguHanhSon, "02363000006", "7h30–17h00, Thứ 2 – Thứ 7"),
         };
         var dsTram = new List<CoSoYTe>
         {
-            Tao("Trạm Y tế phường Thanh Khê", "45 Hà Huy Tập, phường Thanh Khê, Đà Nẵng", "Thanh Khê", "02363000002", gioTram),
-            Tao("Trạm Y tế phường Hải Châu", "12 Trần Quốc Toản, phường Hải Châu, Đà Nẵng", "Hải Châu", "02363000007", gioTram),
-            Tao("Trạm Y tế phường An Khê", "30 Trường Chinh, phường An Khê, Đà Nẵng", "Thanh Khê", "02363000008", gioTram),
-            Tao("Trạm Y tế phường Hòa Cường", "70 Núi Thành, phường Hòa Cường, Đà Nẵng", "Hải Châu", "02363000009", gioTram),
+            Tao("Trạm Y tế phường Thanh Khê", "45 Hà Huy Tập, phường Thanh Khê, Đà Nẵng", DanhMucPhuongXa.ThanhKhe, "02363000002", gioTram),
+            Tao("Trạm Y tế phường Hải Châu", "12 Trần Quốc Toản, phường Hải Châu, Đà Nẵng", DanhMucPhuongXa.HaiChau, "02363000007", gioTram),
+            Tao("Trạm Y tế phường An Khê", "30 Trường Chinh, phường An Khê, Đà Nẵng", DanhMucPhuongXa.AnKhe, "02363000008", gioTram),
+            Tao("Trạm Y tế phường Hòa Cường", "70 Núi Thành, phường Hòa Cường, Đà Nẵng", DanhMucPhuongXa.HoaCuong, "02363000009", gioTram),
         };
         db.CoSoYTe.AddRange(dsTrungTam);
         db.CoSoYTe.AddRange(dsTram);
@@ -260,6 +261,8 @@ public static class DataSeeder
             };
             db.DotTiemChung.Add(dot);
             db.DotTiemVaccine.AddRange(trongDot.Select(t => new DotTiemVaccine { Dot = dot, Vaccine = vaccine[t], SoLuongCap = 100 }));
+            // Đợt của trạm: mời trẻ thuộc đúng phường/xã của trạm
+            db.DotTiemPhuongXa.Add(new DotTiemPhuongXa { Dot = dot, MaPhuongXa = tram.MaPhuongXa });
         }
     }
 
@@ -270,12 +273,25 @@ public static class DataSeeder
         HoSoBenhNhan Tao(string ten, DateOnly sinh, string gioi, string quanHe) => new()
         {
             TaiKhoan = nguoiDan, HoTen = ten, NgaySinh = sinh, GioiTinh = gioi, QuanHe = quanHe,
-            DiaChi = "Phường Thanh Khê, Đà Nẵng", NgayTao = DateTime.UtcNow,
+            MaPhuongXa = DanhMucPhuongXa.ThanhKhe, DiaChi = "45 Hà Huy Tập", NgayTao = DateTime.UtcNow,
         };
         db.HoSoBenhNhan.AddRange(
             Tao("Nguyễn Thị Lan", new DateOnly(1995, 6, 15), GioiTinh.Nu, QuanHe.BanThan),
             Tao("Trần Gia An", homNay.AddMonths(-2).AddDays(-3), GioiTinh.Nam, QuanHe.Con),
             Tao("Trần Gia Bình", homNay.AddYears(-4), GioiTinh.Nam, QuanHe.Con));
+
+        // Hồ sơ lễ tân tạo tại quầy (chưa có tài khoản) – trạm y tế phải gọi điện mời tiêm chủng mở rộng
+        HoSoBenhNhan TaiQuay(string ten, DateOnly sinh, string gioi, string nguoiLienHe, string sdt, string? maPhuongXa, string diaChi) => new()
+        {
+            HoTen = ten, NgaySinh = sinh, GioiTinh = gioi, QuanHe = QuanHe.Khac, HoTenNguoiLienHe = nguoiLienHe, SdtNguoiLienHe = sdt,
+            MaPhuongXa = maPhuongXa, DiaChi = diaChi, NgayTao = DateTime.UtcNow,
+        };
+        db.HoSoBenhNhan.AddRange(
+            TaiQuay("Lê Minh Khang", homNay.AddMonths(-4), GioiTinh.Nam, "Lê Thị Hoa", "0905111222", DanhMucPhuongXa.ThanhKhe, "12 Lê Độ"),
+            TaiQuay("Phạm Ngọc Hân", homNay.AddMonths(-9).AddDays(-5), GioiTinh.Nu, "Phạm Văn Tài", "0905333444", DanhMucPhuongXa.ThanhKhe, "8 Trường Chinh"),
+            TaiQuay("Võ Gia Huy", homNay.AddMonths(-18), GioiTinh.Nam, "Võ Thị Mai", "0905555666", DanhMucPhuongXa.HaiChau, "20 Phan Châu Trinh"),
+            // Hồ sơ cũ chưa khai phường/xã: không được mời cho tới khi bổ sung
+            TaiQuay("Đặng Bảo Ngọc", homNay.AddMonths(-6), GioiTinh.Nu, "Đặng Văn Long", "0905777888", null, "Đà Nẵng"));
     }
 
     private static void SeedCauHinhAi(AppDbContext db, TaiKhoan quanTri) =>

@@ -10,7 +10,7 @@ public record ChuongTrinhResponse(
     int? DoTuoiDenThang, string? MoTa);
 
 public record CoSoResponse(
-    string MaCoSo, string TenCoSo, string DiaChi, string QuanHuyen, string? SoDienThoai, string? GioLamViec, bool TrangThai);
+    string MaCoSo, string TenCoSo, string DiaChi, string MaPhuongXa, string TenPhuongXa, string? SoDienThoai, string? GioLamViec, bool TrangThai);
 
 public record KhungGioResponse(
     string MaKhungGio, string MaCoSo, DateOnly Ngay, TimeOnly GioBatDau, TimeOnly GioKetThuc, int SoLuongToiDa, int SoLuongDaDat);

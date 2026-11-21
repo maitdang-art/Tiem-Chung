@@ -40,6 +40,7 @@ export const router = createBrowserRouter([
       { path: PATHS.NV_KHAM_SANG_LOC, element: guard(page(() => import('@/pages/staff/kham-sang-loc')), [BAC_SI]) },
       { path: PATHS.NV_TIEM_CHUNG, element: guard(page(() => import('@/pages/staff/tiem-chung')), [DIEU_DUONG]) },
       { path: PATHS.NV_TRA_CUU, element: guard(page(() => import('@/pages/staff/tra-cuu-ho-so')), NHAN_VIEN) },
+      { path: PATHS.NV_MOI_TIEM, element: guard(page(() => import('@/pages/staff/moi-tiem')), [LE_TAN_THU_NGAN, QUAN_TRI_VIEN]) },
       { path: PATHS.NV_TU_VAN, element: guard(page(() => import('@/pages/staff/tu-van')), [LE_TAN_THU_NGAN, QUAN_TRI_VIEN]) },
 
       { path: PATHS.QUAN_TRI, element: guard(page(() => import('@/pages/admin/dashboard')), [QUAN_TRI_VIEN]) },

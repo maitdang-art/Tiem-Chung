@@ -12,7 +12,7 @@ using TiemChung.Infrastructure.Data;
 namespace TiemChung.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261114001052_KhoiTao")]
+    [Migration("20261121113558_KhoiTao")]
     partial class KhoiTao
     {
         /// <inheritdoc />
@@ -189,11 +189,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("gioLamViec");
 
-                    b.Property<string>("QuanHuyen")
+                    b.Property<string>("MaPhuongXa")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("quanHuyen");
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("maPhuongXa");
 
                     b.Property<string>("SoDienThoai")
                         .HasMaxLength(15)
@@ -211,6 +211,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnName("trangThai");
 
                     b.HasKey("MaCoSo");
+
+                    b.HasIndex("MaPhuongXa");
 
                     b.ToTable("CoSoYTe", (string)null);
                 });
@@ -386,6 +388,25 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.ToTable("DotTiemChung", (string)null);
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemPhuongXa", b =>
+                {
+                    b.Property<string>("MaDot")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maDot");
+
+                    b.Property<string>("MaPhuongXa")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("maPhuongXa");
+
+                    b.HasKey("MaDot", "MaPhuongXa");
+
+                    b.HasIndex("MaPhuongXa");
+
+                    b.ToTable("DotTiemPhuongXa", (string)null);
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemVaccine", b =>
                 {
                     b.Property<string>("MaDot")
@@ -472,6 +493,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(12)")
                         .HasColumnName("maLienKet");
 
+                    b.Property<string>("MaPhuongXa")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("maPhuongXa");
+
                     b.Property<string>("MaTaiKhoan")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -510,6 +536,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.HasIndex("MaLienKet")
                         .IsUnique()
                         .HasFilter("\"maLienKet\" IS NOT NULL");
+
+                    b.HasIndex("MaPhuongXa");
 
                     b.HasIndex("MaTaiKhoan");
 
@@ -948,6 +976,68 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.ToTable("LoVaccine", (string)null);
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.MoiTiem", b =>
+                {
+                    b.Property<string>("MaMoiTiem")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maMoiTiem");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("ghiChu");
+
+                    b.Property<string>("Kenh")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kenh");
+
+                    b.Property<string>("MaDot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maDot");
+
+                    b.Property<string>("MaHoSo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maHoSo");
+
+                    b.Property<string>("MaNguoiThucHien")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maNguoiThucHien");
+
+                    b.Property<DateTime>("ThoiGian")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoiGian");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("trangThai");
+
+                    b.Property<bool>("TuDong")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tuDong");
+
+                    b.HasKey("MaMoiTiem");
+
+                    b.HasIndex("MaHoSo");
+
+                    b.HasIndex("MaNguoiThucHien");
+
+                    b.HasIndex("MaDot", "MaHoSo")
+                        .IsUnique();
+
+                    b.ToTable("MoiTiem", (string)null);
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.NhomBenh", b =>
                 {
                     b.Property<string>("MaNhomBenh")
@@ -1104,6 +1194,31 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_PhieuDangKy_KhungGio_Dot", "(\"maKhungGio\" IS NULL) <> (\"maDot\" IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("TiemChung.Domain.Entities.PhuongXa", b =>
+                {
+                    b.Property<string>("MaPhuongXa")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("maPhuongXa");
+
+                    b.Property<string>("Loai")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("loai");
+
+                    b.Property<string>("TenPhuongXa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("tenPhuongXa");
+
+                    b.HasKey("MaPhuongXa");
+
+                    b.ToTable("PhuongXa", (string)null);
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.RefreshToken", b =>
@@ -1734,6 +1849,17 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("Vaccine");
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.CoSoYTe", b =>
+                {
+                    b.HasOne("TiemChung.Domain.Entities.PhuongXa", "PhuongXa")
+                        .WithMany("DsCoSoYTe")
+                        .HasForeignKey("MaPhuongXa")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PhuongXa");
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.CuocTroChuyen", b =>
                 {
                     b.HasOne("TiemChung.Domain.Entities.HoSoBenhNhan", "HoSo")
@@ -1812,6 +1938,25 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("NguoiTao");
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemPhuongXa", b =>
+                {
+                    b.HasOne("TiemChung.Domain.Entities.DotTiemChung", "Dot")
+                        .WithMany("DsDotTiemPhuongXa")
+                        .HasForeignKey("MaDot")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TiemChung.Domain.Entities.PhuongXa", "PhuongXa")
+                        .WithMany("DsDotTiemPhuongXa")
+                        .HasForeignKey("MaPhuongXa")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dot");
+
+                    b.Navigation("PhuongXa");
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemVaccine", b =>
                 {
                     b.HasOne("TiemChung.Domain.Entities.DotTiemChung", "Dot")
@@ -1833,10 +1978,17 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.HoSoBenhNhan", b =>
                 {
+                    b.HasOne("TiemChung.Domain.Entities.PhuongXa", "PhuongXa")
+                        .WithMany("DsHoSoBenhNhan")
+                        .HasForeignKey("MaPhuongXa")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "TaiKhoan")
                         .WithMany("DsHoSoBenhNhan")
                         .HasForeignKey("MaTaiKhoan")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PhuongXa");
 
                     b.Navigation("TaiKhoan");
                 });
@@ -2000,6 +2152,32 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("CoSo");
 
                     b.Navigation("Vaccine");
+                });
+
+            modelBuilder.Entity("TiemChung.Domain.Entities.MoiTiem", b =>
+                {
+                    b.HasOne("TiemChung.Domain.Entities.DotTiemChung", "Dot")
+                        .WithMany("DsMoiTiem")
+                        .HasForeignKey("MaDot")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TiemChung.Domain.Entities.HoSoBenhNhan", "HoSo")
+                        .WithMany("DsMoiTiem")
+                        .HasForeignKey("MaHoSo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TiemChung.Domain.Entities.TaiKhoan", "NguoiThucHien")
+                        .WithMany("DsMoiTiem")
+                        .HasForeignKey("MaNguoiThucHien")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Dot");
+
+                    b.Navigation("HoSo");
+
+                    b.Navigation("NguoiThucHien");
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.PhacDoTiem", b =>
@@ -2262,7 +2440,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TiemChung.Domain.Entities.DotTiemChung", b =>
                 {
+                    b.Navigation("DsDotTiemPhuongXa");
+
                     b.Navigation("DsDotTiemVaccine");
+
+                    b.Navigation("DsMoiTiem");
 
                     b.Navigation("DsPhieuDangKy");
 
@@ -2283,6 +2465,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("DsKetQuaGoiYLich");
 
                     b.Navigation("DsLichSuTiem");
+
+                    b.Navigation("DsMoiTiem");
 
                     b.Navigation("DsPhieuDangKy");
                 });
@@ -2313,6 +2497,15 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("DsThongBao");
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.PhuongXa", b =>
+                {
+                    b.Navigation("DsCoSoYTe");
+
+                    b.Navigation("DsDotTiemPhuongXa");
+
+                    b.Navigation("DsHoSoBenhNhan");
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.TaiKhoan", b =>
                 {
                     b.Navigation("DsCauHinhAi");
@@ -2328,6 +2521,8 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("DsKhamSangLoc");
 
                     b.Navigation("DsLichSuTiem");
+
+                    b.Navigation("DsMoiTiem");
 
                     b.Navigation("DsRefreshToken");
 
