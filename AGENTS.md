@@ -1,0 +1,151 @@
+# AGENTS.md — Website tiêm chủng Đà Nẵng (đồ án tốt nghiệp)
+
+Hướng dẫn cho AI coding agent (Claude Code, Codex, Cursor...) và người mới. Đọc trước khi viết code.
+`CLAUDE.md` chỉ import file này, **sửa ở đây, không sửa ở `CLAUDE.md`**. Danh sách service/API và bảng mã khóa chính: `docs/SERVICE_VA_API.md`.
+Mô tả CSDL (nguồn sự thật cùng ERD): `../mo_ta_co_so_du_lieu.md` và `../126_ERD_DangThanhMai_2123.mdj` (nằm ngoài repo).
+
+Stack: **Backend** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql (PostgreSQL 15, Docker cổng 5433) · JWT + refresh token · SignalR · Serilog · Scalar · xUnit trên PostgreSQL thật.
+**Frontend** React 19 · TypeScript · Vite · Ant Design 6 · TanStack Query · @microsoft/signalr · dayjs · oxlint.
+**AI** Rule Engine lịch tiêm (C#) + Claude (Anthropic SDK) giải thích, RAG trên kho tài liệu.
+
+## 1. Quy trình làm việc
+
+- **Trước khi báo xong, chạy và đọc kết quả** (không nói "xong" khi chưa chạy):
+  - Backend: `dotnet build backend/TiemChung.slnx` (0 error, không thêm warning mới) rồi `dotnet test backend/Tests/TiemChung.Tests` (cần container `tiemchung-db` đang chạy).
+  - Frontend: `npx tsc -b`, `npm run lint`, đổi UI thì `npm run build`.
+  - Thay đổi nhìn thấy trên giao diện: mở trình duyệt kiểm tra; phần nào **chưa** xem được thì nói rõ.
+- Logic nghiệp vụ mới phải có test (mục 9). Sửa đúng phạm vi được yêu cầu; không refactor hay đổi style code không liên quan. Thấy việc cần làm thêm thì báo, đừng tự làm.
+- Không xóa file, không `git push -f`, không bỏ qua hook khi chưa được yêu cầu. Chỉ commit khi người dùng yêu cầu hoặc đã đồng ý quy trình commit theo từng việc.
+- Commit message tiếng Việt, dòng đầu tóm tắt việc đã làm (theo lịch sử repo), thân liệt kê các thay đổi chính.
+- **Quyết định nghiệp vụ đã chốt thì không tự đổi** (mục 12). Muốn đổi luồng nghiệp vụ, hỏi trước.
+
+## 2. Kiến trúc backend: 4 tầng
+
+```
+backend/
+  TiemChung.Domain/          Entities/ (SINH TỰ ĐỘNG từ ERD), Constants/ (HangSo.cs, TcmrConstants...)
+  TiemChung.Application/     Services/ (+ Interfaces/), Dtos/<Module>/{Requests,Responses}/, Options/,
+                             Common/{Interfaces, Models, Exceptions, Utilities, Ai}/
+  TiemChung.Infrastructure/  Data/ (AppDbContext, Migrations/, Seed/, MaKhoa/), Ai/, Email/, Payments/, Security/, Storage/
+  TiemChung.Api/             Controllers/Api/, Hubs/, BackgroundJobs/, Common/{Extensions, Middlewares}/, Program.cs
+  Tests/TiemChung.Tests/     Services/, Api/, Payments/, Infrastructure/ (ServiceTestBase, TestDatabase, Fakes)
+```
+
+**Chiều phụ thuộc, không có chiều ngược:** `Application → Domain`; `Infrastructure → Application, Domain`; `Api → Application, Infrastructure, Domain`.
+Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh từ ERD) và các interface ở `Application/Common/Interfaces` (`ICurrentUser`, `IEmailSender`, `IRealtimeNotifier`, `IFileStorage`, `IPaymentGateway`...).
+
+| Loại code | Đặt ở |
+|---|---|
+| Entity EF Core | `Domain/Entities`: **không sửa tay**, sửa ERD rồi sinh lại (mục 8) |
+| Hằng trạng thái / loại / vai trò | `Domain/Constants/HangSo.cs` (theo class: `TrangThaiPhieu`, `KenhMoiTiem`...) |
+| Service + interface | `Application/Services/XxxService.cs` + `Services/Interfaces/IXxxService.cs` |
+| Quy tắc dùng chung giữa service | `Application/Services/XxxQuyTac.cs` (static, ví dụ `DotTiemQuyTac`, `DieuKienDatLich`) |
+| DTO | `Application/Dtos/<Module>/Requests` hoặc `Responses`; namespace khớp thư mục |
+| Options class | `Application/Options` (hoặc cạnh adapter ở Infrastructure nếu chỉ adapter dùng) |
+| DbContext, index, ràng buộc thêm, seed, quy tắc mã khóa | `Infrastructure/Data` (`AppDbContext.cs`, `Seed/`, `MaKhoa/`) |
+| Tích hợp ngoài (SMTP, VNPay, Anthropic, lưu file) | `Infrastructure/<Tên>`, cài interface của Application; không gọi thẳng từ service |
+| Controller | `Api/Controllers/Api`; hub SignalR `Api/Hubs`; tác vụ nền `Api/BackgroundJobs` |
+| Middleware, đăng ký DI/JWT/CORS | `Api/Common` |
+
+**Cố ý đơn giản (đừng "nâng cấp"):** service gọi thẳng `IAppDbContext`; **không** thêm repository / unit-of-work / MediatR / AutoMapper. Service `XxxService` có interface `IXxxService` được **đăng ký DI tự động theo tên** (`Application/DependencyInjection.cs`).
+
+**Thêm module nghiệp vụ:** ERD + mô tả CSDL → sinh entity + migration → hằng trong `HangSo.cs` → DTO → `IXxxService` + `XxxService` → controller → test → cập nhật `docs/SERVICE_VA_API.md`.
+
+## 3. Phong cách code C#
+
+- `Nullable` + `ImplicitUsings` bật; namespace file-scoped, **khớp thư mục**. Không dùng `!` để dập cảnh báo khi không chắc.
+- **Constructor chính (primary constructor)** cho service/controller: `public class XxxService(IAppDbContext db, ICurrentUser currentUser) : IXxxService`.
+- **Đặt tên tiếng Việt không dấu** cho nghiệp vụ (`DatLichAsync`, `PhieuDangKy`, `TrangThaiMoiTiem`), PascalCase cho kiểu/phương thức, camelCase cho biến; phương thức async kết thúc `Async`; interface `IXxx`.
+- **Async:** mọi IO là `async`, nhận `CancellationToken ct = default` và truyền xuống EF. Không `.Result`/`.Wait()`.
+- **Lỗi nghiệp vụ: ném exception** ở `Application/Common/Exceptions` với **câu tiếng Việt hiển thị thẳng cho người dùng**: `BadRequestException` (400, lỗi theo trường dùng `BadRequestException.Truong("tenTruong", "...")`), `UnauthorizedException` (401), `ForbiddenException` (403), `NotFoundException` (404), `ConflictException` (409), `TooManyRequestsException` (429), `CanhBaoException` (409 kèm `errors.canhBao`: cảnh báo, người dùng xác nhận rồi gửi lại `BoQuaCanhBao = true`). Không trả `null`/`false` để báo lỗi.
+- Request DTO là `record` + DataAnnotations (message tiếng Việt); ràng buộc nghiệp vụ kiểm tra trong service.
+- **Trạng thái/loại luôn dùng hằng** trong `HangSo.cs`, không gõ chuỗi. Thiếu hằng thì thêm vào đúng class.
+- **Thời gian:** cột `TIMESTAMP` lưu `DateTime.UtcNow`; ngày/giờ địa phương (khung giờ, lịch hẹn, tuổi) dùng `GioVietNam.Today/Now/TuoiThang`.
+- **Truy vấn:** chiếu thẳng sang DTO bằng `.Select(...)`, đọc thuần dùng `AsNoTracking()`, danh sách phân trang bằng `.ToPageAsync(query)`. Không trả entity ra API, không tải cả bảng rồi lọc trong bộ nhớ.
+- **Dùng lại, đừng viết lại:** điều kiện/lịch tiêm → `ILichTiemRuleEngine`; mũi tiêm được trong đợt TCMR → `IDieuKienTcmrService`; tạo thông báo (+ email + realtime) → `IThongBaoService`; quyền trên hồ sơ → `IHoSoService.KiemTraQuyenAsync`; đẩy realtime → `IRealtimeNotifier` + `NhomRealtime`.
+- Comment tiếng Việt, giải thích **vì sao**; XML `<summary>` cho service và quy tắc nghiệp vụ. Xóa code chết, không để code bị comment.
+
+## 4. Hợp đồng API với frontend (không phá vỡ khi không báo)
+
+- **Thành công:** `ApiResponse<T>` `{ statusCode, success, message, data }`; controller trả `ApiResponse<T>.Ok(data, "câu tiếng Việt")`. Không có dữ liệu thì `ApiResponse<bool>.Ok(true, "...")`.
+- **Lỗi:** `ApiErrorResponse` `{ statusCode, success: false, message, traceId, errors? }` do `ExceptionMiddleware` sinh; lỗi validate model trả `errors` theo tên trường camelCase. Lỗi 500 luôn là câu chung, không lộ chi tiết. Không tự dựng body lỗi ở nơi khác.
+- Frontend dựa vào **mã trạng thái**: 401 → tự làm mới token một lần rồi về trang đăng nhập; 409 có `errors.canhBao` → hộp xác nhận. Đừng đổi ý nghĩa mã trạng thái.
+- **Route tiếng Việt không dấu, kebab-case**: `api/phieu-dang-ky`, `api/quan-tri/vaccine`, `api/moi-tiem/dot/{maDot}`. Khu quản trị có tiền tố `api/quan-tri/...`. Tên endpoint và tên trường DTO là hợp đồng: đổi thì sửa `frontend/src/types` + `services` cùng lúc.
+- Khóa chính là **chuỗi có ý nghĩa** (`PDK-DV-261113-003`), xuất hiện trên URL: luôn `encodeURIComponent` ở frontend (`toPath`).
+
+## 5. Controller
+
+- Mỏng: nhận DTO, gọi service, trả `ApiResponse`. Không viết nghiệp vụ, không dùng `DbContext` trong controller.
+- `[ApiController]`, `[Route("api/...")]`, truyền `CancellationToken`.
+- **Mỗi controller khai báo rõ** `[Authorize(Roles = VaiTros.XXX)]` hoặc `[AllowAnonymous]`. Lễ tân/bác sĩ/điều dưỡng chỉ thao tác dữ liệu **của cơ sở mình** (`ICurrentUser.CoSoBatBuoc`), kiểm tra trong service.
+
+## 6. Xác thực
+
+- JWT sống ngắn (`Jwt:AccessTokenPhut`, 15') + refresh token (`Jwt:RefreshTokenNgay`, 7 ngày), lưu hash; quá `Jwt:KhongHoatDongPhut` không thao tác thì phải đăng nhập lại. `Jwt:Secret` ≥ 32 ký tự, thiếu thì app không khởi động (cố ý).
+- Mật khẩu BCrypt; không log mật khẩu/token/OTP ra ngoài kênh dev (khi chưa cấu hình SMTP, nội dung mail ghi ra log là cố ý cho môi trường dev).
+- Đọc người dùng hiện tại qua `ICurrentUser` (`Id`, `VaiTro`, `MaCoSo`, `CoSoBatBuoc`), không tự parse token.
+
+## 7. Cấu hình và bí mật
+
+- Mẫu đầy đủ mọi khóa (có chú thích, giá trị an toàn): `backend/TiemChung.Api/appsettings.example.json`; frontend: `frontend/.env.example`. **Thêm/đổi/xóa khóa cấu hình thì cập nhật file example trong cùng commit**; code đọc khóa mà example thiếu là chưa xong việc.
+- `appsettings.Development.json` đang được đánh dấu `git update-index --skip-worktree` vì chứa mật khẩu Gmail, khóa VNPay sandbox, khóa Anthropic của người dùng: **không bỏ cờ, không commit, không in giá trị bí mật ra chat/log**. Bí mật ưu tiên `dotnet user-secrets` (UserSecretsId trong `TiemChung.Api.csproj`).
+- Để trống SMTP / VNPay / Ai:ApiKey thì hệ thống tự chạy chế độ thay thế (ghi mail ra log, cổng thanh toán giả lập, AI ngoại tuyến). Đừng làm hỏng các chế độ này: test và máy chưa cấu hình dựa vào chúng.
+
+## 8. Cơ sở dữ liệu, ERD và migration
+
+- **Nguồn sự thật là ERD StarUML + file mô tả**. Đổi CSDL: sửa ERD (`tools/*.py` có mẫu sửa `.mdj` bằng script, sao lưu `.mdj` trước khi sửa) và `mo_ta_co_so_du_lieu.md` (cột "Bắt buộc" quyết định nullable) → `python tools/sinh_entity.py ../126_ERD_DangThanhMai_2123.mdj ../mo_ta_co_so_du_lieu.md backend` → migration.
+- **Không sửa tay** `Domain/Entities/*.cs`, `*.Generated.cs`. Index unique, filter, ràng buộc thêm viết ở `AppDbContext.cs`.
+- Giai đoạn phát triển hiện tại **tạo lại migration `KhoiTao`** khi đổi CSDL (xóa CSDL dev, seed lại) theo quyết định của người dùng; báo trước vì dữ liệu dev sẽ mất. Lệnh: `dotnet ef migrations add KhoiTao -p TiemChung.Infrastructure -s TiemChung.Api -o Data/Migrations` (chạy trong `backend/`).
+- **Mã khóa chính có ý nghĩa, tự sinh khi `SaveChanges`** (`SinhMaKhoaChinhInterceptor` + `QuyTacMaKhoaChinh`): service không gán mã, chỉ `db.Add(...)` rồi đọc khóa sau khi lưu. Bảng mới: thêm 1 quy tắc + thêm vào `ThuTu` (bảng cha trước bảng con) + thêm vào bảng mã ở `docs/SERVICE_VA_API.md` mục 0. Mã tạm nằm trong ChangeTracker: đọc khóa ngoại chưa lưu qua `Entry(...).Property(...).CurrentValue`. Không cho sửa trường nằm trong mã.
+- Dữ liệu mẫu ở `Infrastructure/Data/Seed` (chỉ chạy khi CSDL trống). Danh mục phường/xã Đà Nẵng: `DanhMucPhuongXa.cs`.
+
+## 9. Test
+
+- `Tests/TiemChung.Tests` chạy trên **PostgreSQL thật**: mỗi lớp test một CSDL riêng đã seed (`TestDatabase`), mỗi test một `DbContext` (`ServiceTestBase`). Test tự tạo dữ liệu mình sửa (`TaoNguoiDanMoiAsync`, `TaoDotAsync`, `GhiMuiDaTiemAsync`...), không sửa dữ liệu mẫu dùng chung.
+- Service tạo bằng `new` với fake ở `Infrastructure/Fakes.cs` (`FakeCurrentUser`, `FakeEmailSender`, `FakeRealtimeNotifier`). Test API end-to-end dùng `ApiTestFactory` (môi trường `Testing`).
+- Tên test: `HanhDong_DieuKien_KetQua` (ví dụ `Gui_HoSoDaDangKy_KhongMoi`); đường lỗi dùng `Assert.ThrowsAsync<...>` và kiểm `Errors` khi là lỗi theo trường.
+
+## 10. Kiến trúc frontend
+
+```
+frontend/src/
+  lib/          http.ts (gọi API, tự gắn/làm mới token, ném ApiError), auth-session, query-client, realtime (SignalR)
+  contexts/     AuthProvider        hooks/  hook dùng chung (use-auth, use-base-mutation, use-realtime-event...)
+  types/        <module>.ts – kiểu khớp DTO backend (camelCase)
+  services/     <module>-service.ts – object các hàm gọi API, export default
+  constants/    roles.ts, status.ts (nhãn + màu mọi trạng thái)
+  routes/       paths.ts (PATHS), index.tsx (bảng route, lazy), rbac-guard.tsx
+  layouts/      public-layout (người dân), dashboard-layout (nhân viên/quản trị; menu ở menu-config.tsx)
+  components/   commons/ (PageHeader, StatusTag...) và component dùng chung theo module (ho-so/, tcmr/, phuong-xa/...)
+  pages/<trang>/index.tsx (+ components/, hooks/ riêng của trang); khu quản trị pages/admin/*, nhân viên pages/staff/*
+  utils/        format.ts (tiền, ngày, tuổi, khongDau), error.ts, print.ts
+```
+
+- Gọi API qua `services/*-service.ts` → `http.get/post/put/del<T>()`; **không** gọi `fetch` trực tiếp.
+- Đọc dữ liệu: `useQuery`, query key là hằng `XXX_KEYS`. Ghi dữ liệu: `useBaseMutation` (tự báo thành công/lỗi + làm mới query). Cảnh báo 409 cần xác nhận: `useXacNhanCanhBao`.
+- Form: `Form` của antd; lỗi theo trường từ backend gắn bằng `applyFormErrors(form, error)`.
+- Trạng thái hiển thị bằng `<StatusTag map={...} value={...} />`; tiền/ngày/tuổi bằng `utils/format.ts`; in giấy tờ bằng `utils/print.ts` (`inNoiDung`).
+- Đường dẫn dùng `PATHS` + `toPath()`; trang mới: thêm vào `paths.ts`, `routes/index.tsx` (kèm vai trò), menu `menu-config.tsx` nếu là trang dashboard. Mỗi trang bắt đầu bằng `<PageHeader />`.
+- Hook không được gọi sau `return` sớm (kiểm tra kỹ khi thêm hook vào component có `if (...) return`).
+- **Ant Design 6**: `Space orientation` (không `direction`), `destroyOnHidden`, `Card variant`, `Descriptions items`, `Alert/notification title` (không `message`), `Dropdown popupRender`, `Steps content`, `Statistic styles={{ content }}`, `Select showSearch={{ ... }}`. Ưu tiên `Flex`. Theme ở `configs/theme.ts` (cssVar key `tc`), CSS trang chủ `lp-*`/`pl-*` ở `styles.css`.
+- Bảng có thể rộng: `scroll={{ x: 'max-content' }}`; giao diện phải dùng được ở màn hẹp.
+
+## 11. Nội dung giao diện
+
+- **Toàn bộ chữ tiếng Việt có dấu**, giọng hành chính – y tế, rõ ràng. Nút bắt đầu bằng động từ cụ thể ("Gửi lời mời", "Lưu kết quả"); xác nhận thao tác phá hủy nói rõ hậu quả.
+- Lỗi nói chuyện gì xảy ra + cách khắc phục; trạng thái rỗng nói thiếu gì và cách bắt đầu.
+- Thuật ngữ thống nhất: *phiếu đăng ký*, *hồ sơ*, *mũi tiêm*, *đợt tiêm*, *tiêm chủng mở rộng (TCMR)*, *phường/xã*, *lễ tân*.
+
+## 12. Những điều đã cố ý (đừng "sửa" lại)
+
+- Luồng phiếu: `DA_DAT_LICH → CHO_KHAM → CHO_TIEM/TAM_HOAN → HOAN_THANH`, nhánh `DA_HUY`, `QUA_HAN`; **không có bước duyệt**. Thu tiền tại quầy chỉ sau check-in. Lễ tân kiêm thu ngân.
+- Khách vãng lai: hồ sơ không cần tài khoản (`HS-yyMMdd-STT`), liên kết vào tài khoản sau bằng số định danh hoặc mã liên kết.
+- Kho vaccine tối giản "phục vụ tiêm chủng" (lô, đơn vị, số liều/đơn vị, cộng dồn, báo hủy liều); **không** làm sổ kho, nhà cung cấp, chuỗi lạnh, thu hồi lô.
+- TCMR quản lý theo địa bàn phường/xã (2 cấp hành chính từ 1/7/2025, không còn quận); mỗi hồ sơ được mời 1 lần/đợt.
+- Cảnh báo lệch độ tuổi chỉ **cảnh báo**, không chặn. Cho đặt lịch trong ngày với khung giờ chưa kết thúc.
+- Không làm: vaccine sống (`laVaccineSong`), danh sách người đã tiêm theo số lô, sửa Rule Engine thay mũi theo bệnh (ví dụ 5in1 → Hexaxim) – **chỉ làm khi người dùng yêu cầu**.
+- Test chạy trên PostgreSQL thật, không dùng EF InMemory (cần ràng buộc unique, filter index thật).
+
+## 13. Khoảng trống đã biết (đừng giả định đã có)
+
+Chưa có: số thứ tự (STT) xếp hàng khi check-in; báo cho người đã được mời (chưa đăng ký) khi đợt bị hủy; gửi SMS; đồng bộ Hệ thống thông tin tiêm chủng quốc gia; test frontend; CI/CD; ràng buộc CHECK trong CSDL. Danh mục phường/xã lấy từ nguồn tra cứu không chính thức, cần đối chiếu danh mục của Cục Thống kê.
