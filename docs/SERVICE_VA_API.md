@@ -1,7 +1,7 @@
 # Service và API của hệ thống tiêm chủng Đà Nẵng
 
 Tài liệu liệt kê **từng service (tầng nghiệp vụ)**: chức năng, quy tắc nghiệp vụ quan trọng, và **các API** gọi tới service đó.
-Danh sách được trích trực tiếp từ code (`TiemChung.Application/Services`, `TiemChung.Api/Controllers/Api`).
+Danh sách được trích trực tiếp từ code (`TiemChung.Application/Services/<Module>`, `TiemChung.Api/Controllers/Api`).
 
 **Cách đọc**
 

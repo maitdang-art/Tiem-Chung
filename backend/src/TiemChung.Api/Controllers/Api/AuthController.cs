@@ -4,7 +4,7 @@ using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.Auth.Requests;
 using TiemChung.Application.Dtos.Auth.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.NguoiDung;
 
 namespace TiemChung.Api.Controllers.Api;
 

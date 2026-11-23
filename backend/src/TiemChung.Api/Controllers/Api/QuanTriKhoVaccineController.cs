@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.KhoVaccine.Requests;
 using TiemChung.Application.Dtos.KhoVaccine.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.Kho;
 using TiemChung.Domain.Constants;
 
 namespace TiemChung.Api.Controllers.Api;

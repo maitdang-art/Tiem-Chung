@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.Tcmr.Requests;
 using TiemChung.Application.Dtos.Tcmr.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.Tcmr;
 using TiemChung.Domain.Constants;
 
 namespace TiemChung.Api.Controllers.Api;

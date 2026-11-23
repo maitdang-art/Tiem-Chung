@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.QuanTriAi.Requests;
 using TiemChung.Application.Dtos.QuanTriAi.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.TroChuyen;
 using TiemChung.Domain.Constants;
 
 namespace TiemChung.Api.Controllers.Api;

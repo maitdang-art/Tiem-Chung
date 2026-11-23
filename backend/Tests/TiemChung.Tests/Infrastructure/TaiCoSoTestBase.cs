@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Utilities;
-using TiemChung.Application.Services;
+using TiemChung.Application.Services.ThongBaoNhacLich;
 using TiemChung.Domain.Constants;
 using TiemChung.Domain.Entities;
 

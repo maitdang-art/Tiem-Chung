@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using TiemChung.Application.Options;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.DatLich;
+using TiemChung.Application.Services.Tcmr;
+using TiemChung.Application.Services.ThongBaoNhacLich;
 
 namespace TiemChung.Api.BackgroundJobs;
 

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.GiaiThichLich;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.TroChuyen;
 
 namespace TiemChung.Api.Controllers.Api;
 

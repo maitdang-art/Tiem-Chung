@@ -4,7 +4,7 @@ using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.HoSo.Requests;
 using TiemChung.Application.Dtos.HoSo.Responses;
 using TiemChung.Application.Dtos.LichTiem.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.HoSo;
 
 namespace TiemChung.Api.Controllers.Api;
 

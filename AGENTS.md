@@ -25,11 +25,11 @@ Stack: **Backend** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql (Postg
 backend/                     TiemChung.slnx
  src/
   TiemChung.Domain/          Entities/ (SINH TỰ ĐỘNG từ ERD), Constants/ (HangSo.cs, TcmrConstants...)
-  TiemChung.Application/     Services/ (+ Interfaces/), Dtos/<Module>/{Requests,Responses}/, Options/,
+  TiemChung.Application/     Services/<Module>/ (XxxService + IXxxService cạnh nhau), Dtos/<Module>/{Requests,Responses}/, Options/,
                              Common/{Interfaces, Models, Exceptions, Utilities, Ai}/
   TiemChung.Infrastructure/  Data/ (AppDbContext, Migrations/, Seed/, MaKhoa/), Ai/, Email/, Payments/, Security/, Storage/
   TiemChung.Api/             Controllers/Api/, Hubs/, BackgroundJobs/, Common/{Extensions, Middlewares}/, Program.cs
-  Tests/TiemChung.Tests/     Services/, Api/, Payments/, Infrastructure/ (ServiceTestBase, TestDatabase, Fakes)
+  Tests/TiemChung.Tests/     Services/<Module>/, Api/, Payments/, Infrastructure/ (ServiceTestBase, TestDatabase, Fakes)
 ```
 
 **Chiều phụ thuộc, không có chiều ngược:** `Application → Domain`; `Infrastructure → Application, Domain`; `Api → Application, Infrastructure, Domain`.
@@ -39,14 +39,17 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 |---|---|
 | Entity EF Core | `Domain/Entities`: **không sửa tay**, sửa ERD rồi sinh lại (mục 8) |
 | Hằng trạng thái / loại / vai trò | `Domain/Constants/HangSo.cs` (theo class: `TrangThaiPhieu`, `KenhMoiTiem`...) |
-| Service + interface | `Application/Services/XxxService.cs` + `Services/Interfaces/IXxxService.cs` |
-| Quy tắc dùng chung giữa service | `Application/Services/XxxQuyTac.cs` (static, ví dụ `DotTiemQuyTac`, `DieuKienDatLich`) |
+| Service + interface | `Application/Services/<Module>/XxxService.cs` + `IXxxService.cs` cùng thư mục, namespace `TiemChung.Application.Services.<Module>` |
+| Quy tắc dùng chung giữa service | `Application/Services/<Module>/XxxQuyTac.cs` (static, ví dụ `Tcmr/DotTiemQuyTac`, `DatLich/DieuKienDatLich`) |
 | DTO | `Application/Dtos/<Module>/Requests` hoặc `Responses`; namespace khớp thư mục |
 | Options class | `Application/Options` (hoặc cạnh adapter ở Infrastructure nếu chỉ adapter dùng) |
 | DbContext, index, ràng buộc thêm, seed, quy tắc mã khóa | `Infrastructure/Data` (`AppDbContext.cs`, `Seed/`, `MaKhoa/`) |
 | Tích hợp ngoài (SMTP, VNPay, Anthropic, lưu file) | `Infrastructure/<Tên>`, cài interface của Application; không gọi thẳng từ service |
 | Controller | `Api/Controllers/Api`; hub SignalR `Api/Hubs`; tác vụ nền `Api/BackgroundJobs` |
 | Middleware, đăng ký DI/JWT/CORS | `Api/Common` |
+
+**Module của service** (tên module không được trùng tên entity, vì namespace sẽ che kiểu, ví dụ không đặt `Services.TaiKhoan`):
+`NguoiDung` (đăng nhập, tài khoản) · `HoSo` · `LichTiem` (Rule Engine) · `DanhMuc` (vaccine, hãng/nhóm bệnh, cơ sở, phường/xã, khung giờ) · `Kho` · `DatLich` (giỏ, đặt lịch, phiếu, thanh toán online, quá hạn) · `TaiCoSo` (tiếp nhận, thu ngân, khám, tiêm) · `Tcmr` (chương trình, lịch, đợt, đăng ký, mời tiêm) · `ThongBaoNhacLich` · `TroChuyen` (chat, AI, kho tri thức) · `ThongKe` (thống kê, trang chủ). Test đặt ở `Tests/.../Services/<Module>/` cùng tên module.
 
 **Cố ý đơn giản (đừng "nâng cấp"):** service gọi thẳng `IAppDbContext`; **không** thêm repository / unit-of-work / MediatR / AutoMapper. Service `XxxService` có interface `IXxxService` được **đăng ký DI tự động theo tên** (`Application/DependencyInjection.cs`).
 

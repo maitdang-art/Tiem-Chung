@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.TroChuyen.Requests;
 using TiemChung.Application.Dtos.TroChuyen.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.TroChuyen;
 
 namespace TiemChung.Api.Controllers.Api;
 

@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Utilities;
 using TiemChung.Application.Dtos.Tcmr.Requests;
-using TiemChung.Application.Services;
+using TiemChung.Application.Services.HoSo;
+using TiemChung.Application.Services.LichTiem;
+using TiemChung.Application.Services.Tcmr;
+using TiemChung.Application.Services.ThongBaoNhacLich;
 using TiemChung.Domain.Constants;
 using TiemChung.Domain.Entities;
 

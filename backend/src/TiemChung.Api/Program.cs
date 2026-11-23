@@ -5,13 +5,13 @@ using Serilog;
 using TiemChung.Api.Common.Extensions;
 using TiemChung.Api.Common.Middlewares;
 using TiemChung.Api.Hubs;
+using TiemChung.Application.Services.TroChuyen;
 using TiemChung.Application;
-using TiemChung.Application.Services.Interfaces;
 using TiemChung.Domain.Constants;
-using TiemChung.Infrastructure;
-using TiemChung.Infrastructure.Data;
 using TiemChung.Infrastructure.Data.Seed;
+using TiemChung.Infrastructure.Data;
 using TiemChung.Infrastructure.Storage;
+using TiemChung.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration).WriteTo.Console());

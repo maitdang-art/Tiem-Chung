@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.DanhMuc.Responses;
-using TiemChung.Application.Services.Interfaces;
+using TiemChung.Application.Services.DanhMuc;
 
 namespace TiemChung.Api.Controllers.Api;
 
