@@ -22,3 +22,7 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Cấu hình chạy local (có bí mật thật) – chép từ appsettings.example.json
+appsettings.Development.json
+appsettings.*.local.json
