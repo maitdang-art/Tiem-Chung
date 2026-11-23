@@ -7,7 +7,7 @@ Tài liệu này là "luật chơi" chung cho cả backend và frontend. Cấu t
 
 ```bash
 docker compose up -d db                      # PostgreSQL ở cổng 5433
-cd backend/TiemChung.Api && dotnet run -lp http   # API: http://localhost:5111, tài liệu API: /scalar
+cd backend/src/TiemChung.Api && dotnet run -lp http   # API: http://localhost:5111, tài liệu API: /scalar
 cd frontend && npm install && npm run dev        # http://localhost:5173 (proxy /api, /hubs, /uploads sang backend)
 cd backend && dotnet test                         # cần container db đang chạy
 ```

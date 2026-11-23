@@ -1,9 +1,11 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TiemChung.Domain/TiemChung.Domain.csproj" />
+    <Project Path="src/TiemChung.Application/TiemChung.Application.csproj" />
+    <Project Path="src/TiemChung.Infrastructure/TiemChung.Infrastructure.csproj" />
+    <Project Path="src/TiemChung.Api/TiemChung.Api.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/TiemChung.Tests/TiemChung.Tests.csproj" />
   </Folder>
-  <Project Path="TiemChung.Api/TiemChung.Api.csproj" />
-  <Project Path="TiemChung.Application/TiemChung.Application.csproj" />
-  <Project Path="TiemChung.Domain/TiemChung.Domain.csproj" />
-  <Project Path="TiemChung.Infrastructure/TiemChung.Infrastructure.csproj" />
 </Solution>

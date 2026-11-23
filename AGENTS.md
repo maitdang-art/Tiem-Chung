@@ -22,7 +22,8 @@ Stack: **Backend** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql (Postg
 ## 2. Kiến trúc backend: 4 tầng
 
 ```
-backend/
+backend/                     TiemChung.slnx
+ src/
   TiemChung.Domain/          Entities/ (SINH TỰ ĐỘNG từ ERD), Constants/ (HangSo.cs, TcmrConstants...)
   TiemChung.Application/     Services/ (+ Interfaces/), Dtos/<Module>/{Requests,Responses}/, Options/,
                              Common/{Interfaces, Models, Exceptions, Utilities, Ai}/
@@ -87,15 +88,15 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 
 ## 7. Cấu hình và bí mật
 
-- Mẫu đầy đủ mọi khóa (có chú thích, giá trị an toàn): `backend/TiemChung.Api/appsettings.example.json`; frontend: `frontend/.env.example`. **Thêm/đổi/xóa khóa cấu hình thì cập nhật file example trong cùng commit**; code đọc khóa mà example thiếu là chưa xong việc.
-- `appsettings.Development.json` đang được đánh dấu `git update-index --skip-worktree` vì chứa mật khẩu Gmail, khóa VNPay sandbox, khóa Anthropic của người dùng: **không bỏ cờ, không commit, không in giá trị bí mật ra chat/log**. Bí mật ưu tiên `dotnet user-secrets` (UserSecretsId trong `TiemChung.Api.csproj`).
+- Mẫu đầy đủ mọi khóa (có chú thích, giá trị an toàn): `backend/src/TiemChung.Api/appsettings.example.json`; frontend: `frontend/.env.example`. **Thêm/đổi/xóa khóa cấu hình thì cập nhật file example trong cùng commit**; code đọc khóa mà example thiếu là chưa xong việc.
+- `appsettings.Development.json` **không nằm trong git** (`.gitignore`): mỗi máy chép từ file example rồi điền giá trị. File trên máy người dùng chứa mật khẩu Gmail, khóa VNPay sandbox, khóa Anthropic: **không đưa vào git, không in giá trị bí mật ra chat/log**. Bí mật ưu tiên `dotnet user-secrets` (UserSecretsId trong `TiemChung.Api.csproj`).
 - Để trống SMTP / VNPay / Ai:ApiKey thì hệ thống tự chạy chế độ thay thế (ghi mail ra log, cổng thanh toán giả lập, AI ngoại tuyến). Đừng làm hỏng các chế độ này: test và máy chưa cấu hình dựa vào chúng.
 
 ## 8. Cơ sở dữ liệu, ERD và migration
 
 - **Nguồn sự thật là ERD StarUML + file mô tả**. Đổi CSDL: sửa ERD (`tools/*.py` có mẫu sửa `.mdj` bằng script, sao lưu `.mdj` trước khi sửa) và `mo_ta_co_so_du_lieu.md` (cột "Bắt buộc" quyết định nullable) → `python tools/sinh_entity.py ../126_ERD_DangThanhMai_2123.mdj ../mo_ta_co_so_du_lieu.md backend` → migration.
 - **Không sửa tay** `Domain/Entities/*.cs`, `*.Generated.cs`. Index unique, filter, ràng buộc thêm viết ở `AppDbContext.cs`.
-- Giai đoạn phát triển hiện tại **tạo lại migration `KhoiTao`** khi đổi CSDL (xóa CSDL dev, seed lại) theo quyết định của người dùng; báo trước vì dữ liệu dev sẽ mất. Lệnh: `dotnet ef migrations add KhoiTao -p TiemChung.Infrastructure -s TiemChung.Api -o Data/Migrations` (chạy trong `backend/`).
+- Giai đoạn phát triển hiện tại **tạo lại migration `KhoiTao`** khi đổi CSDL (xóa CSDL dev, seed lại) theo quyết định của người dùng; báo trước vì dữ liệu dev sẽ mất. Lệnh: `dotnet ef migrations add KhoiTao -p src/TiemChung.Infrastructure -s src/TiemChung.Api -o Data/Migrations` (chạy trong `backend/`).
 - **Mã khóa chính có ý nghĩa, tự sinh khi `SaveChanges`** (`SinhMaKhoaChinhInterceptor` + `QuyTacMaKhoaChinh`): service không gán mã, chỉ `db.Add(...)` rồi đọc khóa sau khi lưu. Bảng mới: thêm 1 quy tắc + thêm vào `ThuTu` (bảng cha trước bảng con) + thêm vào bảng mã ở `docs/SERVICE_VA_API.md` mục 0. Mã tạm nằm trong ChangeTracker: đọc khóa ngoại chưa lưu qua `Entry(...).Property(...).CurrentValue`. Không cho sửa trường nằm trong mã.
 - Dữ liệu mẫu ở `Infrastructure/Data/Seed` (chỉ chạy khi CSDL trống). Danh mục phường/xã Đà Nẵng: `DanhMucPhuongXa.cs`.
 

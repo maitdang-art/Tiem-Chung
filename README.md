@@ -19,15 +19,16 @@ Yêu cầu: .NET SDK 10, Node.js LTS, Docker Desktop.
 # 1. CSDL (PostgreSQL ở cổng 5433)
 docker compose up -d db
 
-# 2. Khóa ký JWT (chỉ làm một lần)
-cd backend/TiemChung.Api
+# 2. Cấu hình local (chỉ làm một lần): chép file mẫu rồi điền giá trị, file này không đưa lên git
+cd backend/src/TiemChung.Api
+cp appsettings.example.json appsettings.Development.json
 dotnet user-secrets set "Jwt:Secret" "<chuỗi ngẫu nhiên tối thiểu 32 ký tự>"
 
 # 3. Backend – tự migrate + nạp dữ liệu mẫu ở lần chạy đầu
 dotnet run -lp http                 # http://localhost:5111 ; tài liệu API: http://localhost:5111/scalar
 
 # 4. Frontend
-cd ../../frontend
+cd ../../../frontend
 npm install
 npm run dev                         # http://localhost:5173
 
@@ -39,7 +40,7 @@ Tài khoản mẫu và quy ước code: xem [docs/QUY_UOC_CODE.md](docs/QUY_UOC_
 
 ### Cấu hình
 
-Toàn bộ biến cấu hình kèm giải thích nằm trong [backend/TiemChung.Api/appsettings.example.json](backend/TiemChung.Api/appsettings.example.json)
+Toàn bộ biến cấu hình kèm giải thích nằm trong [backend/src/TiemChung.Api/appsettings.example.json](backend/src/TiemChung.Api/appsettings.example.json)
 (frontend: [frontend/.env.example](frontend/.env.example)). Giá trị bí mật đặt bằng `dotnet user-secrets`, không ghi vào file trong git.
 
 | Mục | Bắt buộc | Để trống thì |
@@ -54,7 +55,7 @@ Toàn bộ biến cấu hình kèm giải thích nằm trong [backend/TiemChung.
 
 ```
 source/
-├── backend/        TiemChung.Domain | Application | Infrastructure | Api | Tests
+├── backend/        src/TiemChung.Domain | Application | Infrastructure | Api ; Tests/
 ├── frontend/       React + Vite
 ├── tools/          sinh_entity.py (sinh entity + DbContext từ ERD StarUML), sua_erd.py
 ├── docs/           Quy ước code
@@ -65,5 +66,5 @@ Entity và cấu hình EF Core được **sinh tự động từ ERD** (`126_ERD
 
 ```bash
 python tools/sinh_entity.py ../126_ERD_DangThanhMai_2123.mdj ../mo_ta_co_so_du_lieu.md backend
-cd backend && dotnet ef migrations add <TenMigration> -p TiemChung.Infrastructure -s TiemChung.Api -o Data/Migrations
+cd backend && dotnet ef migrations add <TenMigration> -p src/TiemChung.Infrastructure -s src/TiemChung.Api -o Data/Migrations
 ```

@@ -1,9 +1,10 @@
 # Sinh entity C# + cấu hình EF Core từ ERD StarUML (.mdj).
-# Dùng: python sinh_entity.py <erd.mdj> <mo_ta_co_so_du_lieu.md> <thư mục backend>
+# Dùng: python sinh_entity.py <erd.mdj> <mo_ta_co_so_du_lieu.md> <thư mục backend>  (project nằm trong <backend>/src)
 # Chạy lại mỗi khi sửa ERD, rồi tạo migration mới.
 import json, os, re, sys
 
 MDJ, MD, BACKEND = sys.argv[1:4]
+SRC = os.path.join(BACKEND, "src")
 NS = "TiemChung"
 d = json.load(open(MDJ, encoding="utf-8"))
 
@@ -65,7 +66,7 @@ for r in rels:
     if r["end2"].get("cardinality") == "0..1":
         one_to_one.add((idx[r["end2"]["reference"]["$ref"]]["name"], idx[r["end1"]["reference"]["$ref"]]["name"]))
 
-ent_dir = os.path.join(BACKEND, f"{NS}.Domain", "Entities")
+ent_dir = os.path.join(SRC, f"{NS}.Domain", "Entities")
 os.makedirs(ent_dir, exist_ok=True)
 for f in os.listdir(ent_dir):
     if f.endswith(".cs"): os.remove(os.path.join(ent_dir, f))
@@ -148,7 +149,7 @@ for e in entities:
             lines.append(f"            b.HasOne(x => x.{nav}).WithMany({inv}).HasForeignKey(x => x.{p}).OnDelete(DeleteBehavior.Restrict);")
     lines.append("        });")
 lines += ["    }", "}"]
-data_dir = os.path.join(BACKEND, f"{NS}.Infrastructure", "Data")
+data_dir = os.path.join(SRC, f"{NS}.Infrastructure", "Data")
 os.makedirs(data_dir, exist_ok=True)
 open(os.path.join(data_dir, "AppDbContext.Generated.cs"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
@@ -158,7 +159,7 @@ iface = ["using Microsoft.EntityFrameworkCore;", f"using {NS}.Domain.Entities;",
          "// Sinh tự động từ ERD – không sửa tay.", "public partial interface IAppDbContext", "{"]
 iface += [f"    DbSet<{e['name']}> {e['name']} {{ get; }}" for e in entities]
 iface += ["}"]
-common_dir = os.path.join(BACKEND, f"{NS}.Application", "Common", "Interfaces")
+common_dir = os.path.join(SRC, f"{NS}.Application", "Common", "Interfaces")
 os.makedirs(common_dir, exist_ok=True)
 open(os.path.join(common_dir, "IAppDbContext.Generated.cs"), "w", encoding="utf-8").write("\n".join(iface) + "\n")
 

@@ -5,7 +5,7 @@ obj/
 *.user
 TestResults/
 api-dev.log
-backend/TiemChung.Api/uploads/
+backend/src/TiemChung.Api/uploads/
 
 # Node
 node_modules/

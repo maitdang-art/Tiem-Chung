@@ -117,7 +117,10 @@ public class DotTiemServiceTests : TcmrTestBase
     [Fact]
     public async Task CapNhat_DaCoDangKy_KhongDoiNgay()
     {
-        var dot = await TaoDotAsync();
+        // Ngày mới phải cùng tháng với ngày cũ: đổi tháng bị chặn bởi quy tắc khác (tháng là một phần mã đợt)
+        var ngay = GioVietNam.Today.AddDays(7);
+        if (ngay.AddDays(1).Month != ngay.Month) ngay = ngay.AddDays(2);
+        var dot = await TaoDotAsync(ngay);
         var (tk, tre) = await TaoTreAsync();
         await DangKyAsync(dot, tk, tre);
         DangNhap(QuanTriMau);
