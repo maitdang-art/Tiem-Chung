@@ -27,7 +27,13 @@ export function NotificationBell() {
 
   return (
     <Badge count={soChuaDoc} size="small" offset={[-4, 4]}>
-      <Button type="text" shape="circle" icon={<BellOutlined />} onClick={() => navigate(PATHS.THONG_BAO)} aria-label="Thông báo" />
+      <Button
+        type="text"
+        shape="circle"
+        icon={<BellOutlined />}
+        onClick={() => navigate(PATHS.THONG_BAO)}
+        aria-label="Thông báo"
+      />
     </Badge>
   )
 }

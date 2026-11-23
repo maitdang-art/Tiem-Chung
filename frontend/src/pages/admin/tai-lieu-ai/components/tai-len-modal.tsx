@@ -39,11 +39,22 @@ export function TaiLenModal({ open, onClose, invalidateKey }: Props) {
   }
 
   return (
-    <Modal open={open} title="Thêm tài liệu tri thức" okText="Tải lên" onOk={() => form.submit()} onCancel={onClose}
-      confirmLoading={tao.isPending} destroyOnHidden>
+    <Modal
+      open={open}
+      title="Thêm tài liệu tri thức"
+      okText="Tải lên"
+      onOk={() => form.submit()}
+      onCancel={onClose}
+      confirmLoading={tao.isPending}
+      destroyOnHidden
+    >
       <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ loaiTaiLieu: 'HUONG_DAN_Y_KHOA' }}>
-        <Form.Item name="tenTaiLieu" label="Tên tài liệu" rules={[{ required: true, message: 'Nhập tên tài liệu' }, { max: 200 }]}
-          tooltip="Tên này được AI dùng khi trích nguồn">
+        <Form.Item
+          name="tenTaiLieu"
+          label="Tên tài liệu"
+          rules={[{ required: true, message: 'Nhập tên tài liệu' }, { max: 200 }]}
+          tooltip="Tên này được AI dùng khi trích nguồn"
+        >
           <Input />
         </Form.Item>
         <Form.Item name="loaiTaiLieu" label="Loại tài liệu" rules={[{ required: true, message: 'Chọn loại tài liệu' }]}>
@@ -58,7 +69,9 @@ export function TaiLenModal({ open, onClose, invalidateKey }: Props) {
             { required: true, message: 'Chọn tệp tài liệu' },
             {
               validator: (_, ds: UploadFile[] | undefined) =>
-                (ds?.[0]?.size ?? 0) > KICH_THUOC_TOI_DA ? Promise.reject(new Error('Tệp tối đa 2 MB')) : Promise.resolve(),
+                (ds?.[0]?.size ?? 0) > KICH_THUOC_TOI_DA
+                  ? Promise.reject(new Error('Tệp tối đa 2 MB'))
+                  : Promise.resolve(),
             },
           ]}
         >

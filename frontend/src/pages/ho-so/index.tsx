@@ -72,12 +72,28 @@ export default function HoSoPage() {
                 hoverable
                 onClick={() => navigate(toPath(PATHS.HO_SO_CHI_TIET, { id: h.maHoSo }))}
                 actions={[
-                  <EditOutlined key="edit" onClick={(e) => { e.stopPropagation(); setModalState({ open: true, hoSo: h }) }} />,
-                  <DeleteOutlined key="delete" onClick={(e) => { e.stopPropagation(); xacNhanXoa(h) }} />,
+                  <EditOutlined
+                    key="edit"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setModalState({ open: true, hoSo: h })
+                    }}
+                  />,
+                  <DeleteOutlined
+                    key="delete"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      xacNhanXoa(h)
+                    }}
+                  />,
                 ]}
               >
                 <Flex gap={16} align="center">
-                  <Avatar size={56} icon={<UserOutlined />} style={{ background: h.gioiTinh === 'NU' ? '#eb2f96' : 'var(--tc-color-primary)' }} />
+                  <Avatar
+                    size={56}
+                    icon={<UserOutlined />}
+                    style={{ background: h.gioiTinh === 'NU' ? '#eb2f96' : 'var(--tc-color-primary)' }}
+                  />
                   <div>
                     <Typography.Title level={5} style={{ margin: 0 }}>
                       {h.hoTen} <StatusTag map={QUAN_HE} value={h.quanHe} />

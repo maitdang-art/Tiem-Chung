@@ -32,7 +32,11 @@ export default function MoiTiemPage() {
                 hoverable
                 size="small"
                 onClick={() => setChon(d.maDot)}
-                style={d.maDot === dot?.maDot ? { borderColor: 'var(--tc-color-primary)', boxShadow: '0 0 0 1px var(--tc-color-primary)' } : undefined}
+                style={
+                  d.maDot === dot?.maDot
+                    ? { borderColor: 'var(--tc-color-primary)', boxShadow: '0 0 0 1px var(--tc-color-primary)' }
+                    : undefined
+                }
               >
                 <Flex justify="space-between" gap={8} align="flex-start">
                   <Typography.Text strong>{d.tenDot}</Typography.Text>
@@ -45,7 +49,12 @@ export default function MoiTiemPage() {
                 </Typography.Text>
                 <Row gutter={8} style={{ marginTop: 8 }}>
                   <Col span={8}>
-                    <Statistic title="Đã đăng ký" value={d.soDaDangKy} suffix={`/${d.soLuongToiDa}`} styles={{ content: { fontSize: 18 } }} />
+                    <Statistic
+                      title="Đã đăng ký"
+                      value={d.soDaDangKy}
+                      suffix={`/${d.soLuongToiDa}`}
+                      styles={{ content: { fontSize: 18 } }}
+                    />
                   </Col>
                   <Col span={8}>
                     <Statistic title="Mời qua TK" value={d.soDaMoiTaiKhoan} styles={{ content: { fontSize: 18 } }} />

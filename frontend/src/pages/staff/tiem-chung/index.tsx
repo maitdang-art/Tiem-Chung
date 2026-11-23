@@ -34,7 +34,10 @@ export default function TiemChungPage() {
       title: 'Mũi được chỉ định',
       key: 'mui',
       render: (_, p) =>
-        p.chiTiet.filter((c) => c.trangThai === 'DUOC_CHI_DINH').map((c) => `${c.tenVaccine} (mũi ${c.muiThu})`).join(', '),
+        p.chiTiet
+          .filter((c) => c.trangThai === 'DUOC_CHI_DINH')
+          .map((c) => `${c.tenVaccine} (mũi ${c.muiThu})`)
+          .join(', '),
     },
     {
       title: 'Thanh toán',
@@ -59,7 +62,14 @@ export default function TiemChungPage() {
       <PageHeader
         title="Tiêm & theo dõi sau tiêm"
         description="Tiêm các mũi bác sĩ đã chỉ định và theo dõi tại chỗ ít nhất 30 phút (Nghị định 104/2016/NĐ-CP)."
-        extra={<Input.Search allowClear placeholder="Số đơn, SĐT, họ tên" style={{ width: 240 }} onSearch={(v) => setTuKhoa(v.trim())} />}
+        extra={
+          <Input.Search
+            allowClear
+            placeholder="Số đơn, SĐT, họ tên"
+            style={{ width: 240 }}
+            onSearch={(v) => setTuKhoa(v.trim())}
+          />
+        }
       />
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>

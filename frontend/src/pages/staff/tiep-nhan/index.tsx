@@ -12,7 +12,11 @@ import { DangKyTaiQuayDrawer } from '@/pages/staff/tiep-nhan/components/dang-ky-
 import { HoaDonModal } from '@/pages/staff/tiep-nhan/components/hoa-don-modal'
 import { HuyLichHenModal } from '@/pages/staff/tiep-nhan/components/huy-lich-hen-modal'
 import { ThuTienModal } from '@/pages/staff/tiep-nhan/components/thu-tien-modal'
-import { useDemTheoTrangThai, usePhieuTiepNhan, useTiepNhanMutations } from '@/pages/staff/tiep-nhan/hooks/use-tiep-nhan'
+import {
+  useDemTheoTrangThai,
+  usePhieuTiepNhan,
+  useTiepNhanMutations,
+} from '@/pages/staff/tiep-nhan/hooks/use-tiep-nhan'
 import type { PhieuTaiCoSo } from '@/types/tai-co-so'
 import { formatTien, formatTuoi, toDateOnly } from '@/utils/format'
 
@@ -133,7 +137,12 @@ export default function TiepNhanPage() {
         </>
       ),
     },
-    { title: 'Trạng thái', dataIndex: 'trangThai', width: 120, render: (v: string) => <StatusTag map={TRANG_THAI_PHIEU} value={v} /> },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'trangThai',
+      width: 120,
+      render: (v: string) => <StatusTag map={TRANG_THAI_PHIEU} value={v} />,
+    },
     { title: 'Thao tác', key: 'thaoTac', width: 230, render: (_, p) => thaoTac(p) },
   ]
 

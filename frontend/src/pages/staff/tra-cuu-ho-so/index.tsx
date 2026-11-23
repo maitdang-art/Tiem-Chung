@@ -72,12 +72,24 @@ export default function TraCuuHoSoPage() {
               locale={{ emptyText: tuKhoa ? 'Không tìm thấy hồ sơ' : 'Nhập từ khóa để tìm' }}
               onRow={(h) => ({ onClick: () => setMaHoSo(h.maHoSo), style: { cursor: 'pointer' } })}
               rowClassName={(h) => (h.maHoSo === maHoSo ? 'ant-table-row-selected' : '')}
-              pagination={{ current: trang, pageSize: 10, total: data?.totalCount, onChange: setTrang, hideOnSinglePage: true }}
+              pagination={{
+                current: trang,
+                pageSize: 10,
+                total: data?.totalCount,
+                onChange: setTrang,
+                hideOnSinglePage: true,
+              }}
             />
           </Card>
         </Col>
         <Col xs={24} xl={14}>
-          {maHoSo ? <HoSoChiTiet key={maHoSo} maHoSo={maHoSo} /> : <Card><Empty description="Chọn một hồ sơ để xem chi tiết" /></Card>}
+          {maHoSo ? (
+            <HoSoChiTiet key={maHoSo} maHoSo={maHoSo} />
+          ) : (
+            <Card>
+              <Empty description="Chọn một hồ sơ để xem chi tiết" />
+            </Card>
+          )}
         </Col>
       </Row>
     </>

@@ -17,5 +17,8 @@ export function usePhieuCuaToiList(query: PhieuCuaToiQuery) {
 }
 
 export function usePhieuCuaToi(id: string) {
-  return useQuery({ queryKey: PHIEU_CUA_TOI_KEYS.detail(id), queryFn: async () => (await phieuCuaToiService.getById(id)).data })
+  return useQuery({
+    queryKey: PHIEU_CUA_TOI_KEYS.detail(id),
+    queryFn: async () => (await phieuCuaToiService.getById(id)).data,
+  })
 }

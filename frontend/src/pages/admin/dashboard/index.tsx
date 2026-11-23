@@ -1,4 +1,11 @@
-import { AlertOutlined, DollarOutlined, FileTextOutlined, MedicineBoxOutlined, TeamOutlined, WarningOutlined } from '@ant-design/icons'
+import {
+  AlertOutlined,
+  DollarOutlined,
+  FileTextOutlined,
+  MedicineBoxOutlined,
+  TeamOutlined,
+  WarningOutlined,
+} from '@ant-design/icons'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Card, Col, DatePicker, Flex, Row, Select, Spin, Statistic, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -22,7 +29,17 @@ import { toDateOnly } from '@/utils/format'
 /** formatTien hiển thị 0 là "Miễn phí" – doanh thu cần hiện 0 đ. */
 const tien = (v: number) => `${v.toLocaleString('vi-VN')} đ`
 
-function StatCard({ title, value, icon, extra }: { title: string; value: string | number; icon: ReactNode; extra?: ReactNode }) {
+function StatCard({
+  title,
+  value,
+  icon,
+  extra,
+}: {
+  title: string
+  value: string | number
+  icon: ReactNode
+  extra?: ReactNode
+}) {
   return (
     <Card size="small" style={{ height: '100%' }}>
       <Statistic title={title} value={value} prefix={icon} />
@@ -106,7 +123,11 @@ export default function AdminDashboardPage() {
               </Col>
               <Col xs={12} lg={8} xxl={4}>
                 <Card size="small" hoverable style={{ height: '100%' }} onClick={() => navigate(PATHS.QT_KHO)}>
-                  <Statistic title="Cảnh báo kho" value={tk.kho.soTonThap + tk.kho.soLoSapHetHan + tk.kho.soLoDaHetHan} prefix={<WarningOutlined />} />
+                  <Statistic
+                    title="Cảnh báo kho"
+                    value={tk.kho.soTonThap + tk.kho.soLoSapHetHan + tk.kho.soLoDaHetHan}
+                    prefix={<WarningOutlined />}
+                  />
                   <Typography.Text type="secondary">
                     {tk.kho.soTonThap} tồn thấp · {tk.kho.soLoSapHetHan} sắp hết hạn · {tk.kho.soLoDaHetHan} hết hạn
                   </Typography.Text>
@@ -135,7 +156,9 @@ export default function AdminDashboardPage() {
               <Col xs={24} xl={10}>
                 <Card title="Phản ứng sau tiêm theo mức độ" style={{ height: '100%' }}>
                   {tk.phanUng.theoMucDo.length === 0 ? (
-                    <Typography.Text type="secondary">Không ghi nhận phản ứng sau tiêm trong khoảng này.</Typography.Text>
+                    <Typography.Text type="secondary">
+                      Không ghi nhận phản ứng sau tiêm trong khoảng này.
+                    </Typography.Text>
                   ) : (
                     <Flex vertical gap={12}>
                       {tk.phanUng.theoMucDo.map((x) => (

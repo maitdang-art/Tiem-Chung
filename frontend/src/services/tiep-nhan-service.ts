@@ -13,7 +13,8 @@ import type {
 const resource = '/api/tiep-nhan'
 
 const tiepNhanService = {
-  getAll: (params: PhieuTaiCoSoQuery) => http.get<PaginationResponse<PhieuTaiCoSo>>(resource, { params: { ...params } }),
+  getAll: (params: PhieuTaiCoSoQuery) =>
+    http.get<PaginationResponse<PhieuTaiCoSo>>(resource, { params: { ...params } }),
   demTheoTrangThai: (params: { ngay?: string; filter?: string }) =>
     http.get<Record<string, number>>(`${resource}/dem-theo-trang-thai`, { params }),
   checkIn: (id: string) => http.post<boolean>(`${resource}/${id}/check-in`),

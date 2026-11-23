@@ -6,7 +6,10 @@ import { NhomBenhTab } from '@/pages/admin/danh-muc/components/nhom-benh-tab'
 export default function AdminDanhMucPage() {
   return (
     <>
-      <PageHeader title="Hãng sản xuất & nhóm bệnh" description="Danh mục dùng khi khai báo vaccine và làm bộ lọc tra cứu." />
+      <PageHeader
+        title="Hãng sản xuất & nhóm bệnh"
+        description="Danh mục dùng khi khai báo vaccine và làm bộ lọc tra cứu."
+      />
       <Card>
         <Tabs
           items={[

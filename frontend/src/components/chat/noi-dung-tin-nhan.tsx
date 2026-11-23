@@ -3,9 +3,15 @@ import type { ReactNode } from 'react'
 
 /** **đậm** -> <strong> */
 function inDam(dong: string): ReactNode[] {
-  return dong.split(/(\*\*[^*]+\*\*)/g).map((phan, i) =>
-    phan.startsWith('**') && phan.endsWith('**') && phan.length > 4 ? <strong key={i}>{phan.slice(2, -2)}</strong> : phan,
-  )
+  return dong
+    .split(/(\*\*[^*]+\*\*)/g)
+    .map((phan, i) =>
+      phan.startsWith('**') && phan.endsWith('**') && phan.length > 4 ? (
+        <strong key={i}>{phan.slice(2, -2)}</strong>
+      ) : (
+        phan
+      ),
+    )
 }
 
 /**

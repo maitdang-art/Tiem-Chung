@@ -46,7 +46,14 @@ export default function KetQuaThanhToanPage() {
     if (!coThamSo) return <Result status="warning" title="Không có thông tin giao dịch" extra={veDanhSach} />
     if (isLoading) return <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
     if (error || !data)
-      return <Result status="error" title="Không xác nhận được kết quả thanh toán" subTitle={getApiErrorMessage(error)} extra={veDanhSach} />
+      return (
+        <Result
+          status="error"
+          title="Không xác nhận được kết quả thanh toán"
+          subTitle={getApiErrorMessage(error)}
+          extra={veDanhSach}
+        />
+      )
     if (data.trangThai === TRANG_THAI_GIAO_DICH.THANH_CONG)
       return (
         <Result

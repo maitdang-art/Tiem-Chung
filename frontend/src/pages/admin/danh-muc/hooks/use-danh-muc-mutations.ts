@@ -6,7 +6,10 @@ import type { LuuHangSanXuatRequest, LuuNhomBenhRequest } from '@/types/danh-muc
 export function useHangMutations() {
   const invalidateQueries = [DANH_MUC_KEYS.hangSanXuat]
 
-  const create = useBaseMutation({ mutationFn: (data: LuuHangSanXuatRequest) => danhMucService.createHang(data), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (data: LuuHangSanXuatRequest) => danhMucService.createHang(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: LuuHangSanXuatRequest }) => danhMucService.updateHang(id, data),
     invalidateQueries,
@@ -19,7 +22,10 @@ export function useHangMutations() {
 export function useNhomBenhMutations() {
   const invalidateQueries = [DANH_MUC_KEYS.nhomBenh]
 
-  const create = useBaseMutation({ mutationFn: (data: LuuNhomBenhRequest) => danhMucService.createNhomBenh(data), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (data: LuuNhomBenhRequest) => danhMucService.createNhomBenh(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: LuuNhomBenhRequest }) => danhMucService.updateNhomBenh(id, data),
     invalidateQueries,

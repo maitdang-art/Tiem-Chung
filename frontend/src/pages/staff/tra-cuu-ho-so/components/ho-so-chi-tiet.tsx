@@ -20,7 +20,10 @@ export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
     <Spin spinning={hoSo.isLoading}>
       {h && (
         <Flex vertical gap={16}>
-          <Card title={`${h.hoTen} · ${formatTuoi(h.tuoiThang)}`} extra={<GiayXacNhanButton hoSo={h} soTiem={soTiem.data} />}>
+          <Card
+            title={`${h.hoTen} · ${formatTuoi(h.tuoiThang)}`}
+            extra={<GiayXacNhanButton hoSo={h} soTiem={soTiem.data} />}
+          >
             <Descriptions
               column={{ xs: 1, md: 2, xl: 3 }}
               items={[
@@ -29,7 +32,12 @@ export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
                 { label: 'Quan hệ', children: <StatusTag map={QUAN_HE} value={h.quanHe} /> },
                 { label: 'Số định danh', children: h.soDinhDanh ?? '—' },
                 ...(h.hoTenNguoiLienHe
-                  ? [{ label: 'Người liên hệ', children: `${h.hoTenNguoiLienHe}${h.sdtNguoiLienHe ? ` · ${h.sdtNguoiLienHe}` : ''}` }]
+                  ? [
+                      {
+                        label: 'Người liên hệ',
+                        children: `${h.hoTenNguoiLienHe}${h.sdtNguoiLienHe ? ` · ${h.sdtNguoiLienHe}` : ''}`,
+                      },
+                    ]
                   : []),
                 { label: 'Địa chỉ', children: diaChiDayDu(h) || '—' },
                 { label: 'Tiền sử bệnh', children: h.tienSuBenh || '—' },
@@ -40,8 +48,16 @@ export function HoSoChiTiet({ maHoSo }: { maHoSo: string }) {
           <Card>
             <Tabs
               items={[
-                { key: 'so-tiem', label: 'Sổ tiêm chủng', children: <SoTiemTable data={soTiem.data} loading={soTiem.isLoading} /> },
-                { key: 'lich', label: 'Lịch tiêm đề xuất', children: <LichDeXuatTable data={lich.data} loading={lich.isLoading} /> },
+                {
+                  key: 'so-tiem',
+                  label: 'Sổ tiêm chủng',
+                  children: <SoTiemTable data={soTiem.data} loading={soTiem.isLoading} />,
+                },
+                {
+                  key: 'lich',
+                  label: 'Lịch tiêm đề xuất',
+                  children: <LichDeXuatTable data={lich.data} loading={lich.isLoading} />,
+                },
               ]}
             />
           </Card>

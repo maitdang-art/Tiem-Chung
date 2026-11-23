@@ -92,7 +92,9 @@ export default function AdminKhungGioPage() {
                 styles={{ header: homNay ? { background: '#e6f4ff' } : undefined }}
               >
                 <Flex vertical gap={8}>
-                  {dsKhung.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có khung giờ" />}
+                  {dsKhung.length === 0 && (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có khung giờ" />
+                  )}
                   {dsKhung.map((k) => (
                     <KhungGioItem key={k.maKhungGio} k={k} onClick={() => setDangSua(k)} />
                   ))}

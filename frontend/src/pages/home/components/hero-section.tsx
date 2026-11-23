@@ -29,8 +29,8 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
           Tiêm chủng <b>an toàn, đúng lịch</b> cho cả gia đình
         </h1>
         <p className="lp-lead" style={{ maxWidth: 500 }}>
-          Quản lý sổ tiêm điện tử, nhận nhắc lịch mũi tiếp theo, đặt lịch tiêm dịch vụ và đăng ký tiêm chủng mở rộng miễn phí
-          tại trạm y tế phường – tất cả ở một nơi.
+          Quản lý sổ tiêm điện tử, nhận nhắc lịch mũi tiếp theo, đặt lịch tiêm dịch vụ và đăng ký tiêm chủng mở rộng
+          miễn phí tại trạm y tế phường – tất cả ở một nơi.
         </p>
 
         <form
@@ -87,7 +87,10 @@ export function HeroSection({ tongQuan }: { tongQuan?: TrangChuTongQuan }) {
         </div>
       </div>
 
-      <div className="lp-hero-right co-anh" style={{ backgroundImage: 'url(/images/hero-me-va-be.jpg)', backgroundPosition: 'center 30%' }}>
+      <div
+        className="lp-hero-right co-anh"
+        style={{ backgroundImage: 'url(/images/hero-me-va-be.jpg)', backgroundPosition: 'center 30%' }}
+      >
         <div className="lp-float" style={{ top: 96, right: 22 }}>
           <span className="lp-round-icon" style={{ background: 'var(--c-vang)', color: '#a86b00' }}>
             <BellOutlined />

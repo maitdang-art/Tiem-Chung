@@ -59,10 +59,18 @@ export default function TaiKhoanPage() {
         <Col xs={24} lg={12}>
           <Card title="Đổi mật khẩu">
             <Form form={pwForm} layout="vertical" onFinish={(v) => doiMatKhau.mutate(v)}>
-              <Form.Item name="matKhauCu" label="Mật khẩu hiện tại" rules={[{ required: true, message: 'Nhập mật khẩu hiện tại' }]}>
+              <Form.Item
+                name="matKhauCu"
+                label="Mật khẩu hiện tại"
+                rules={[{ required: true, message: 'Nhập mật khẩu hiện tại' }]}
+              >
                 <Input.Password />
               </Form.Item>
-              <Form.Item name="matKhauMoi" label="Mật khẩu mới" rules={[{ required: true, min: 6, message: 'Tối thiểu 6 ký tự' }]}>
+              <Form.Item
+                name="matKhauMoi"
+                label="Mật khẩu mới"
+                rules={[{ required: true, min: 6, message: 'Tối thiểu 6 ký tự' }]}
+              >
                 <Input.Password />
               </Form.Item>
               <Button type="primary" htmlType="submit" loading={doiMatKhau.isPending}>

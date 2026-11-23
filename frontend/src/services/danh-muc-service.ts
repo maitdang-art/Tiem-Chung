@@ -10,7 +10,8 @@ const danhMucService = {
   getChuongTrinh: () => http.get<ChuongTrinh[]>(`${resource}/chuong-trinh`),
 
   createHang: (data: LuuHangSanXuatRequest) => http.post<string>(`${adminResource}/hang-san-xuat`, data),
-  updateHang: (id: string, data: LuuHangSanXuatRequest) => http.put<boolean>(`${adminResource}/hang-san-xuat/${id}`, data),
+  updateHang: (id: string, data: LuuHangSanXuatRequest) =>
+    http.put<boolean>(`${adminResource}/hang-san-xuat/${id}`, data),
   deleteHang: (id: string) => http.del<boolean>(`${adminResource}/hang-san-xuat/${id}`),
 
   createNhomBenh: (data: LuuNhomBenhRequest) => http.post<string>(`${adminResource}/nhom-benh`, data),

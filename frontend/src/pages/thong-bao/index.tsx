@@ -71,7 +71,9 @@ export default function ThongBaoPage() {
                     <Typography.Text strong>{tb.tieuDe}</Typography.Text>
                     <StatusTag map={LOAI_THONG_BAO} value={tb.loaiThongBao} />
                   </Flex>
-                  <Typography.Paragraph style={{ margin: '4px 0 0', whiteSpace: 'pre-line' }}>{tb.noiDung}</Typography.Paragraph>
+                  <Typography.Paragraph style={{ margin: '4px 0 0', whiteSpace: 'pre-line' }}>
+                    {tb.noiDung}
+                  </Typography.Paragraph>
                 </div>
                 <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
                   {formatNgayGio(tb.ngayTao)}

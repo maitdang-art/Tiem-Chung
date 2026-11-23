@@ -23,7 +23,11 @@ export function ChatWidget() {
         <Card
           size="small"
           style={{
-            position: 'fixed', right: 24, bottom: 92, zIndex: 1000, width: 'min(400px, calc(100vw - 32px))',
+            position: 'fixed',
+            right: 24,
+            bottom: 92,
+            zIndex: 1000,
+            width: 'min(400px, calc(100vw - 32px))',
             boxShadow: '0 6px 24px rgba(0,0,0,0.15)',
           }}
           styles={{ body: { padding: 0 } }}
@@ -33,7 +37,9 @@ export function ChatWidget() {
               <Typography.Text strong>Tư vấn tiêm chủng</Typography.Text>
             </Flex>
           }
-          extra={<Button type="text" size="small" icon={<CloseOutlined />} onClick={() => setMo(false)} aria-label="Đóng" />}
+          extra={
+            <Button type="text" size="small" icon={<CloseOutlined />} onClick={() => setMo(false)} aria-label="Đóng" />
+          }
         >
           <ChatPanel chat={chat} chieuCaoTinNhan="min(380px, calc(100vh - 380px))" dangHienThi={mo} />
         </Card>

@@ -36,7 +36,11 @@ export function ChuongTrinhFormModal({ chuongTrinh, onClose }: Props) {
       destroyOnHidden
     >
       <Form form={form} layout="vertical" onFinish={onFinish}>
-        <Form.Item name="tenChuongTrinh" label="Tên chương trình" rules={[{ required: true, message: 'Nhập tên chương trình' }]}>
+        <Form.Item
+          name="tenChuongTrinh"
+          label="Tên chương trình"
+          rules={[{ required: true, message: 'Nhập tên chương trình' }]}
+        >
           <Input />
         </Form.Item>
         <Form.Item name="coQuanBanHanh" label="Cơ quan ban hành">
@@ -46,7 +50,10 @@ export function ChuongTrinhFormModal({ chuongTrinh, onClose }: Props) {
           <Form.Item name="doTuoiTuThang" style={{ display: 'inline-block', width: 'calc(50% - 8px)' }}>
             <InputNumber min={0} max={1200} placeholder="Từ" style={{ width: '100%' }} />
           </Form.Item>
-          <Form.Item name="doTuoiDenThang" style={{ display: 'inline-block', width: 'calc(50% - 8px)', marginLeft: 16 }}>
+          <Form.Item
+            name="doTuoiDenThang"
+            style={{ display: 'inline-block', width: 'calc(50% - 8px)', marginLeft: 16 }}
+          >
             <InputNumber min={0} max={1200} placeholder="Đến" style={{ width: '100%' }} />
           </Form.Item>
         </Form.Item>

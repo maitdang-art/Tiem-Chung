@@ -19,13 +19,17 @@ export function useKhungGioList(query: KhungGioQuery | null) {
 export function useKhungGioMutations() {
   const invalidateQueries = [KHUNG_GIO_KEYS.all]
 
-  const create = useBaseMutation({ mutationFn: (d: TaoKhungGioRequest) => quanTriKhungGioService.create(d), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (d: TaoKhungGioRequest) => quanTriKhungGioService.create(d),
+    invalidateQueries,
+  })
   const sinhHangLoat = useBaseMutation({
     mutationFn: (d: SinhKhungGioRequest) => quanTriKhungGioService.sinhHangLoat(d),
     invalidateQueries,
   })
   const updateSucChua = useBaseMutation({
-    mutationFn: ({ id, soLuongToiDa }: { id: string; soLuongToiDa: number }) => quanTriKhungGioService.updateSucChua(id, soLuongToiDa),
+    mutationFn: ({ id, soLuongToiDa }: { id: string; soLuongToiDa: number }) =>
+      quanTriKhungGioService.updateSucChua(id, soLuongToiDa),
     invalidateQueries,
   })
   const remove = useBaseMutation({ mutationFn: (id: string) => quanTriKhungGioService.delete(id), invalidateQueries })

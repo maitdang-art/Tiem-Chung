@@ -1,6 +1,19 @@
 import { RobotOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Card, Collapse, Drawer, Empty, Flex, Spin, Table, Tag, Typography, type TableColumnsType } from 'antd'
+import {
+  Alert,
+  Button,
+  Card,
+  Collapse,
+  Drawer,
+  Empty,
+  Flex,
+  Spin,
+  Table,
+  Tag,
+  Typography,
+  type TableColumnsType,
+} from 'antd'
 import { useState } from 'react'
 import { NoiDungTinNhan } from '@/components/chat/noi-dung-tin-nhan'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -94,8 +107,12 @@ export function GiaiThichLichButton({ maHoSo }: { maHoSo: string }) {
         }
       >
         <Flex vertical gap={16}>
-          <Alert type="info" showIcon title={LOI_NHAC_THAM_KHAO}
-            description="Lịch tiêm do Rule Engine của hệ thống tính từ ngày sinh và sổ tiêm; AI chỉ giải thích, bác sĩ khám sàng lọc sẽ quyết định." />
+          <Alert
+            type="info"
+            showIcon
+            title={LOI_NHAC_THAM_KHAO}
+            description="Lịch tiêm do Rule Engine của hệ thống tính từ ngày sinh và sổ tiêm; AI chỉ giải thích, bác sĩ khám sàng lọc sẽ quyết định."
+          />
           <Spin spinning={tao.isPending || lichSu.isLoading} tip="Trợ lý đang phân tích lịch tiêm…">
             {hienThi ? (
               <>

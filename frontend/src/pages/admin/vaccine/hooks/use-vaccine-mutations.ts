@@ -6,7 +6,10 @@ import type { LuuVaccineRequest } from '@/types/vaccine'
 export function useVaccineMutations() {
   const invalidateQueries = [VACCINE_KEYS.all]
 
-  const create = useBaseMutation({ mutationFn: (data: LuuVaccineRequest) => vaccineService.create(data), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (data: LuuVaccineRequest) => vaccineService.create(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: LuuVaccineRequest }) => vaccineService.update(id, data),
     invalidateQueries,

@@ -18,12 +18,22 @@ export function KhamDrawer({ maPhieu, onClose }: Props) {
         {data && (
           <Flex vertical gap={12}>
             <PhieuThongTin phieu={data.phieu} />
-            {data.hoSo.tienSuBenh && <Alert type="warning" showIcon title="Tiền sử bệnh" description={data.hoSo.tienSuBenh} />}
+            {data.hoSo.tienSuBenh && (
+              <Alert type="warning" showIcon title="Tiền sử bệnh" description={data.hoSo.tienSuBenh} />
+            )}
             {data.hoSo.diUng && <Alert type="error" showIcon title="Dị ứng" description={data.hoSo.diUng} />}
             <Tabs
               items={[
-                { key: 'kham', label: 'Khám & chỉ định', children: <KhamForm key={data.phieu.maPhieu} data={data} onDone={onClose} /> },
-                { key: 'so-tiem', label: `Sổ tiêm (${data.soTiem.length})`, children: <SoTiemTable data={data.soTiem} /> },
+                {
+                  key: 'kham',
+                  label: 'Khám & chỉ định',
+                  children: <KhamForm key={data.phieu.maPhieu} data={data} onDone={onClose} />,
+                },
+                {
+                  key: 'so-tiem',
+                  label: `Sổ tiêm (${data.soTiem.length})`,
+                  children: <SoTiemTable data={data.soTiem} />,
+                },
               ]}
             />
           </Flex>

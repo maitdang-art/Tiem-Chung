@@ -112,7 +112,11 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
       onClose={dong}
       destroyOnHidden
       extra={
-        <Button type="primary" onClick={() => form.submit()} loading={create.isPending || update.isPending || uploadHinhAnh.isPending}>
+        <Button
+          type="primary"
+          onClick={() => form.submit()}
+          loading={create.isPending || update.isPending || uploadHinhAnh.isPending}
+        >
           Lưu
         </Button>
       }
@@ -124,7 +128,11 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
           </Form.Item>
           <Row gutter={16}>
             <Col xs={24} md={12}>
-              <Form.Item name="maHang" label="Hãng sản xuất" rules={[{ required: true, message: 'Chọn hãng sản xuất' }]}>
+              <Form.Item
+                name="maHang"
+                label="Hãng sản xuất"
+                rules={[{ required: true, message: 'Chọn hãng sản xuất' }]}
+              >
                 <Select
                   showSearch={{ optionFilterProp: 'label' }}
                   loading={hang.isLoading}
@@ -133,7 +141,11 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="maChuongTrinh" label="Chương trình" rules={[{ required: true, message: 'Chọn chương trình' }]}>
+              <Form.Item
+                name="maChuongTrinh"
+                label="Chương trình"
+                rules={[{ required: true, message: 'Chọn chương trình' }]}
+              >
                 <Select
                   loading={chuongTrinh.isLoading}
                   options={chuongTrinh.data?.map((c) => ({ value: c.maChuongTrinh, label: c.tenChuongTrinh }))}
@@ -146,8 +158,18 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="gia" label="Giá (đ)" tooltip="Vaccine thuộc chương trình miễn phí phải có giá 0" rules={[{ required: true }]}>
-                <InputNumber min={0} step={1000} style={{ width: '100%' }} formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')} />
+              <Form.Item
+                name="gia"
+                label="Giá (đ)"
+                tooltip="Vaccine thuộc chương trình miễn phí phải có giá 0"
+                rules={[{ required: true }]}
+              >
+                <InputNumber
+                  min={0}
+                  step={1000}
+                  style={{ width: '100%' }}
+                  formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                />
               </Form.Item>
             </Col>
             <Col xs={12} md={8}>
@@ -169,12 +191,21 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
           <Divider titlePlacement="start">Quy cách & cách dùng</Divider>
           <Row gutter={16}>
             <Col xs={12} md={6}>
-              <Form.Item name="donViTinh" label="Đơn vị tính" tooltip="Mặc định khi nhập lô vaccine" rules={[{ required: true }]}>
+              <Form.Item
+                name="donViTinh"
+                label="Đơn vị tính"
+                tooltip="Mặc định khi nhập lô vaccine"
+                rules={[{ required: true }]}
+              >
                 <Select options={toOptions(DON_VI_TINH)} />
               </Form.Item>
             </Col>
             <Col xs={12} md={6}>
-              <Form.Item name="soLieuMoiDonVi" label="Số liều mỗi đơn vị" rules={[{ required: true, message: 'Nhập số liều' }]}>
+              <Form.Item
+                name="soLieuMoiDonVi"
+                label="Số liều mỗi đơn vị"
+                rules={[{ required: true, message: 'Nhập số liều' }]}
+              >
                 <InputNumber min={1} max={100} precision={0} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -223,9 +254,19 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
 
           <Divider titlePlacement="start">Phác đồ tiêm</Divider>
           <Typography.Paragraph type="secondary">
-            Thứ tự dòng là thứ tự mũi; số mũi của vaccine bằng số dòng phác đồ. Khoảng cách tính từ mũi trước (mũi 1 nhập 0).
+            Thứ tự dòng là thứ tự mũi; số mũi của vaccine bằng số dòng phác đồ. Khoảng cách tính từ mũi trước (mũi 1
+            nhập 0).
           </Typography.Paragraph>
-          <Form.List name="dsPhacDo" rules={[{ validator: async (_, v) => { if (!v?.length) throw new Error('Nhập ít nhất 1 mũi') } }]}>
+          <Form.List
+            name="dsPhacDo"
+            rules={[
+              {
+                validator: async (_, v) => {
+                  if (!v?.length) throw new Error('Nhập ít nhất 1 mũi')
+                },
+              },
+            ]}
+          >
             {(fields, { add, remove }, { errors }) => (
               <Flex vertical gap={8}>
                 {fields.map((field, i) => (
@@ -233,16 +274,32 @@ export function VaccineFormDrawer({ open, maVaccine, onClose }: Props) {
                     <Typography.Text strong style={{ width: 56, paddingTop: 5 }}>
                       Mũi {i + 1}
                     </Typography.Text>
-                    <Form.Item name={[field.name, 'khoangCachNgay']} rules={[{ required: true, message: 'Nhập số ngày' }]} style={{ marginBottom: 0 }}>
+                    <Form.Item
+                      name={[field.name, 'khoangCachNgay']}
+                      rules={[{ required: true, message: 'Nhập số ngày' }]}
+                      style={{ marginBottom: 0 }}
+                    >
                       <InputNumber min={0} max={3650} suffix="ngày" style={{ width: 130 }} />
                     </Form.Item>
                     <Form.Item name={[field.name, 'doTuoiToiThieu']} style={{ marginBottom: 0 }}>
-                      <InputNumber min={0} max={1500} placeholder="Tuổi tối thiểu" suffix="tháng" style={{ width: 170 }} />
+                      <InputNumber
+                        min={0}
+                        max={1500}
+                        placeholder="Tuổi tối thiểu"
+                        suffix="tháng"
+                        style={{ width: 170 }}
+                      />
                     </Form.Item>
                     <Form.Item name={[field.name, 'ghiChu']} style={{ marginBottom: 0, flex: 1 }}>
                       <Input placeholder="Ghi chú" />
                     </Form.Item>
-                    <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(field.name)} disabled={fields.length === 1} />
+                    <Button
+                      type="text"
+                      danger
+                      icon={<DeleteOutlined />}
+                      onClick={() => remove(field.name)}
+                      disabled={fields.length === 1}
+                    />
                   </Flex>
                 ))}
                 <Form.ErrorList errors={errors} />

@@ -35,7 +35,11 @@ export default function RegisterPage() {
         >
           <Input size="large" />
         </Form.Item>
-        <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}>
+        <Form.Item
+          name="email"
+          label="Email"
+          rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}
+        >
           <Input size="large" />
         </Form.Item>
         <Form.Item name="matKhau" label="Mật khẩu" rules={[{ required: true, min: 6, message: 'Tối thiểu 6 ký tự' }]}>
@@ -49,7 +53,9 @@ export default function RegisterPage() {
             { required: true, message: 'Nhập lại mật khẩu' },
             ({ getFieldValue }) => ({
               validator: (_, v) =>
-                !v || v === getFieldValue('matKhau') ? Promise.resolve() : Promise.reject(new Error('Mật khẩu không khớp')),
+                !v || v === getFieldValue('matKhau')
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('Mật khẩu không khớp')),
             }),
           ]}
         >

@@ -37,7 +37,9 @@ export default function GioTiemPage() {
     {
       key: 'xoa',
       width: 60,
-      render: (_, v) => <Button type="text" danger icon={<DeleteOutlined />} aria-label="Bỏ" onClick={() => xacNhanXoa(h, v)} />,
+      render: (_, v) => (
+        <Button type="text" danger icon={<DeleteOutlined />} aria-label="Bỏ" onClick={() => xacNhanXoa(h, v)} />
+      ),
     },
   ]
 
@@ -77,7 +79,13 @@ export default function GioTiemPage() {
                 </Button>
               }
             >
-              <Table rowKey="maVaccine" columns={columns(h)} dataSource={h.dsVaccine} pagination={false} size="middle" />
+              <Table
+                rowKey="maVaccine"
+                columns={columns(h)}
+                dataSource={h.dsVaccine}
+                pagination={false}
+                size="middle"
+              />
               <Flex justify="flex-end" style={{ marginTop: 12 }}>
                 <Typography.Text strong>Tạm tính: {formatTien(h.tongTien)}</Typography.Text>
               </Flex>

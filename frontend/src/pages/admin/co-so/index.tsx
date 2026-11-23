@@ -48,7 +48,8 @@ export default function AdminCoSoPage() {
   const xacNhanXoa = (c: CoSo) =>
     modal.confirm({
       title: `Xóa ${c.tenCoSo}?`,
-      content: 'Chỉ xóa được cơ sở chưa có nhân viên, khung giờ, kho hay phiếu đăng ký. Cơ sở đã hoạt động hãy tắt trạng thái.',
+      content:
+        'Chỉ xóa được cơ sở chưa có nhân viên, khung giờ, kho hay phiếu đăng ký. Cơ sở đã hoạt động hãy tắt trạng thái.',
       okText: 'Xóa',
       okButtonProps: { danger: true },
       onOk: () => remove.mutateAsync(c.maCoSo),

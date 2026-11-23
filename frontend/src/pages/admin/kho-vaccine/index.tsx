@@ -1,6 +1,23 @@
 import { DeleteOutlined, EditOutlined, ImportOutlined, StopOutlined } from '@ant-design/icons'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Alert, App, Button, Card, Col, Flex, Input, Row, Segmented, Select, Space, Statistic, Table, Tag, Tooltip, type TableColumnsType } from 'antd'
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Col,
+  Flex,
+  Input,
+  Row,
+  Segmented,
+  Select,
+  Space,
+  Statistic,
+  Table,
+  Tag,
+  Tooltip,
+  type TableColumnsType,
+} from 'antd'
 import { useState } from 'react'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -20,7 +37,13 @@ type CheDoLoc = 'tat-ca' | 'sap-het-han' | 'het-hang'
 
 /** Màu nền dòng: hết hạn (đỏ), sắp hết hạn (cam), hết hàng (xám). */
 const nenDong = (lo: LoVaccine) =>
-  lo.daHetHan && lo.soLuongTon > 0 ? '#fff1f0' : lo.sapHetHan && lo.soLuongTon > 0 ? '#fff7e6' : lo.soLuongTon === 0 ? '#fafafa' : undefined
+  lo.daHetHan && lo.soLuongTon > 0
+    ? '#fff1f0'
+    : lo.sapHetHan && lo.soLuongTon > 0
+      ? '#fff7e6'
+      : lo.soLuongTon === 0
+        ? '#fafafa'
+        : undefined
 
 export default function AdminKhoVaccinePage() {
   const { modal } = App.useApp()
@@ -58,7 +81,12 @@ export default function AdminKhoVaccinePage() {
     { title: 'Số lô', dataIndex: 'soLo', width: 130 },
     { title: 'Quy cách', dataIndex: 'quyCach', width: 130, responsive: ['md'] },
     { title: 'Cơ sở', dataIndex: 'tenCoSo', responsive: ['lg'] },
-    { title: 'Nguồn', dataIndex: 'nguonCap', width: 130, render: (v: string) => <StatusTag map={NGUON_CAP} value={v} /> },
+    {
+      title: 'Nguồn',
+      dataIndex: 'nguonCap',
+      width: 130,
+      render: (v: string) => <StatusTag map={NGUON_CAP} value={v} />,
+    },
     {
       title: 'Hạn sử dụng',
       dataIndex: 'hanSuDung',
@@ -78,7 +106,11 @@ export default function AdminKhoVaccinePage() {
       width: 140,
       align: 'right',
       render: (_, lo) => (
-        <span style={{ color: lo.soLuongTon === 0 ? '#8c8c8c' : lo.soLuongTon <= CANH_BAO_KHO.tonThap ? '#d46b08' : undefined }}>
+        <span
+          style={{
+            color: lo.soLuongTon === 0 ? '#8c8c8c' : lo.soLuongTon <= CANH_BAO_KHO.tonThap ? '#d46b08' : undefined,
+          }}
+        >
           <b>{lo.soLuongTon}</b> / {lo.soLuongNhap}
         </span>
       ),
@@ -107,7 +139,12 @@ export default function AdminKhoVaccinePage() {
             <Button type="text" icon={<EditOutlined />} onClick={() => setModalState({ open: true, lo })} />
           </Tooltip>
           <Tooltip title="Báo hủy liều">
-            <Button type="text" icon={<StopOutlined />} disabled={lo.soLuongTon === 0} onClick={() => setLoBaoHuy(lo)} />
+            <Button
+              type="text"
+              icon={<StopOutlined />}
+              disabled={lo.soLuongTon === 0}
+              onClick={() => setLoBaoHuy(lo)}
+            />
           </Tooltip>
           <Button
             type="text"
@@ -137,12 +174,20 @@ export default function AdminKhoVaccinePage() {
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={12} md={6}>
           <Card size="small">
-            <Statistic title={`Lô sắp hết hạn (≤ ${CANH_BAO_KHO.soNgaySapHetHan} ngày)`} value={cb?.soLoSapHetHan ?? 0} styles={{ content: { color: '#d46b08' } }} />
+            <Statistic
+              title={`Lô sắp hết hạn (≤ ${CANH_BAO_KHO.soNgaySapHetHan} ngày)`}
+              value={cb?.soLoSapHetHan ?? 0}
+              styles={{ content: { color: '#d46b08' } }}
+            />
           </Card>
         </Col>
         <Col xs={12} md={6}>
           <Card size="small">
-            <Statistic title="Lô hết hạn còn tồn" value={cb?.soLoDaHetHan ?? 0} styles={{ content: { color: '#cf1322' } }} />
+            <Statistic
+              title="Lô hết hạn còn tồn"
+              value={cb?.soLoDaHetHan ?? 0}
+              styles={{ content: { color: '#cf1322' } }}
+            />
           </Card>
         </Col>
         <Col xs={12} md={6}>
@@ -152,7 +197,11 @@ export default function AdminKhoVaccinePage() {
         </Col>
         <Col xs={12} md={6}>
           <Card size="small">
-            <Statistic title={`Vaccine tồn thấp (≤ ${CANH_BAO_KHO.tonThap} liều)`} value={cb?.dsTonThap.length ?? 0} styles={{ content: { color: '#d46b08' } }} />
+            <Statistic
+              title={`Vaccine tồn thấp (≤ ${CANH_BAO_KHO.tonThap} liều)`}
+              value={cb?.dsTonThap.length ?? 0}
+              styles={{ content: { color: '#d46b08' } }}
+            />
           </Card>
         </Col>
       </Row>
@@ -169,7 +218,12 @@ export default function AdminKhoVaccinePage() {
         />
       )}
       <Flex wrap gap={12} style={{ marginBottom: 16 }}>
-        <Input.Search allowClear placeholder="Số lô hoặc tên vaccine…" onSearch={(v) => loc({ filter: v.trim() })} style={{ width: 240 }} />
+        <Input.Search
+          allowClear
+          placeholder="Số lô hoặc tên vaccine…"
+          onSearch={(v) => loc({ filter: v.trim() })}
+          style={{ width: 240 }}
+        />
         <Select
           allowClear
           placeholder="Cơ sở"

@@ -10,7 +10,10 @@ export const KHO_KEYS = {
 export function useKhoMutations() {
   const invalidateQueries = [KHO_KEYS.all]
 
-  const nhapLo = useBaseMutation({ mutationFn: (data: NhapLoRequest) => quanTriKhoService.nhapLo(data), invalidateQueries })
+  const nhapLo = useBaseMutation({
+    mutationFn: (data: NhapLoRequest) => quanTriKhoService.nhapLo(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: CapNhatLoRequest }) => quanTriKhoService.update(id, data),
     invalidateQueries,

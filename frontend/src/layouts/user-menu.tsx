@@ -30,7 +30,12 @@ export function UserMenu() {
           { key: PATHS.PHIEU_CUA_TOI, label: 'Phiếu đăng ký của tôi' },
           { key: PATHS.THONG_BAO, label: 'Thông báo' },
         ]
-      : [{ key: trangChuTheoVaiTro(user.vaiTro), label: NHAN_VIEN.includes(user.vaiTro) ? 'Trang nhân viên' : 'Trang quản trị' }]),
+      : [
+          {
+            key: trangChuTheoVaiTro(user.vaiTro),
+            label: NHAN_VIEN.includes(user.vaiTro) ? 'Trang nhân viên' : 'Trang quản trị',
+          },
+        ]),
     { key: PATHS.TAI_KHOAN, label: 'Tài khoản của tôi' },
     { type: 'divider' },
     { key: 'logout', label: 'Đăng xuất', icon: <LogoutOutlined />, danger: true },

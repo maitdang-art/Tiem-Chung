@@ -8,7 +8,8 @@ const tcmrService = {
   dotDangMo: () => http.get<DotTiem[]>(`${resource}/dot`),
   lichQuocGia: () => http.get<LichTcmr[]>(`${resource}/lich`),
   hoSoTrongDot: (maDot: string) => http.get<HoSoTrongDot[]>(`${resource}/dot/${maDot}/ho-so`),
-  dangKy: (maDot: string, data: DangKyDotRequest) => http.post<KetQuaDangKyTcmr>(`${resource}/dot/${maDot}/dang-ky`, data),
+  dangKy: (maDot: string, data: DangKyDotRequest) =>
+    http.post<KetQuaDangKyTcmr>(`${resource}/dot/${maDot}/dang-ky`, data),
   huy: (maPhieu: string, lyDo?: string) => http.put<boolean>(`${resource}/phieu/${maPhieu}/huy`, { lyDo }),
 }
 

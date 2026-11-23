@@ -50,7 +50,13 @@ const columns: TableColumnsType<UngVienMoiTiem> = [
     title: 'Tình trạng',
     width: 120,
     render: (_, r) =>
-      r.daDangKy ? <Tag color="green">Đã đăng ký</Tag> : r.daMoi ? <Tag color="blue">Đã mời</Tag> : <Tag color="gold">Sẽ mời</Tag>,
+      r.daDangKy ? (
+        <Tag color="green">Đã đăng ký</Tag>
+      ) : r.daMoi ? (
+        <Tag color="blue">Đã mời</Tag>
+      ) : (
+        <Tag color="gold">Sẽ mời</Tag>
+      ),
   },
 ]
 
@@ -85,8 +91,8 @@ export function MoiTiemPanel({ dot, soChoLienHe }: Props) {
                   </Typography.Text>
                   <div>
                     <Typography.Text type="secondary">
-                      Hồ sơ thuộc địa bàn, trong độ tuổi, có mũi TCMR đến hạn/quá hạn với vắc xin của đợt. Hệ thống tự gửi
-                      lời mời khi đợt sắp diễn ra; mỗi hồ sơ chỉ được mời một lần.
+                      Hồ sơ thuộc địa bàn, trong độ tuổi, có mũi TCMR đến hạn/quá hạn với vắc xin của đợt. Hệ thống tự
+                      gửi lời mời khi đợt sắp diễn ra; mỗi hồ sơ chỉ được mời một lần.
                     </Typography.Text>
                   </div>
                 </div>

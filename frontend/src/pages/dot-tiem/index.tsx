@@ -25,9 +25,9 @@ export default function DotTiemPage() {
         <Card>
           <Typography.Paragraph style={{ margin: 0 }}>
             Theo Nghị định 13/2024/NĐ-CP, tiêm chủng mở rộng (TCMR) là chương trình Nhà nước cấp vắc xin và tổ chức tiêm{' '}
-            <strong>miễn phí, bắt buộc</strong> cho trẻ em và phụ nữ có thai. Việc tiêm được tổ chức theo <strong>đợt</strong>{' '}
-            với lịch cố định tại trạm y tế phường. Hệ thống dựa vào ngày sinh và sổ tiêm chủng để biết mũi nào của từng
-            người đã đến hạn; bạn chỉ cần chọn đợt phù hợp và đăng ký, không cần chờ duyệt.
+            <strong>miễn phí, bắt buộc</strong> cho trẻ em và phụ nữ có thai. Việc tiêm được tổ chức theo{' '}
+            <strong>đợt</strong> với lịch cố định tại trạm y tế phường. Hệ thống dựa vào ngày sinh và sổ tiêm chủng để
+            biết mũi nào của từng người đã đến hạn; bạn chỉ cần chọn đợt phù hợp và đăng ký, không cần chờ duyệt.
           </Typography.Paragraph>
         </Card>
 

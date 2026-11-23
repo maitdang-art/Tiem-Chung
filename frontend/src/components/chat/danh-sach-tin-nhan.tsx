@@ -9,7 +9,11 @@ import { formatNgayGio } from '@/utils/format'
 const AVATAR: Record<string, { icon: ReactNode; color: string; ten: string }> = {
   [LOAI_NGUOI_GUI.NGUOI_DUNG]: { icon: <UserOutlined />, color: '#8c8c8c', ten: 'Người dân' },
   [LOAI_NGUOI_GUI.AI]: { icon: <RobotOutlined />, color: '#722ed1', ten: 'Trợ lý AI' },
-  [LOAI_NGUOI_GUI.NHAN_VIEN]: { icon: <CustomerServiceOutlined />, color: 'var(--tc-color-primary)', ten: 'Nhân viên tư vấn' },
+  [LOAI_NGUOI_GUI.NHAN_VIEN]: {
+    icon: <CustomerServiceOutlined />,
+    color: 'var(--tc-color-primary)',
+    ten: 'Nhân viên tư vấn',
+  },
 }
 
 interface Props {
@@ -25,7 +29,14 @@ interface Props {
   style?: CSSProperties
 }
 
-function BongTin({ loai, ten, noiDung, thoiGian, phai, mo }: {
+function BongTin({
+  loai,
+  ten,
+  noiDung,
+  thoiGian,
+  phai,
+  mo,
+}: {
   loai: string
   ten?: string | null
   noiDung: ReactNode
@@ -56,7 +67,10 @@ function BongTin({ loai, ten, noiDung, thoiGian, phai, mo }: {
           {noiDung}
         </div>
         {thoiGian && (
-          <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block', textAlign: phai ? 'right' : 'left' }}>
+          <Typography.Text
+            type="secondary"
+            style={{ fontSize: 11, display: 'block', textAlign: phai ? 'right' : 'left' }}
+          >
             {formatNgayGio(thoiGian)}
           </Typography.Text>
         )}

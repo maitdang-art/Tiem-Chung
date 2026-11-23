@@ -39,7 +39,11 @@ export default function LoginPage() {
         />
       )}
       <Form layout="vertical" onFinish={(v: DangNhapRequest) => mutation.mutate(v)} requiredMark={false}>
-        <Form.Item name="tenDangNhap" label="Tên đăng nhập" rules={[{ required: true, message: 'Nhập số điện thoại / email / CCCD' }]}>
+        <Form.Item
+          name="tenDangNhap"
+          label="Tên đăng nhập"
+          rules={[{ required: true, message: 'Nhập số điện thoại / email / CCCD' }]}
+        >
           <Input prefix={<UserOutlined />} placeholder="0901234567" size="large" autoFocus />
         </Form.Item>
         <Form.Item name="matKhau" label="Mật khẩu" rules={[{ required: true, message: 'Nhập mật khẩu' }]}>

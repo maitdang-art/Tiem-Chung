@@ -100,7 +100,10 @@ export default function PhieuCuaToiPage() {
           dataSource={data?.data}
           loading={isFetching}
           scroll={{ x: 900 }}
-          onRow={(p) => ({ onClick: () => navigate(toPath(PATHS.PHIEU_CHI_TIET, { id: p.maPhieu })), style: { cursor: 'pointer' } })}
+          onRow={(p) => ({
+            onClick: () => navigate(toPath(PATHS.PHIEU_CHI_TIET, { id: p.maPhieu })),
+            style: { cursor: 'pointer' },
+          })}
           pagination={{
             current: query.currentPage,
             pageSize: PER_PAGE,

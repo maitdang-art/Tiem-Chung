@@ -34,9 +34,24 @@ export const DASHBOARD_MENU: MenuItem[] = [
   { path: PATHS.NV_TIEP_NHAN, label: 'Tiếp nhận & thu ngân', icon: <SolutionOutlined />, roles: [LE_TAN_THU_NGAN] },
   { path: PATHS.NV_KHAM_SANG_LOC, label: 'Khám sàng lọc', icon: <MedicineBoxOutlined />, roles: [BAC_SI] },
   { path: PATHS.NV_TIEM_CHUNG, label: 'Tiêm & theo dõi', icon: <ExperimentOutlined />, roles: [DIEU_DUONG] },
-  { path: PATHS.NV_MOI_TIEM, label: 'Mời tiêm TCMR', icon: <NotificationOutlined />, roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN] },
-  { path: PATHS.NV_TRA_CUU, label: 'Tra cứu hồ sơ', icon: <FileSearchOutlined />, roles: [LE_TAN_THU_NGAN, BAC_SI, DIEU_DUONG] },
-  { path: PATHS.NV_TU_VAN, label: 'Tư vấn trực tuyến', icon: <CommentOutlined />, roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN] },
+  {
+    path: PATHS.NV_MOI_TIEM,
+    label: 'Mời tiêm TCMR',
+    icon: <NotificationOutlined />,
+    roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN],
+  },
+  {
+    path: PATHS.NV_TRA_CUU,
+    label: 'Tra cứu hồ sơ',
+    icon: <FileSearchOutlined />,
+    roles: [LE_TAN_THU_NGAN, BAC_SI, DIEU_DUONG],
+  },
+  {
+    path: PATHS.NV_TU_VAN,
+    label: 'Tư vấn trực tuyến',
+    icon: <CommentOutlined />,
+    roles: [LE_TAN_THU_NGAN, QUAN_TRI_VIEN],
+  },
 
   { path: PATHS.QUAN_TRI, label: 'Thống kê', icon: <DashboardOutlined />, roles: [QUAN_TRI_VIEN] },
   { path: PATHS.QT_PHIEU, label: 'Phiếu đăng ký', icon: <ProfileOutlined />, roles: [QUAN_TRI_VIEN] },

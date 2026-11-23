@@ -54,7 +54,12 @@ export default function AdminVaccinePage() {
         </Flex>
       ),
     },
-    { title: 'Chương trình', dataIndex: 'loaiChuongTrinh', width: 150, render: (v: string) => <StatusTag map={LOAI_CHUONG_TRINH} value={v} /> },
+    {
+      title: 'Chương trình',
+      dataIndex: 'loaiChuongTrinh',
+      width: 150,
+      render: (v: string) => <StatusTag map={LOAI_CHUONG_TRINH} value={v} />,
+    },
     {
       title: 'Phòng bệnh',
       dataIndex: 'dsNhomBenh',
@@ -89,7 +94,11 @@ export default function AdminVaccinePage() {
       width: 100,
       render: (_, v) => (
         <Space>
-          <Button type="text" icon={<EditOutlined />} onClick={() => setDrawer({ open: true, maVaccine: v.maVaccine })} />
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+            onClick={() => setDrawer({ open: true, maVaccine: v.maVaccine })}
+          />
           <Button type="text" danger icon={<DeleteOutlined />} onClick={() => xacNhanXoa(v)} />
         </Space>
       ),
@@ -108,7 +117,12 @@ export default function AdminVaccinePage() {
         }
       />
       <Flex wrap gap={12} style={{ marginBottom: 16 }}>
-        <Input.Search allowClear placeholder="Tên vaccine hoặc bệnh…" onSearch={(v) => loc({ filter: v.trim() })} style={{ width: 260 }} />
+        <Input.Search
+          allowClear
+          placeholder="Tên vaccine hoặc bệnh…"
+          onSearch={(v) => loc({ filter: v.trim() })}
+          style={{ width: 260 }}
+        />
         <Select
           allowClear
           placeholder="Chương trình"

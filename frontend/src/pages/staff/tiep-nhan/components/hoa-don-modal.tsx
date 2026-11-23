@@ -68,7 +68,9 @@ function HoaDonIn({ hoaDon }: { hoaDon: HoaDon }) {
       </table>
       <p>
         Hình thức thanh toán:{' '}
-        {hoaDon.phuongThucThanhToan ? (PHUONG_THUC_THANH_TOAN[hoaDon.phuongThucThanhToan]?.label ?? hoaDon.phuongThucThanhToan) : '—'}
+        {hoaDon.phuongThucThanhToan
+          ? (PHUONG_THUC_THANH_TOAN[hoaDon.phuongThucThanhToan]?.label ?? hoaDon.phuongThucThanhToan)
+          : '—'}
       </p>
       <div className="ky">
         <div>
@@ -116,7 +118,11 @@ export function HoaDonModal({ phieu, onClose }: Props) {
       destroyOnHidden
       footer={
         hoaDon ? (
-          <Button type="primary" icon={<PrinterOutlined />} onClick={() => inNoiDung(noiDungRef.current, `Hóa đơn ${hoaDon.soHoaDon}`)}>
+          <Button
+            type="primary"
+            icon={<PrinterOutlined />}
+            onClick={() => inNoiDung(noiDungRef.current, `Hóa đơn ${hoaDon.soHoaDon}`)}
+          >
             In hóa đơn
           </Button>
         ) : null
@@ -133,7 +139,11 @@ export function HoaDonModal({ phieu, onClose }: Props) {
           <Form layout="inline" onFinish={lap} initialValues={{ thueSuat: THUE_SUAT_MAC_DINH }}>
             <Flex gap={8} align="center" wrap>
               <span>Tổng tiền các mũi đã tiêm: {formatTien(phieu?.soTienPhaiTra)} (đã gồm thuế).</span>
-              <Form.Item name="thueSuat" label="Thuế suất GTGT (%)" rules={[{ required: true, message: 'Nhập thuế suất' }]}>
+              <Form.Item
+                name="thueSuat"
+                label="Thuế suất GTGT (%)"
+                rules={[{ required: true, message: 'Nhập thuế suất' }]}
+              >
                 <InputNumber min={0} max={99} />
               </Form.Item>
               <Button type="primary" htmlType="submit" loading={lapHoaDon.isPending}>

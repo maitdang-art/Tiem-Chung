@@ -8,7 +8,12 @@ const columns: TableColumnsType<ChiTietPhieu> = [
   { title: 'Vaccine', dataIndex: 'tenVaccine' },
   { title: 'Mũi', dataIndex: 'muiThu', width: 70, align: 'center' },
   { title: 'Đơn giá', dataIndex: 'donGia', width: 140, align: 'right', render: formatTien },
-  { title: 'Trạng thái', dataIndex: 'trangThai', width: 150, render: (v: string) => <StatusTag map={TRANG_THAI_CHI_TIET} value={v} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'trangThai',
+    width: 150,
+    render: (v: string) => <StatusTag map={TRANG_THAI_CHI_TIET} value={v} />,
+  },
 ]
 
 /** Các mũi trong một phiếu đăng ký – dùng ở tiếp nhận, khám và tiêm. */

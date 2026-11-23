@@ -28,7 +28,8 @@ export function usePhieuKham(maPhieu: string | null) {
 
 export function useKhamMutation(onSuccess: () => void) {
   return useBaseMutation({
-    mutationFn: ({ maPhieu, data }: { maPhieu: string; data: KhamSangLocRequest }) => khamSangLocService.kham(maPhieu, data),
+    mutationFn: ({ maPhieu, data }: { maPhieu: string; data: KhamSangLocRequest }) =>
+      khamSangLocService.kham(maPhieu, data),
     invalidateQueries: [KHAM_SANG_LOC_KEYS.all],
     onSuccess,
   })

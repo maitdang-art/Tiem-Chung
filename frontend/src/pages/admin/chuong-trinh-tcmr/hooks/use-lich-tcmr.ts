@@ -19,7 +19,10 @@ export function useLichTcmr() {
 
 /** Vắc xin thuộc TCMR – dùng cả ở form lịch TCMR và form đợt tiêm. */
 export function useVaccineTcmr() {
-  return useQuery({ queryKey: CHUONG_TRINH_KEYS.vaccineTcmr, queryFn: async () => (await chuongTrinhService.vaccineTcmr()).data })
+  return useQuery({
+    queryKey: CHUONG_TRINH_KEYS.vaccineTcmr,
+    queryFn: async () => (await chuongTrinhService.vaccineTcmr()).data,
+  })
 }
 
 export function useLichTcmrMutations() {
@@ -29,7 +32,10 @@ export function useLichTcmrMutations() {
     mutationFn: ({ id, data }: { id: string; data: CapNhatChuongTrinhRequest }) => chuongTrinhService.update(id, data),
     invalidateQueries,
   })
-  const create = useBaseMutation({ mutationFn: (data: LuuLichTcmrRequest) => chuongTrinhService.createLich(data), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (data: LuuLichTcmrRequest) => chuongTrinhService.createLich(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: LuuLichTcmrRequest }) => chuongTrinhService.updateLich(id, data),
     invalidateQueries,

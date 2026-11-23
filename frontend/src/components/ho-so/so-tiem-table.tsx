@@ -9,10 +9,20 @@ const columns: TableColumnsType<MuiDaTiem> = [
   { title: 'Vaccine', dataIndex: 'tenVaccine' },
   { title: 'Mũi', dataIndex: 'muiThu', width: 70, align: 'center' },
   { title: 'Số lô', dataIndex: 'soLo', width: 120 },
-  { title: 'Vị trí', dataIndex: 'viTriTiem', width: 120, render: (v: string | null) => <StatusTag map={VI_TRI_TIEM} value={v} /> },
+  {
+    title: 'Vị trí',
+    dataIndex: 'viTriTiem',
+    width: 120,
+    render: (v: string | null) => <StatusTag map={VI_TRI_TIEM} value={v} />,
+  },
   { title: 'Cơ sở', dataIndex: 'tenCoSo', responsive: ['lg'] },
   { title: 'Hẹn mũi tiếp', dataIndex: 'ngayHenMuiTiep', width: 130, render: formatNgay },
-  { title: 'Trạng thái', dataIndex: 'trangThai', width: 130, render: (v: string) => <StatusTag map={TRANG_THAI_LICH_SU} value={v} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'trangThai',
+    width: 130,
+    render: (v: string) => <StatusTag map={TRANG_THAI_LICH_SU} value={v} />,
+  },
 ]
 
 /** Sổ tiêm chủng điện tử của một hồ sơ. */

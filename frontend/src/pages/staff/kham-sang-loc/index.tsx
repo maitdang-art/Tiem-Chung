@@ -32,7 +32,11 @@ export default function KhamSangLocPage() {
     {
       title: 'Vaccine',
       key: 'vaccine',
-      render: (_, p) => p.chiTiet.filter((c) => c.trangThai === 'CHO_TIEM').map((c) => `${c.tenVaccine} (mũi ${c.muiThu})`).join(', '),
+      render: (_, p) =>
+        p.chiTiet
+          .filter((c) => c.trangThai === 'CHO_TIEM')
+          .map((c) => `${c.tenVaccine} (mũi ${c.muiThu})`)
+          .join(', '),
     },
     {
       title: 'Lịch hẹn',
@@ -62,7 +66,14 @@ export default function KhamSangLocPage() {
       <PageHeader
         title="Khám sàng lọc"
         description="Người đã check-in, chờ khám – đến trước khám trước. Danh sách tự cập nhật."
-        extra={<Input.Search allowClear placeholder="Số đơn, SĐT, họ tên" style={{ width: 240 }} onSearch={(v) => setTuKhoa(v.trim())} />}
+        extra={
+          <Input.Search
+            allowClear
+            placeholder="Số đơn, SĐT, họ tên"
+            style={{ width: 240 }}
+            onSearch={(v) => setTuKhoa(v.trim())}
+          />
+        }
       />
       <Card>
         <Table

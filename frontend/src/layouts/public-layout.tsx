@@ -40,33 +40,49 @@ function Footer() {
           <div>
             <h4>Tiêm chủng Đà Nẵng</h4>
             <p>
-              Hệ thống quản lý tiêm chủng cho người dân thành phố Đà Nẵng: sổ tiêm điện tử, đặt lịch tiêm dịch vụ và đăng ký
-              tiêm chủng mở rộng tại trạm y tế phường.
+              Hệ thống quản lý tiêm chủng cho người dân thành phố Đà Nẵng: sổ tiêm điện tử, đặt lịch tiêm dịch vụ và
+              đăng ký tiêm chủng mở rộng tại trạm y tế phường.
             </p>
           </div>
           <div>
             <h4>Dịch vụ</h4>
             <ul>
-              <li><Link to={PATHS.VACCINE}>Danh mục vaccine</Link></li>
-              <li><Link to={PATHS.GIO_TIEM}>Đặt lịch tiêm dịch vụ</Link></li>
-              <li><Link to={PATHS.DOT_TIEM}>Tiêm chủng mở rộng</Link></li>
-              <li><Link to={PATHS.HO_SO}>Sổ tiêm chủng điện tử</Link></li>
+              <li>
+                <Link to={PATHS.VACCINE}>Danh mục vaccine</Link>
+              </li>
+              <li>
+                <Link to={PATHS.GIO_TIEM}>Đặt lịch tiêm dịch vụ</Link>
+              </li>
+              <li>
+                <Link to={PATHS.DOT_TIEM}>Tiêm chủng mở rộng</Link>
+              </li>
+              <li>
+                <Link to={PATHS.HO_SO}>Sổ tiêm chủng điện tử</Link>
+              </li>
             </ul>
           </div>
           <div>
             <h4>Hỗ trợ</h4>
             <ul>
-              <li><Link to={PATHS.TU_VAN}>Tư vấn trực tuyến</Link></li>
-              <li><Link to={`${PATHS.HOME}#quy-trinh`}>Quy trình tiêm chủng</Link></li>
-              <li><Link to={`${PATHS.HOME}#hoi-dap`}>Câu hỏi thường gặp</Link></li>
-              <li><Link to={PATHS.DANG_KY}>Đăng ký tài khoản</Link></li>
+              <li>
+                <Link to={PATHS.TU_VAN}>Tư vấn trực tuyến</Link>
+              </li>
+              <li>
+                <Link to={`${PATHS.HOME}#quy-trinh`}>Quy trình tiêm chủng</Link>
+              </li>
+              <li>
+                <Link to={`${PATHS.HOME}#hoi-dap`}>Câu hỏi thường gặp</Link>
+              </li>
+              <li>
+                <Link to={PATHS.DANG_KY}>Đăng ký tài khoản</Link>
+              </li>
             </ul>
           </div>
           <div>
             <h4>Lưu ý</h4>
             <p>
-              Thông tin trên website chỉ mang tính tham khảo. Bác sĩ sẽ khám sàng lọc và chỉ định trước mỗi mũi tiêm. Khi có
-              phản ứng bất thường sau tiêm, hãy đến cơ sở y tế gần nhất.
+              Thông tin trên website chỉ mang tính tham khảo. Bác sĩ sẽ khám sàng lọc và chỉ định trước mỗi mũi tiêm.
+              Khi có phản ứng bất thường sau tiêm, hãy đến cơ sở y tế gần nhất.
             </p>
           </div>
         </div>
@@ -87,7 +103,9 @@ export function PublicLayout() {
   const { pathname } = useLocation()
   const [moMenu, setMoMenu] = useState(false)
   const laNguoiDan = user?.vaiTro === VAI_TRO.NGUOI_DAN
-  const dangChon = MENU.filter((m) => (m.key === PATHS.HOME ? pathname === m.key : pathname.startsWith(m.key))).map((m) => m.key)
+  const dangChon = MENU.filter((m) => (m.key === PATHS.HOME ? pathname === m.key : pathname.startsWith(m.key))).map(
+    (m) => m.key,
+  )
 
   return (
     <Flex vertical style={{ minHeight: '100vh' }}>
@@ -96,7 +114,12 @@ export function PublicLayout() {
           <Logo />
           <nav className="pl-nav">
             {MENU.map((m) => (
-              <NavLink key={m.key} to={m.key} end={m.key === PATHS.HOME} className={({ isActive }) => (isActive ? 'active' : '')}>
+              <NavLink
+                key={m.key}
+                to={m.key}
+                end={m.key === PATHS.HOME}
+                className={({ isActive }) => (isActive ? 'active' : '')}
+              >
                 {m.label}
               </NavLink>
             ))}

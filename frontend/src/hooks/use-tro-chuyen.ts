@@ -83,7 +83,12 @@ export function useTroChuyen() {
 
   const themTin = (id: string, moi: TinNhan[]) =>
     capNhat(id, (cu) =>
-      cu ? { ...cu, tinNhan: [...cu.tinNhan, ...moi.filter((t) => !cu.tinNhan.some((x) => x.maTinNhan === t.maTinNhan))] } : cu,
+      cu
+        ? {
+            ...cu,
+            tinNhan: [...cu.tinNhan, ...moi.filter((t) => !cu.tinNhan.some((x) => x.maTinNhan === t.maTinNhan))],
+          }
+        : cu,
     )
 
   const datThongTin = (thongTin: CuocTroChuyen) =>
@@ -123,8 +128,13 @@ export function useTroChuyen() {
     mutationFn: (id: string) => troChuyenService.danhDauDaDoc(id),
     successMessage: false,
     onSuccess: (_, id) =>
-      capNhat(id, (cu) =>
-        cu && { thongTin: { ...cu.thongTin, soTinChuaDoc: 0 }, tinNhan: cu.tinNhan.map((t) => ({ ...t, daDoc: true })) },
+      capNhat(
+        id,
+        (cu) =>
+          cu && {
+            thongTin: { ...cu.thongTin, soTinChuaDoc: 0 },
+            tinNhan: cu.tinNhan.map((t) => ({ ...t, daDoc: true })),
+          },
       ),
   })
 

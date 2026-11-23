@@ -30,35 +30,40 @@ export function TheoDoiPanel() {
         <Empty description="Không có ai đang theo dõi" />
       ) : (
         data?.map((t) => {
-            const ms = conLai(t)
-            const du = ms <= 0
-            return (
-              <ListRow
-                key={t.maTheoDoi}
-                actions={
-                  <Button type={du ? 'primary' : 'default'} onClick={() => setDangChon(t)}>
-                    Kết thúc
-                  </Button>
-                }
-              >
-                <Flex vertical gap={4} style={{ width: '100%' }}>
-                  <Flex gap={8} align="center" wrap>
-                    <Typography.Text strong>{t.hoTen}</Typography.Text>
-                    {du ? <Tag color="green">Đủ {SO_PHUT_THEO_DOI} phút</Tag> : <Tag color="blue">Còn {dinhDangConLai(ms)}</Tag>}
-                  </Flex>
-                  <Typography.Text type="secondary">
-                    {t.tenVaccine} – mũi {t.muiThu} · lô {t.soLo ?? '—'} · <StatusTag map={VI_TRI_TIEM} value={t.viTriTiem} />
-                    tiêm lúc {dayjs(t.thoiGianBatDau).format('HH:mm')}
-                  </Typography.Text>
-                  <Progress
-                    percent={Math.min(100, Math.round(((TONG_MS - Math.max(ms, 0)) / TONG_MS) * 100))}
-                    status={du ? 'success' : 'active'}
-                    showInfo={false}
-                    size="small"
-                  />
+          const ms = conLai(t)
+          const du = ms <= 0
+          return (
+            <ListRow
+              key={t.maTheoDoi}
+              actions={
+                <Button type={du ? 'primary' : 'default'} onClick={() => setDangChon(t)}>
+                  Kết thúc
+                </Button>
+              }
+            >
+              <Flex vertical gap={4} style={{ width: '100%' }}>
+                <Flex gap={8} align="center" wrap>
+                  <Typography.Text strong>{t.hoTen}</Typography.Text>
+                  {du ? (
+                    <Tag color="green">Đủ {SO_PHUT_THEO_DOI} phút</Tag>
+                  ) : (
+                    <Tag color="blue">Còn {dinhDangConLai(ms)}</Tag>
+                  )}
                 </Flex>
-              </ListRow>
-            )
+                <Typography.Text type="secondary">
+                  {t.tenVaccine} – mũi {t.muiThu} · lô {t.soLo ?? '—'} ·{' '}
+                  <StatusTag map={VI_TRI_TIEM} value={t.viTriTiem} />
+                  tiêm lúc {dayjs(t.thoiGianBatDau).format('HH:mm')}
+                </Typography.Text>
+                <Progress
+                  percent={Math.min(100, Math.round(((TONG_MS - Math.max(ms, 0)) / TONG_MS) * 100))}
+                  status={du ? 'success' : 'active'}
+                  showInfo={false}
+                  size="small"
+                />
+              </Flex>
+            </ListRow>
+          )
         })
       )}
       <KetThucTheoDoiModal

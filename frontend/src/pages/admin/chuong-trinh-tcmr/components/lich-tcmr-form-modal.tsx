@@ -47,7 +47,12 @@ export function LichTcmrFormModal({ open, lich, onClose }: Props) {
       confirmLoading={create.isPending || update.isPending}
       destroyOnHidden
     >
-      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ muiThu: 1, doTuoiThang: 0, batBuoc: true }}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onFinish}
+        initialValues={{ muiThu: 1, doTuoiThang: 0, batBuoc: true }}
+      >
         <Form.Item name="maVaccine" label="Vắc xin" rules={[{ required: true, message: 'Chọn vắc xin' }]}>
           <Select
             loading={isLoading}

@@ -1,5 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Col, DatePicker, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Typography, type FormInstance } from 'antd'
+import {
+  Alert,
+  Col,
+  DatePicker,
+  Descriptions,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Row,
+  Select,
+  Typography,
+  type FormInstance,
+} from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useState } from 'react'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -53,7 +66,11 @@ export function LoFormModal({ open, lo, onClose }: Props) {
     update.mutate(
       {
         id: lo!.maLo,
-        data: { ngaySanXuat: ngay(v.ngaySanXuat), hanSuDung: toDateOnly(v.hanSuDung), ngayNhap: toDateOnly(v.ngayNhap ?? dayjs()) },
+        data: {
+          ngaySanXuat: ngay(v.ngaySanXuat),
+          hanSuDung: toDateOnly(v.hanSuDung),
+          ngayNhap: toDateOnly(v.ngayNhap ?? dayjs()),
+        },
       },
       { onSuccess: onClose, onError: (e: unknown) => applyFormErrors(form, e) },
     )
@@ -102,7 +119,12 @@ function CacNgay({ khoaNgay = false }: { khoaNgay?: boolean }) {
     <Row gutter={16}>
       <Col xs={24} md={8}>
         <Form.Item name="ngaySanXuat" label="Ngày sản xuất">
-          <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabled={khoaNgay} disabledDate={(d) => d.isAfter(dayjs())} />
+          <DatePicker
+            format="DD/MM/YYYY"
+            style={{ width: '100%' }}
+            disabled={khoaNgay}
+            disabledDate={(d) => d.isAfter(dayjs())}
+          />
         </Form.Item>
       </Col>
       <Col xs={24} md={8}>
@@ -195,8 +217,8 @@ function NhapLoForm({ form, onClose }: { form: FormInstance<FormValues>; onClose
             extra={
               v && (
                 <>
-                  Nguồn cấp: <StatusTag map={NGUON_CAP} value={v.loaiChuongTrinh === 'TCMR' ? 'NHA_NUOC_CAP' : 'MUA'} /> (theo chương
-                  trình của vaccine)
+                  Nguồn cấp: <StatusTag map={NGUON_CAP} value={v.loaiChuongTrinh === 'TCMR' ? 'NHA_NUOC_CAP' : 'MUA'} />{' '}
+                  (theo chương trình của vaccine)
                 </>
               )
             }
@@ -214,7 +236,11 @@ function NhapLoForm({ form, onClose }: { form: FormInstance<FormValues>; onClose
             name="soLo"
             label="Số lô"
             rules={[{ required: true, whitespace: true, message: 'Nhập số lô' }, { max: 50 }]}
-            extra={loDaCo && !congDon ? 'Số lô đã có trong hệ thống – ngày sản xuất, hạn dùng và quy cách được lấy theo lô đó.' : undefined}
+            extra={
+              loDaCo && !congDon
+                ? 'Số lô đã có trong hệ thống – ngày sản xuất, hạn dùng và quy cách được lấy theo lô đó.'
+                : undefined
+            }
           >
             <Input maxLength={50} />
           </Form.Item>
@@ -236,7 +262,11 @@ function NhapLoForm({ form, onClose }: { form: FormInstance<FormValues>; onClose
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
-          <Form.Item name="soLieuMoiDonVi" label="Số liều mỗi đơn vị" rules={[{ required: true, message: 'Nhập số liều' }]}>
+          <Form.Item
+            name="soLieuMoiDonVi"
+            label="Số liều mỗi đơn vị"
+            rules={[{ required: true, message: 'Nhập số liều' }]}
+          >
             <InputNumber min={1} max={100} precision={0} style={{ width: '100%' }} disabled={!!loDaCo} />
           </Form.Item>
         </Col>
@@ -249,7 +279,9 @@ function NhapLoForm({ form, onClose }: { form: FormInstance<FormValues>; onClose
       {tongLieu > 0 && (
         <Typography.Text strong>
           {soDonVi} {tenDonVi} × {soLieuMoiDonVi} liều = {tongLieu.toLocaleString('vi-VN')} liều
-          {congDon && loDaCo?.soLuongTonTaiCoSo != null && ` (tồn sau nhập: ${(loDaCo.soLuongTonTaiCoSo + tongLieu).toLocaleString('vi-VN')} liều)`}
+          {congDon &&
+            loDaCo?.soLuongTonTaiCoSo != null &&
+            ` (tồn sau nhập: ${(loDaCo.soLuongTonTaiCoSo + tongLieu).toLocaleString('vi-VN')} liều)`}
         </Typography.Text>
       )}
     </Form>

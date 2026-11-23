@@ -19,7 +19,10 @@ export function KetThucTheoDoiModal({ theoDoi, chuaDuThoiGian, onClose }: Props)
   const mucDo = Form.useWatch('mucDo', form)
 
   const onFinish = (data: KetThucTheoDoiRequest) =>
-    ketThuc.mutate({ maTheoDoi: theoDoi!.maTheoDoi, data }, { onSuccess: onClose, onError: (e) => applyFormErrors(form, e) })
+    ketThuc.mutate(
+      { maTheoDoi: theoDoi!.maTheoDoi, data },
+      { onSuccess: onClose, onError: (e) => applyFormErrors(form, e) },
+    )
 
   return (
     <Modal
@@ -54,7 +57,11 @@ export function KetThucTheoDoiModal({ theoDoi, chuaDuThoiGian, onClose }: Props)
             <Form.Item name="mucDo" label="Mức độ" rules={[{ required: true, message: 'Chọn mức độ' }]}>
               <Radio.Group options={toOptions(MUC_DO_PHAN_UNG)} optionType="button" />
             </Form.Item>
-            <Form.Item name="moTaPhanUng" label="Mô tả phản ứng" rules={[{ required: true, message: 'Mô tả phản ứng' }]}>
+            <Form.Item
+              name="moTaPhanUng"
+              label="Mô tả phản ứng"
+              rules={[{ required: true, message: 'Mô tả phản ứng' }]}
+            >
               <Input.TextArea rows={2} placeholder="Sốt nhẹ, sưng đỏ vết tiêm, phát ban, khó thở…" />
             </Form.Item>
             <Form.Item

@@ -53,7 +53,13 @@ async function toApiError(res: Response): Promise<ApiError> {
   }
 }
 
-async function request<T>(method: string, url: string, body?: unknown, options: RequestOptions = {}, retried = false): Promise<T> {
+async function request<T>(
+  method: string,
+  url: string,
+  body?: unknown,
+  options: RequestOptions = {},
+  retried = false,
+): Promise<T> {
   const session = getSession()
   const isForm = body instanceof FormData
   const headers: Record<string, string> = { ...options.headers }
@@ -87,8 +93,11 @@ async function request<T>(method: string, url: string, body?: unknown, options: 
  */
 export const http = {
   get: <T>(url: string, options?: RequestOptions) => request<ApiRes<T>>('GET', url, undefined, options),
-  post: <T>(url: string, body?: unknown, options?: RequestOptions) => request<ApiRes<T>>('POST', url, body ?? {}, options),
-  put: <T>(url: string, body?: unknown, options?: RequestOptions) => request<ApiRes<T>>('PUT', url, body ?? {}, options),
-  patch: <T>(url: string, body?: unknown, options?: RequestOptions) => request<ApiRes<T>>('PATCH', url, body ?? {}, options),
+  post: <T>(url: string, body?: unknown, options?: RequestOptions) =>
+    request<ApiRes<T>>('POST', url, body ?? {}, options),
+  put: <T>(url: string, body?: unknown, options?: RequestOptions) =>
+    request<ApiRes<T>>('PUT', url, body ?? {}, options),
+  patch: <T>(url: string, body?: unknown, options?: RequestOptions) =>
+    request<ApiRes<T>>('PATCH', url, body ?? {}, options),
   del: <T>(url: string, options?: RequestOptions) => request<ApiRes<T>>('DELETE', url, undefined, options),
 }

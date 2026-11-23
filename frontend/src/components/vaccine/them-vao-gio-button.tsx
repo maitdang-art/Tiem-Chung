@@ -46,7 +46,9 @@ export function ThemVaoGioButton({ maVaccine, tenVaccine, block }: Props) {
       </Button>
       {/* Sự kiện trong Modal (portal) vẫn nổi bọt theo cây React – chặn để không kích hoạt Card cha */}
       <span onClick={(e) => e.stopPropagation()}>
-        {user && <ChonHoSoModal open={open} maVaccine={maVaccine} tenVaccine={tenVaccine} onClose={() => setOpen(false)} />}
+        {user && (
+          <ChonHoSoModal open={open} maVaccine={maVaccine} tenVaccine={tenVaccine} onClose={() => setOpen(false)} />
+        )}
       </span>
     </>
   )
@@ -112,7 +114,13 @@ function ChonHoSoModal({ open, maVaccine, tenVaccine, onClose }: ModalProps) {
           </Flex>
         </Radio.Group>
         {them.error && (
-          <Alert type="error" showIcon style={{ marginTop: 16 }} title="Không thể thêm vaccine" description={getApiErrorMessage(them.error)} />
+          <Alert
+            type="error"
+            showIcon
+            style={{ marginTop: 16 }}
+            title="Không thể thêm vaccine"
+            description={getApiErrorMessage(them.error)}
+          />
         )}
       </Spin>
     </Modal>

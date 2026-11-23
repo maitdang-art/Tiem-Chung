@@ -57,7 +57,12 @@ export default function AdminTaiLieuAiPage() {
         </a>
       ),
     },
-    { title: 'Loại', dataIndex: 'loaiTaiLieu', width: 170, render: (v: string) => <StatusTag map={LOAI_TAI_LIEU} value={v} /> },
+    {
+      title: 'Loại',
+      dataIndex: 'loaiTaiLieu',
+      width: 170,
+      render: (v: string) => <StatusTag map={LOAI_TAI_LIEU} value={v} />,
+    },
     { title: 'Người tạo', dataIndex: 'tenNguoiTao', width: 160, responsive: ['lg'] },
     { title: 'Ngày tạo', dataIndex: 'ngayTao', width: 150, render: formatNgayGio, responsive: ['md'] },
     {
@@ -66,15 +71,21 @@ export default function AdminTaiLieuAiPage() {
       width: 100,
       align: 'center',
       render: (v: boolean, r) => (
-        <Switch size="small" checked={v} loading={doiTrangThai.isPending && doiTrangThai.variables?.id === r.maTaiLieu}
-          onChange={(trangThai) => doiTrangThai.mutate({ id: r.maTaiLieu, trangThai })} />
+        <Switch
+          size="small"
+          checked={v}
+          loading={doiTrangThai.isPending && doiTrangThai.variables?.id === r.maTaiLieu}
+          onChange={(trangThai) => doiTrangThai.mutate({ id: r.maTaiLieu, trangThai })}
+        />
       ),
     },
     {
       title: '',
       key: 'xoa',
       width: 60,
-      render: (_, r) => <Button type="text" danger icon={<DeleteOutlined />} onClick={() => xacNhanXoa(r)} aria-label="Xóa" />,
+      render: (_, r) => (
+        <Button type="text" danger icon={<DeleteOutlined />} onClick={() => xacNhanXoa(r)} aria-label="Xóa" />
+      ),
     },
   ]
 
@@ -97,10 +108,19 @@ export default function AdminTaiLieuAiPage() {
       <Flex vertical gap={16}>
         <Card>
           <Flex gap={8} wrap style={{ marginBottom: 16 }}>
-            <Input.Search placeholder="Tìm theo tên tài liệu" allowClear style={{ maxWidth: 320 }}
-              onSearch={(filter) => setQuery((q) => ({ ...q, filter, currentPage: 1 }))} />
-            <Select placeholder="Loại tài liệu" allowClear style={{ width: 200 }} options={toOptions(LOAI_TAI_LIEU)}
-              onChange={(loaiTaiLieu?: string) => setQuery((q) => ({ ...q, loaiTaiLieu, currentPage: 1 }))} />
+            <Input.Search
+              placeholder="Tìm theo tên tài liệu"
+              allowClear
+              style={{ maxWidth: 320 }}
+              onSearch={(filter) => setQuery((q) => ({ ...q, filter, currentPage: 1 }))}
+            />
+            <Select
+              placeholder="Loại tài liệu"
+              allowClear
+              style={{ width: 200 }}
+              options={toOptions(LOAI_TAI_LIEU)}
+              onChange={(loaiTaiLieu?: string) => setQuery((q) => ({ ...q, loaiTaiLieu, currentPage: 1 }))}
+            />
           </Flex>
           <Table
             rowKey="maTaiLieu"

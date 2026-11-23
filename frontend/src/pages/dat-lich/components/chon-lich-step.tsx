@@ -79,7 +79,9 @@ export function ChonLichStep({ ngayToiThieu, lich, onChon, onQuayLai }: Props) {
                 placeholder="Chọn ngày còn chỗ"
               />
               {khungGio.data && ngayConCho.size === 0 && (
-                <Typography.Text type="warning">Cơ sở không còn chỗ trong thời gian tới, vui lòng chọn cơ sở khác.</Typography.Text>
+                <Typography.Text type="warning">
+                  Cơ sở không còn chỗ trong thời gian tới, vui lòng chọn cơ sở khác.
+                </Typography.Text>
               )}
             </Flex>
             {ngay && (

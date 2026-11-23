@@ -1,5 +1,18 @@
 import { CheckOutlined, CloseOutlined, PhoneOutlined, PrinterOutlined } from '@ant-design/icons'
-import { Alert, Button, Flex, Form, Input, Modal, Space, Table, Tag, Tooltip, Typography, type TableColumnsType } from 'antd'
+import {
+  Alert,
+  Button,
+  Flex,
+  Form,
+  Input,
+  Modal,
+  Space,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+  type TableColumnsType,
+} from 'antd'
 import { useRef, useState } from 'react'
 import { StatusTag } from '@/components/commons/status-tag'
 import { GIOI_TINH, TRANG_THAI_LIEN_HE, TRANG_THAI_MUI_DE_XUAT } from '@/constants/status'
@@ -140,7 +153,11 @@ export function CanLienHeTable({ dot }: { dot: DotIn }) {
           title="Hồ sơ đăng ký tại quầy, chưa có tài khoản: không nhận được thông báo trên web."
           description={`Gọi điện hoặc gửi giấy mời cho người liên hệ, rồi ghi lại kết quả. Còn ${choLienHe} hồ sơ chờ liên hệ.`}
         />
-        <Button icon={<PrinterOutlined />} disabled={!data?.length} onClick={() => inNoiDung(banInRef.current, `Danh sách mời tiêm – ${dot.tenDot}`)}>
+        <Button
+          icon={<PrinterOutlined />}
+          disabled={!data?.length}
+          onClick={() => inNoiDung(banInRef.current, `Danh sách mời tiêm – ${dot.tenDot}`)}
+        >
           In danh sách
         </Button>
       </Flex>

@@ -12,9 +12,19 @@ import { toUploadUrl } from '@/utils/upload'
 /** Ảnh vaccine hoặc biểu tượng thay thế khi chưa có ảnh. */
 export function VaccineImage({ hinhAnh, height = 160 }: { hinhAnh: string | null; height?: number }) {
   if (hinhAnh)
-    return <img src={toUploadUrl(hinhAnh)} alt="" style={{ height, width: '100%', objectFit: 'contain', background: '#fafafa' }} />
+    return (
+      <img
+        src={toUploadUrl(hinhAnh)}
+        alt=""
+        style={{ height, width: '100%', objectFit: 'contain', background: '#fafafa' }}
+      />
+    )
   return (
-    <Flex align="center" justify="center" style={{ height, background: 'var(--tc-color-primary-bg)', color: 'var(--tc-color-primary)', fontSize: 48 }}>
+    <Flex
+      align="center"
+      justify="center"
+      style={{ height, background: 'var(--tc-color-primary-bg)', color: 'var(--tc-color-primary)', fontSize: 48 }}
+    >
       <MedicineBoxOutlined />
     </Flex>
   )

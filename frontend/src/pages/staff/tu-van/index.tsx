@@ -46,7 +46,12 @@ export default function StaffTuVanPage() {
                   { label: 'Đã đóng', value: 'da-dong' },
                 ]}
               />
-              <Input.Search allowClear placeholder="Tìm theo tên, số điện thoại" onSearch={setTuKhoa} style={{ marginTop: 8 }} />
+              <Input.Search
+                allowClear
+                placeholder="Tìm theo tên, số điện thoại"
+                onSearch={setTuKhoa}
+                style={{ marginTop: 8 }}
+              />
             </div>
             <div style={{ overflowY: 'auto', flex: 1 }}>
               <DanhSachYeuCau data={data?.data ?? []} loading={isLoading} dangChon={dangChon} onChon={setDangChon} />

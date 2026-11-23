@@ -50,7 +50,13 @@ export function NhomBenhTab() {
       render: (_, n) => (
         <Space>
           <Button type="text" icon={<EditOutlined />} onClick={() => setState({ open: true, nhomBenh: n })} />
-          <Button type="text" danger icon={<DeleteOutlined />} disabled={n.soVaccine > 0} onClick={() => xacNhanXoa(n)} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            disabled={n.soVaccine > 0}
+            onClick={() => xacNhanXoa(n)}
+          />
         </Space>
       ),
     },
@@ -63,7 +69,13 @@ export function NhomBenhTab() {
           Thêm nhóm bệnh
         </Button>
       </Flex>
-      <Table rowKey="maNhomBenh" columns={columns} dataSource={data} loading={isLoading} pagination={{ pageSize: 15 }} />
+      <Table
+        rowKey="maNhomBenh"
+        columns={columns}
+        dataSource={data}
+        loading={isLoading}
+        pagination={{ pageSize: 15 }}
+      />
       <Modal
         open={state.open}
         title={dangSua ? 'Cập nhật nhóm bệnh' : 'Thêm nhóm bệnh'}

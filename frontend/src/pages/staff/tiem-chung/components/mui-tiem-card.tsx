@@ -53,7 +53,13 @@ export function MuiTiemCard({ chiTiet, loChoMui, duocTiem }: Props) {
               label: `${l.soLo} · HSD ${formatNgay(l.hanSuDung)} · còn ${l.soLuongTon}${i === 0 ? ' (gợi ý)' : ''}`,
             }))}
           />
-          <Select style={{ width: 160 }} placeholder="Vị trí tiêm" value={viTri} onChange={setViTri} options={viTriHopLe(duongDung)} />
+          <Select
+            style={{ width: 160 }}
+            placeholder="Vị trí tiêm"
+            value={viTri}
+            onChange={setViTri}
+            options={viTriHopLe(duongDung)}
+          />
           <Button
             type="primary"
             disabled={!duocTiem || !maLo || !viTri}
@@ -74,7 +80,9 @@ export function MuiTiemCard({ chiTiet, loChoMui, duocTiem }: Props) {
         </Flex>
       )}
       {choTiem && !duocTiem && (
-        <Typography.Text type="danger">Phiếu dịch vụ chưa thanh toán – mời người tiêm thanh toán tại quầy.</Typography.Text>
+        <Typography.Text type="danger">
+          Phiếu dịch vụ chưa thanh toán – mời người tiêm thanh toán tại quầy.
+        </Typography.Text>
       )}
     </Card>
   )

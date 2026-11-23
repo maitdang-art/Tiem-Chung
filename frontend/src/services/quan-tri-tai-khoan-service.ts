@@ -10,7 +10,8 @@ const quanTriTaiKhoanService = {
   update: (id: string, data: CapNhatTaiKhoanRequest) => http.put<boolean>(`${resource}/${id}`, data),
   khoa: (id: string) => http.put<boolean>(`${resource}/${id}/khoa`),
   moKhoa: (id: string) => http.put<boolean>(`${resource}/${id}/mo-khoa`),
-  datLaiMatKhau: (id: string, matKhauMoi: string) => http.put<boolean>(`${resource}/${id}/dat-lai-mat-khau`, { matKhauMoi }),
+  datLaiMatKhau: (id: string, matKhauMoi: string) =>
+    http.put<boolean>(`${resource}/${id}/dat-lai-mat-khau`, { matKhauMoi }),
 }
 
 export default quanTriTaiKhoanService

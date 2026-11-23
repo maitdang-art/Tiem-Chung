@@ -148,7 +148,11 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
-            <Form.Item name="soLuongToiDa" label="Số người tối đa" rules={[{ required: true, message: 'Nhập số lượng' }]}>
+            <Form.Item
+              name="soLuongToiDa"
+              label="Số người tối đa"
+              rules={[{ required: true, message: 'Nhập số lượng' }]}
+            >
               <InputNumber min={1} style={{ width: '100%' }} />
             </Form.Item>
           </Col>
@@ -156,20 +160,33 @@ export function DotTiemFormModal({ open, dot, onClose }: Props) {
         <Form.Item label="Vắc xin trong đợt" required>
           <Form.List
             name="vaccine"
-            rules={[{ validator: async (_, v) => (v?.length ? undefined : Promise.reject(new Error('Chọn ít nhất một vắc xin'))) }]}
+            rules={[
+              {
+                validator: async (_, v) =>
+                  v?.length ? undefined : Promise.reject(new Error('Chọn ít nhất một vắc xin')),
+              },
+            ]}
           >
             {(fields, { add, remove }, { errors }) => (
               <Flex vertical gap={8}>
                 {fields.map(({ key, name }) => (
                   <Flex key={key} gap={8} align="flex-start">
-                    <Form.Item name={[name, 'maVaccine']} rules={[{ required: true, message: 'Chọn vắc xin' }]} style={{ flex: 1, margin: 0 }}>
+                    <Form.Item
+                      name={[name, 'maVaccine']}
+                      rules={[{ required: true, message: 'Chọn vắc xin' }]}
+                      style={{ flex: 1, margin: 0 }}
+                    >
                       <Select
                         placeholder="Vắc xin TCMR"
                         loading={vaccine.isLoading}
                         options={vaccine.data?.map((v) => ({ value: v.maVaccine, label: v.tenVaccine }))}
                       />
                     </Form.Item>
-                    <Form.Item name={[name, 'soLuongCap']} rules={[{ required: true, message: 'Nhập số liều' }]} style={{ margin: 0 }}>
+                    <Form.Item
+                      name={[name, 'soLuongCap']}
+                      rules={[{ required: true, message: 'Nhập số liều' }]}
+                      style={{ margin: 0 }}
+                    >
                       <InputNumber min={1} placeholder="Số liều cấp" style={{ width: 140 }} suffix="liều" />
                     </Form.Item>
                     <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(name)} />

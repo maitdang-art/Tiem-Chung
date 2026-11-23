@@ -14,14 +14,27 @@ export function TimThuCard() {
 
   return (
     <Card title="Thử tìm trong kho tri thức" size="small">
-      <Input.Search placeholder="Ví dụ: sau tiêm bị sốt bao nhiêu độ thì đi viện?" enterButton="Tìm" loading={isFetching}
-        onSearch={(v) => setCauHoi(v.trim())} allowClear />
+      <Input.Search
+        placeholder="Ví dụ: sau tiêm bị sốt bao nhiêu độ thì đi viện?"
+        enterButton="Tìm"
+        loading={isFetching}
+        onSearch={(v) => setCauHoi(v.trim())}
+        allowClear
+      />
       <Flex vertical gap={8} style={{ marginTop: 12 }}>
         {cauHoi && data?.length === 0 && <Empty description="Không có đoạn tài liệu nào liên quan" />}
         {data?.map((d, i) => (
-          <Card key={i} size="small" type="inner"
-            title={<Typography.Text strong>{d.nguon}</Typography.Text>} extra={<Tag>Điểm {d.diem}</Tag>}>
-            <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }} ellipsis={{ rows: 4, expandable: true }}>
+          <Card
+            key={i}
+            size="small"
+            type="inner"
+            title={<Typography.Text strong>{d.nguon}</Typography.Text>}
+            extra={<Tag>Điểm {d.diem}</Tag>}
+          >
+            <Typography.Paragraph
+              style={{ whiteSpace: 'pre-line', margin: 0 }}
+              ellipsis={{ rows: 4, expandable: true }}
+            >
               {d.noiDung}
             </Typography.Paragraph>
           </Card>

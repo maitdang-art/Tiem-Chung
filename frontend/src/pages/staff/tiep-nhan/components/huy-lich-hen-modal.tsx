@@ -14,7 +14,10 @@ export function HuyLichHenModal({ phieu, onClose }: Props) {
   const { huy } = useTiepNhanMutations()
 
   const onFinish = ({ lyDo }: { lyDo: string }) =>
-    huy.mutate({ id: phieu!.maPhieu, lyDo: lyDo.trim() }, { onSuccess: onClose, onError: (e) => applyFormErrors(form, e) })
+    huy.mutate(
+      { id: phieu!.maPhieu, lyDo: lyDo.trim() },
+      { onSuccess: onClose, onError: (e) => applyFormErrors(form, e) },
+    )
 
   return (
     <Modal

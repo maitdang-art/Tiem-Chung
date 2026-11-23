@@ -40,10 +40,14 @@ export function useTiemChungMutations() {
   const invalidateQueries = [TIEM_CHUNG_KEYS.all]
 
   const tiem = useBaseMutation({
-    mutationFn: ({ maChiTiet, data }: { maChiTiet: string; data: TiemMuiRequest }) => tiemChungService.tiem(maChiTiet, data),
+    mutationFn: ({ maChiTiet, data }: { maChiTiet: string; data: TiemMuiRequest }) =>
+      tiemChungService.tiem(maChiTiet, data),
     invalidateQueries,
   })
-  const huyMui = useBaseMutation({ mutationFn: (maChiTiet: string) => tiemChungService.huyMui(maChiTiet), invalidateQueries })
+  const huyMui = useBaseMutation({
+    mutationFn: (maChiTiet: string) => tiemChungService.huyMui(maChiTiet),
+    invalidateQueries,
+  })
   const ketThuc = useBaseMutation({
     mutationFn: ({ maTheoDoi, data }: { maTheoDoi: string; data: KetThucTheoDoiRequest }) =>
       tiemChungService.ketThucTheoDoi(maTheoDoi, data),

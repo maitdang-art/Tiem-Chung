@@ -1,6 +1,12 @@
 import { http } from '@/lib/http'
 import type { PaginationResponse } from '@/types/common'
-import type { LuuVaccineRequest, QuanTriVaccineQuery, VaccineChiTiet, VaccineQuery, VaccineTomTat } from '@/types/vaccine'
+import type {
+  LuuVaccineRequest,
+  QuanTriVaccineQuery,
+  VaccineChiTiet,
+  VaccineQuery,
+  VaccineTomTat,
+} from '@/types/vaccine'
 
 const resource = '/api/vaccine'
 const adminResource = '/api/quan-tri/vaccine'
@@ -16,7 +22,8 @@ const vaccineService = {
   adminGetById: (id: string) => http.get<VaccineChiTiet>(`${adminResource}/${id}`),
   create: (data: LuuVaccineRequest) => http.post<string>(adminResource, data),
   update: (id: string, data: LuuVaccineRequest) => http.put<boolean>(`${adminResource}/${id}`, data),
-  setTrangThai: (id: string, trangThai: boolean) => http.put<boolean>(`${adminResource}/${id}/trang-thai`, { trangThai }),
+  setTrangThai: (id: string, trangThai: boolean) =>
+    http.put<boolean>(`${adminResource}/${id}/trang-thai`, { trangThai }),
   delete: (id: string) => http.del<boolean>(`${adminResource}/${id}`),
   uploadHinhAnh: (id: string, file: File) => {
     const form = new FormData()

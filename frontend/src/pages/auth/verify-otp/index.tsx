@@ -23,7 +23,10 @@ export default function VerifyOtpPage() {
   const guiLai = useBaseMutation({ mutationFn: (email: string) => authService.guiLaiOtp(email) })
 
   return (
-    <AuthCard title="Xác thực tài khoản" description="Nhập mã OTP gồm 6 chữ số đã gửi tới email đăng ký (hiệu lực 5 phút)">
+    <AuthCard
+      title="Xác thực tài khoản"
+      description="Nhập mã OTP gồm 6 chữ số đã gửi tới email đăng ký (hiệu lực 5 phút)"
+    >
       <Form
         form={form}
         layout="vertical"
@@ -31,7 +34,11 @@ export default function VerifyOtpPage() {
         onFinish={(v) => xacThuc.mutate(v)}
         requiredMark={false}
       >
-        <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}>
+        <Form.Item
+          name="email"
+          label="Email"
+          rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}
+        >
           <Input size="large" />
         </Form.Item>
         <Form.Item name="maOtp" label="Mã OTP" rules={[{ required: true, len: 6, message: 'Mã OTP gồm 6 chữ số' }]}>

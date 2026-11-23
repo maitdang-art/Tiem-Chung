@@ -63,7 +63,12 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
           <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => d.isAfter(dayjs())} />
         </Form.Item>
         <Form.Item name="gioiTinh" label="Giới tính">
-          <Radio.Group options={[{ value: 'NAM', label: 'Nam' }, { value: 'NU', label: 'Nữ' }]} />
+          <Radio.Group
+            options={[
+              { value: 'NAM', label: 'Nam' },
+              { value: 'NU', label: 'Nữ' },
+            ]}
+          />
         </Form.Item>
         <Form.Item name="quanHe" label="Quan hệ với chủ tài khoản">
           <Select options={toOptions(QUAN_HE)} />
@@ -86,7 +91,11 @@ export function HoSoFormModal({ open, hoSo, onClose }: Props) {
         <Form.Item name="diaChi" label="Số nhà, tên đường">
           <Input placeholder="Ví dụ: 45 Hà Huy Tập" />
         </Form.Item>
-        <Form.Item name="tienSuBenh" label="Tiền sử bệnh" tooltip="Bệnh nền, sinh non, bệnh tim bẩm sinh… – bác sĩ xem khi khám sàng lọc">
+        <Form.Item
+          name="tienSuBenh"
+          label="Tiền sử bệnh"
+          tooltip="Bệnh nền, sinh non, bệnh tim bẩm sinh… – bác sĩ xem khi khám sàng lọc"
+        >
           <Input.TextArea rows={2} />
         </Form.Item>
         <Form.Item name="diUng" label="Dị ứng">

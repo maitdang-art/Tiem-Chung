@@ -84,10 +84,18 @@ export default function AdminPhieuPage() {
 
   return (
     <>
-      <PageHeader title="Phiếu đăng ký tiêm" description="Theo dõi toàn bộ phiếu của mọi cơ sở, tình trạng thanh toán và hoàn tiền." />
+      <PageHeader
+        title="Phiếu đăng ký tiêm"
+        description="Theo dõi toàn bộ phiếu của mọi cơ sở, tình trạng thanh toán và hoàn tiền."
+      />
       <Card>
         <Flex gap={8} wrap style={{ marginBottom: 16 }}>
-          <Input.Search placeholder="Số đơn, SĐT, tên người tiêm" allowClear style={{ width: 260 }} onSearch={(filter) => loc({ filter })} />
+          <Input.Search
+            placeholder="Số đơn, SĐT, tên người tiêm"
+            allowClear
+            style={{ width: 260 }}
+            onSearch={(filter) => loc({ filter })}
+          />
           <Select
             placeholder="Cơ sở"
             allowClear
@@ -95,8 +103,20 @@ export default function AdminPhieuPage() {
             options={coSo.data?.map((c) => ({ value: c.maCoSo, label: c.tenCoSo }))}
             onChange={(maCoSo) => loc({ maCoSo })}
           />
-          <Select placeholder="Loại" allowClear style={{ width: 130 }} options={toOptions(LOAI_PHIEU)} onChange={(loaiPhieu) => loc({ loaiPhieu })} />
-          <Select placeholder="Trạng thái" allowClear style={{ width: 160 }} options={toOptions(TRANG_THAI_PHIEU)} onChange={(trangThai) => loc({ trangThai })} />
+          <Select
+            placeholder="Loại"
+            allowClear
+            style={{ width: 130 }}
+            options={toOptions(LOAI_PHIEU)}
+            onChange={(loaiPhieu) => loc({ loaiPhieu })}
+          />
+          <Select
+            placeholder="Trạng thái"
+            allowClear
+            style={{ width: 160 }}
+            options={toOptions(TRANG_THAI_PHIEU)}
+            onChange={(trangThai) => loc({ trangThai })}
+          />
           <Select
             placeholder="Thanh toán"
             allowClear
@@ -104,7 +124,11 @@ export default function AdminPhieuPage() {
             options={toOptions(TRANG_THAI_THANH_TOAN_PHIEU)}
             onChange={(trangThaiThanhToan) => loc({ trangThaiThanhToan })}
           />
-          <DatePicker.RangePicker format="DD/MM/YYYY" placeholder={['Hẹn từ ngày', 'đến ngày']} onChange={doiKhoangNgay} />
+          <DatePicker.RangePicker
+            format="DD/MM/YYYY"
+            placeholder={['Hẹn từ ngày', 'đến ngày']}
+            onChange={doiKhoangNgay}
+          />
         </Flex>
         <Table
           rowKey="maPhieu"

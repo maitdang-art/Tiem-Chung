@@ -1,5 +1,11 @@
 import { http } from '@/lib/http'
-import type { CapNhatLienHeMoiTiemRequest, DotMoiTiem, KetQuaMoiTiem, LienHeMoiTiem, XemTruocMoiTiem } from '@/types/tcmr'
+import type {
+  CapNhatLienHeMoiTiemRequest,
+  DotMoiTiem,
+  KetQuaMoiTiem,
+  LienHeMoiTiem,
+  XemTruocMoiTiem,
+} from '@/types/tcmr'
 
 const resource = '/api/moi-tiem'
 

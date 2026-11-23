@@ -187,7 +187,13 @@ function ChonNguoiTiem({ onChon }: { onChon: (n: NguoiTiem) => void }) {
     }
     taoHoSo.mutate(data, {
       onSuccess: (res) =>
-        onChon({ maHoSo: res.data.maHoSo, hoTen: res.data.hoTen, ngaySinh: res.data.ngaySinh, gioiTinh: res.data.gioiTinh, coTaiKhoan: false }),
+        onChon({
+          maHoSo: res.data.maHoSo,
+          hoTen: res.data.hoTen,
+          ngaySinh: res.data.ngaySinh,
+          gioiTinh: res.data.gioiTinh,
+          coTaiKhoan: false,
+        }),
       onError: (e) => applyFormErrors(form, e),
     })
   }
@@ -215,12 +221,20 @@ function ChonNguoiTiem({ onChon }: { onChon: (n: NguoiTiem) => void }) {
                 rowKey="maHoSo"
                 size="small"
                 columns={traCuuColumns((h) =>
-                  onChon({ maHoSo: h.maHoSo, hoTen: h.hoTen, ngaySinh: h.ngaySinh, gioiTinh: h.gioiTinh, coTaiKhoan: h.coTaiKhoan }),
+                  onChon({
+                    maHoSo: h.maHoSo,
+                    hoTen: h.hoTen,
+                    ngaySinh: h.ngaySinh,
+                    gioiTinh: h.gioiTinh,
+                    coTaiKhoan: h.coTaiKhoan,
+                  }),
                 )}
                 dataSource={tuKhoa ? data?.data : []}
                 loading={isFetching}
                 pagination={false}
-                locale={{ emptyText: tuKhoa ? 'Không tìm thấy hồ sơ – chuyển sang "Tạo hồ sơ mới"' : 'Nhập từ khóa để tìm' }}
+                locale={{
+                  emptyText: tuKhoa ? 'Không tìm thấy hồ sơ – chuyển sang "Tạo hồ sơ mới"' : 'Nhập từ khóa để tìm',
+                }}
               />
             </>
           ),
@@ -236,18 +250,31 @@ function ChonNguoiTiem({ onChon }: { onChon: (n: NguoiTiem) => void }) {
             <Form form={form} layout="vertical" onFinish={onTaoHoSo} initialValues={{ gioiTinh: 'NAM' }}>
               <Row gutter={16}>
                 <Col xs={24} md={12}>
-                  <Form.Item name="hoTen" label="Họ tên người tiêm" rules={[{ required: true, whitespace: true, message: 'Nhập họ tên' }]}>
+                  <Form.Item
+                    name="hoTen"
+                    label="Họ tên người tiêm"
+                    rules={[{ required: true, whitespace: true, message: 'Nhập họ tên' }]}
+                  >
                     <Input maxLength={100} />
                   </Form.Item>
                 </Col>
                 <Col xs={12} md={6}>
                   <Form.Item name="ngaySinh" label="Ngày sinh" rules={[{ required: true, message: 'Chọn ngày sinh' }]}>
-                    <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => d.isAfter(dayjs())} />
+                    <DatePicker
+                      format="DD/MM/YYYY"
+                      style={{ width: '100%' }}
+                      disabledDate={(d) => d.isAfter(dayjs())}
+                    />
                   </Form.Item>
                 </Col>
                 <Col xs={12} md={6}>
                   <Form.Item name="gioiTinh" label="Giới tính">
-                    <Radio.Group options={[{ value: 'NAM', label: 'Nam' }, { value: 'NU', label: 'Nữ' }]} />
+                    <Radio.Group
+                      options={[
+                        { value: 'NAM', label: 'Nam' },
+                        { value: 'NU', label: 'Nữ' },
+                      ]}
+                    />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
@@ -384,7 +411,8 @@ function ChonVaccine({ nguoiTiem, onQuayLai, onXong }: ChonVaccineProps) {
           }))}
         />
         <Typography.Text type="secondary" style={{ display: 'block', marginTop: 4 }}>
-          Không đăng ký chung vaccine tiêm chủng mở rộng (miễn phí, theo đợt đang diễn ra hôm nay) với vaccine dịch vụ trong một phiếu.
+          Không đăng ký chung vaccine tiêm chủng mở rộng (miễn phí, theo đợt đang diễn ra hôm nay) với vaccine dịch vụ
+          trong một phiếu.
         </Typography.Text>
       </div>
       {loaiDaChon && (
@@ -413,11 +441,21 @@ function ChonVaccine({ nguoiTiem, onQuayLai, onXong }: ChonVaccineProps) {
         </div>
       )}
       {loaiDaChon === 'TCMR' && (
-        <Alert type="info" showIcon title="Phiếu tiêm chủng mở rộng được gắn vào đợt tiêm đang diễn ra hôm nay tại cơ sở." />
+        <Alert
+          type="info"
+          showIcon
+          title="Phiếu tiêm chủng mở rộng được gắn vào đợt tiêm đang diễn ra hôm nay tại cơ sở."
+        />
       )}
       <Flex justify="space-between">
         <Button onClick={onQuayLai}>Quay lại</Button>
-        <Button type="primary" icon={<CheckCircleOutlined />} disabled={!dsMaVaccine.length} loading={dangKy.isPending} onClick={submit}>
+        <Button
+          type="primary"
+          icon={<CheckCircleOutlined />}
+          disabled={!dsMaVaccine.length}
+          loading={dangKy.isPending}
+          onClick={submit}
+        >
           Đăng ký & chuyển chờ khám
         </Button>
       </Flex>

@@ -26,7 +26,11 @@ export function DatLichThanhCong({ ketQua }: { ketQua: DatLichResponse }) {
         >
           Thanh toán online ngay
         </Button>,
-        <Button key="tai-quay" icon={<ShopOutlined />} onClick={() => navigate(toPath(PATHS.PHIEU_CHI_TIET, { id: ketQua.maPhieu }))}>
+        <Button
+          key="tai-quay"
+          icon={<ShopOutlined />}
+          onClick={() => navigate(toPath(PATHS.PHIEU_CHI_TIET, { id: ketQua.maPhieu }))}
+        >
           Thanh toán tại quầy
         </Button>,
       ]}

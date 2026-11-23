@@ -39,8 +39,17 @@ export function BaoHuyModal({ lo, onClose }: Props) {
         <Form.Item name="soLieu" label="Số liều hủy" rules={[{ required: true, message: 'Nhập số liều hủy' }]}>
           <InputNumber min={1} max={lo?.soLuongTon || 1} precision={0} suffix="liều" style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item name="lyDo" label="Lý do hủy" rules={[{ required: true, whitespace: true, message: 'Nhập lý do hủy' }]}>
-          <Input.TextArea rows={3} maxLength={300} showCount placeholder="Vỡ lọ, hỏng dây chuyền lạnh, lọ đa liều quá thời gian sau khi mở…" />
+        <Form.Item
+          name="lyDo"
+          label="Lý do hủy"
+          rules={[{ required: true, whitespace: true, message: 'Nhập lý do hủy' }]}
+        >
+          <Input.TextArea
+            rows={3}
+            maxLength={300}
+            showCount
+            placeholder="Vỡ lọ, hỏng dây chuyền lạnh, lọ đa liều quá thời gian sau khi mở…"
+          />
         </Form.Item>
       </Form>
     </Modal>

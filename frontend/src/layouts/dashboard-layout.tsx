@@ -27,20 +27,38 @@ export function DashboardLayout() {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Sider theme="light" collapsible collapsed={collapsed} onCollapse={setCollapsed} width={230}
+      <Layout.Sider
+        theme="light"
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        width={230}
         // Menu đứng yên khi cuộn nội dung; menu dài thì cuộn riêng
-        style={{ borderRight: '1px solid #f0f0f0', position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}>
+        style={{ borderRight: '1px solid #f0f0f0', position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}
+      >
         <Link to={PATHS.HOME}>
           <Flex align="center" justify="center" gap={8} style={{ height: 64 }}>
             <LogoMark size={30} />
             {!collapsed && <Typography.Text strong>Tiêm chủng Đà Nẵng</Typography.Text>}
           </Flex>
         </Link>
-        <Menu mode="inline" items={items} selectedKeys={selected ? [selected] : []} onClick={({ key }) => navigate(key)} />
+        <Menu
+          mode="inline"
+          items={items}
+          selectedKeys={selected ? [selected] : []}
+          onClick={({ key }) => navigate(key)}
+        />
       </Layout.Sider>
       <Layout>
         <Layout.Header
-          style={{ background: '#fff', borderBottom: '1px solid #f0f0f0', paddingInline: 24, position: 'sticky', top: 0, zIndex: 10 }}
+          style={{
+            background: '#fff',
+            borderBottom: '1px solid #f0f0f0',
+            paddingInline: 24,
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+          }}
         >
           <Flex justify="flex-end" align="center" gap={8} style={{ height: '100%' }}>
             <NotificationBell />

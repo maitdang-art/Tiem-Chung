@@ -47,9 +47,19 @@ export default function AdminTaiKhoanPage() {
     { title: 'Họ tên', dataIndex: 'hoTen' },
     { title: 'Số điện thoại', dataIndex: 'soDienThoai', width: 130 },
     { title: 'Email', dataIndex: 'email', responsive: ['lg'] },
-    { title: 'Vai trò', dataIndex: 'vaiTro', width: 170, render: (v: string) => <StatusTag map={VAI_TRO_TAG} value={v} /> },
+    {
+      title: 'Vai trò',
+      dataIndex: 'vaiTro',
+      width: 170,
+      render: (v: string) => <StatusTag map={VAI_TRO_TAG} value={v} />,
+    },
     { title: 'Cơ sở', dataIndex: 'tenCoSo', responsive: ['xl'] },
-    { title: 'Trạng thái', dataIndex: 'trangThai', width: 140, render: (v: string) => <StatusTag map={TRANG_THAI_TAI_KHOAN} value={v} /> },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'trangThai',
+      width: 140,
+      render: (v: string) => <StatusTag map={TRANG_THAI_TAI_KHOAN} value={v} />,
+    },
     { title: 'Ngày tạo', dataIndex: 'ngayTao', width: 110, render: formatNgay, responsive: ['md'] },
     {
       title: '',
@@ -98,7 +108,13 @@ export default function AdminTaiKhoanPage() {
           onSearch={(v) => loc({ filter: v.trim() })}
           style={{ width: 260 }}
         />
-        <Select allowClear placeholder="Vai trò" options={toOptions(VAI_TRO_TAG)} onChange={(v) => loc({ vaiTro: v })} style={{ width: 190 }} />
+        <Select
+          allowClear
+          placeholder="Vai trò"
+          options={toOptions(VAI_TRO_TAG)}
+          onChange={(v) => loc({ vaiTro: v })}
+          style={{ width: 190 }}
+        />
         <Select
           allowClear
           placeholder="Trạng thái"

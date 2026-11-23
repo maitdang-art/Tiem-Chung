@@ -45,7 +45,13 @@ export function KhungHoTro({ id }: { id: string | null }) {
 
   return (
     <Flex vertical style={{ height: '100%' }}>
-      <Flex justify="space-between" align="center" gap={8} wrap style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}>
+      <Flex
+        justify="space-between"
+        align="center"
+        gap={8}
+        wrap
+        style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}
+      >
         <div>
           <Typography.Text strong>{c.tenNguoiDung ?? 'Người dân'}</Typography.Text>{' '}
           <StatusTag map={TRANG_THAI_CHAT} value={c.trangThai} />
@@ -57,20 +63,35 @@ export function KhungHoTro({ id }: { id: string | null }) {
         </div>
         <Flex gap={8}>
           {c.trangThai === TRANG_THAI_CUOC.CHO_NHAN_VIEN && (
-            <Button type="primary" icon={<CheckOutlined />} loading={tiepNhan.isPending} onClick={() => tiepNhan.mutate(id)}>
+            <Button
+              type="primary"
+              icon={<CheckOutlined />}
+              loading={tiepNhan.isPending}
+              onClick={() => tiepNhan.mutate(id)}
+            >
               Tiếp nhận
             </Button>
           )}
           {c.trangThai !== TRANG_THAI_CUOC.DA_DONG && (
-            <Button danger icon={<CloseCircleOutlined />} onClick={xacNhanDong}
-              disabled={c.trangThai === TRANG_THAI_CUOC.DANG_HO_TRO && !laCuaToi && user?.vaiTro !== VAI_TRO.QUAN_TRI_VIEN}>
+            <Button
+              danger
+              icon={<CloseCircleOutlined />}
+              onClick={xacNhanDong}
+              disabled={
+                c.trangThai === TRANG_THAI_CUOC.DANG_HO_TRO && !laCuaToi && user?.vaiTro !== VAI_TRO.QUAN_TRI_VIEN
+              }
+            >
               Đóng
             </Button>
           )}
         </Flex>
       </Flex>
 
-      <DanhSachTinNhan tinNhan={chiTiet.data?.tinNhan ?? []} benPhai={LOAI_NGUOI_GUI.NHAN_VIEN} style={{ flex: 1, minHeight: 0 }} />
+      <DanhSachTinNhan
+        tinNhan={chiTiet.data?.tinNhan ?? []}
+        benPhai={LOAI_NGUOI_GUI.NHAN_VIEN}
+        style={{ flex: 1, minHeight: 0 }}
+      />
 
       <div style={{ padding: 12, borderTop: '1px solid #f0f0f0' }}>
         {c.trangThai === TRANG_THAI_CUOC.DANG_HO_TRO && laCuaToi ? (
@@ -87,7 +108,13 @@ export function KhungHoTro({ id }: { id: string | null }) {
               autoSize={{ minRows: 1, maxRows: 5 }}
               maxLength={DO_DAI_TIN_NHAN_TOI_DA}
             />
-            <Button type="primary" icon={<SendOutlined />} loading={gui.isPending} onClick={guiTin} disabled={!noiDung.trim()}>
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              loading={gui.isPending}
+              onClick={guiTin}
+              disabled={!noiDung.trim()}
+            >
               Gửi
             </Button>
           </Flex>

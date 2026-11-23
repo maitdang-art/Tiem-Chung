@@ -1,4 +1,18 @@
-import { Alert, Button, Card, Checkbox, Col, Flex, Form, Input, InputNumber, Radio, Row, Select, Typography } from 'antd'
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  Radio,
+  Row,
+  Select,
+  Typography,
+} from 'antd'
 import { KET_LUAN_KHAM, toOptions } from '@/constants/status'
 import { NHIET_DO_SOT, QUYET_DINH_KHAM } from '@/constants/tai-co-so'
 import { useKhamMutation } from '@/pages/staff/kham-sang-loc/hooks/use-kham-sang-loc'
@@ -55,7 +69,13 @@ export function KhamForm({ data, onDone }: Props) {
   }
 
   return (
-    <Form form={form} layout="vertical" initialValues={initialValues} onValuesChange={onValuesChange} onFinish={onFinish}>
+    <Form
+      form={form}
+      layout="vertical"
+      initialValues={initialValues}
+      onValuesChange={onValuesChange}
+      onFinish={onFinish}
+    >
       <Row gutter={12}>
         <Col xs={12} md={6}>
           <Form.Item name="nhietDo" label="Nhiệt độ (°C)" rules={[{ required: true, message: 'Nhập nhiệt độ' }]}>
@@ -68,7 +88,11 @@ export function KhamForm({ data, onDone }: Props) {
           </Form.Item>
         </Col>
         <Col xs={12} md={6}>
-          <Form.Item name="huyetAp" label="Huyết áp" rules={[{ pattern: /^\d{2,3}\/\d{2,3}$/, message: 'Dạng 120/80' }]}>
+          <Form.Item
+            name="huyetAp"
+            label="Huyết áp"
+            rules={[{ pattern: /^\d{2,3}\/\d{2,3}$/, message: 'Dạng 120/80' }]}
+          >
             <Input placeholder="120/80" />
           </Form.Item>
         </Col>
@@ -90,11 +114,18 @@ export function KhamForm({ data, onDone }: Props) {
                   type={kt.ketQua.duocTiem ? 'success' : 'warning'}
                   showIcon
                   style={{ marginBottom: 8 }}
-                  title={kt.ketQua.duocTiem ? `Rule Engine: đủ điều kiện tiêm mũi ${kt.ketQua.muiThu}` : 'Rule Engine: chưa đủ điều kiện'}
+                  title={
+                    kt.ketQua.duocTiem
+                      ? `Rule Engine: đủ điều kiện tiêm mũi ${kt.ketQua.muiThu}`
+                      : 'Rule Engine: chưa đủ điều kiện'
+                  }
                   description={
                     kt.ketQua.duocTiem
                       ? undefined
-                      : [...kt.ketQua.lyDo, kt.ketQua.ngaySomNhat ? `Sớm nhất: ${formatNgay(kt.ketQua.ngaySomNhat)}.` : '']
+                      : [
+                          ...kt.ketQua.lyDo,
+                          kt.ketQua.ngaySomNhat ? `Sớm nhất: ${formatNgay(kt.ketQua.ngaySomNhat)}.` : '',
+                        ]
                           .filter(Boolean)
                           .join(' ')
                   }

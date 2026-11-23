@@ -22,10 +22,19 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard title="Quên mật khẩu">
-      <Steps size="small" current={email ? 1 : 0} items={[{ title: 'Nhập email' }, { title: 'Đặt mật khẩu mới' }]} style={{ marginBottom: 24 }} />
+      <Steps
+        size="small"
+        current={email ? 1 : 0}
+        items={[{ title: 'Nhập email' }, { title: 'Đặt mật khẩu mới' }]}
+        style={{ marginBottom: 24 }}
+      />
       {!email ? (
         <Form layout="vertical" onFinish={(v: { email: string }) => guiOtp.mutate(v.email)} requiredMark={false}>
-          <Form.Item name="email" label="Email đã đăng ký" rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}>
+          <Form.Item
+            name="email"
+            label="Email đã đăng ký"
+            rules={[{ required: true, type: 'email', message: 'Email không hợp lệ' }]}
+          >
             <Input size="large" />
           </Form.Item>
           <Button type="primary" htmlType="submit" block size="large" loading={guiOtp.isPending}>
@@ -33,11 +42,19 @@ export default function ForgotPasswordPage() {
           </Button>
         </Form>
       ) : (
-        <Form layout="vertical" onFinish={(v: Omit<DatLaiMatKhauRequest, 'email'>) => datLai.mutate({ ...v, email })} requiredMark={false}>
+        <Form
+          layout="vertical"
+          onFinish={(v: Omit<DatLaiMatKhauRequest, 'email'>) => datLai.mutate({ ...v, email })}
+          requiredMark={false}
+        >
           <Form.Item name="maOtp" label="Mã OTP" rules={[{ required: true, len: 6, message: 'Mã OTP gồm 6 chữ số' }]}>
             <Input.OTP length={6} size="large" />
           </Form.Item>
-          <Form.Item name="matKhauMoi" label="Mật khẩu mới" rules={[{ required: true, min: 6, message: 'Tối thiểu 6 ký tự' }]}>
+          <Form.Item
+            name="matKhauMoi"
+            label="Mật khẩu mới"
+            rules={[{ required: true, min: 6, message: 'Tối thiểu 6 ký tự' }]}
+          >
             <Input.Password size="large" />
           </Form.Item>
           <Button type="primary" htmlType="submit" block size="large" loading={datLai.isPending}>

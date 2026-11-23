@@ -67,7 +67,10 @@ export default function DatLichPage() {
 
   return (
     <>
-      <PageHeader title="Đặt lịch tiêm" description="Chọn vaccine, cơ sở và khung giờ còn chỗ, sau đó xác nhận để tạo phiếu đăng ký." />
+      <PageHeader
+        title="Đặt lịch tiêm"
+        description="Chọn vaccine, cơ sở và khung giờ còn chỗ, sau đó xác nhận để tạo phiếu đăng ký."
+      />
       <Card>
         <Steps
           current={buoc}
@@ -113,7 +116,9 @@ export default function DatLichPage() {
               void queryClient.invalidateQueries({ queryKey: DAT_LICH_KEYS.all })
               setBuoc(1)
             }}
-            onXacNhan={() => datLich.mutate({ maHoSo: hoSo.maHoSo, dsMaVaccine: daChon, maKhungGio: lich.khungGio.maKhungGio })}
+            onXacNhan={() =>
+              datLich.mutate({ maHoSo: hoSo.maHoSo, dsMaVaccine: daChon, maKhungGio: lich.khungGio.maKhungGio })
+            }
           />
         )}
       </Card>

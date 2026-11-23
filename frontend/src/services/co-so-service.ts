@@ -11,7 +11,8 @@ const coSoService = {
   adminGetAll: () => http.get<CoSo[]>(adminResource),
   create: (data: LuuCoSoRequest) => http.post<string>(adminResource, data),
   update: (id: string, data: LuuCoSoRequest) => http.put<boolean>(`${adminResource}/${id}`, data),
-  setTrangThai: (id: string, trangThai: boolean) => http.put<boolean>(`${adminResource}/${id}/trang-thai`, { trangThai }),
+  setTrangThai: (id: string, trangThai: boolean) =>
+    http.put<boolean>(`${adminResource}/${id}/trang-thai`, { trangThai }),
   delete: (id: string) => http.del<boolean>(`${adminResource}/${id}`),
 }
 

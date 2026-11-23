@@ -15,9 +15,19 @@ const columns: TableColumnsType<MuiTiemDeXuat> = [
     ),
   },
   { title: 'Mũi', dataIndex: 'muiThu', width: 70, align: 'center' },
-  { title: 'Độ tuổi', dataIndex: 'doTuoiThang', width: 110, render: (v: number | null) => (v == null ? '' : formatTuoi(v)) },
+  {
+    title: 'Độ tuổi',
+    dataIndex: 'doTuoiThang',
+    width: 110,
+    render: (v: number | null) => (v == null ? '' : formatTuoi(v)),
+  },
   { title: 'Ngày dự kiến', dataIndex: 'ngayDuKien', width: 130, render: formatNgay },
-  { title: 'Trạng thái', dataIndex: 'trangThai', width: 140, render: (v: string) => <StatusTag map={TRANG_THAI_MUI_DE_XUAT} value={v} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'trangThai',
+    width: 140,
+    render: (v: string) => <StatusTag map={TRANG_THAI_MUI_DE_XUAT} value={v} />,
+  },
   { title: 'Ghi chú', dataIndex: 'ghiChu', responsive: ['lg'] },
 ]
 

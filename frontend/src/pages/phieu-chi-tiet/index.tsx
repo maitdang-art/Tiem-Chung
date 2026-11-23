@@ -26,12 +26,22 @@ const chiTietColumns: TableColumnsType<ChiTietPhieu> = [
   { title: 'Vaccine', dataIndex: 'tenVaccine' },
   { title: 'Mũi', dataIndex: 'muiThu', width: 70, align: 'center' },
   { title: 'Đơn giá', dataIndex: 'donGia', width: 130, align: 'right', render: formatTien },
-  { title: 'Trạng thái', dataIndex: 'trangThai', width: 150, render: (v: string) => <StatusTag map={TRANG_THAI_CHI_TIET} value={v} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'trangThai',
+    width: 150,
+    render: (v: string) => <StatusTag map={TRANG_THAI_CHI_TIET} value={v} />,
+  },
 ]
 
 const thanhToanColumns: TableColumnsType<ThanhToanPhieu> = [
   { title: 'Thời gian', dataIndex: 'ngayThanhToan', width: 160, render: formatNgayGio },
-  { title: 'Phương thức', dataIndex: 'phuongThuc', width: 130, render: (v: string) => <StatusTag map={PHUONG_THUC_THANH_TOAN} value={v} /> },
+  {
+    title: 'Phương thức',
+    dataIndex: 'phuongThuc',
+    width: 130,
+    render: (v: string) => <StatusTag map={PHUONG_THUC_THANH_TOAN} value={v} />,
+  },
   { title: 'Mã giao dịch', dataIndex: 'maGiaoDich', render: (v: string | null) => v ?? '—' },
   { title: 'Số tiền', dataIndex: 'soTien', width: 130, align: 'right', render: formatTien },
   {
@@ -84,7 +94,12 @@ export default function PhieuChiTietPage() {
               </Button>
             )}
             {p.duocThanhToan && (
-              <Button type="primary" icon={<CreditCardOutlined />} loading={thanhToan.isPending} onClick={() => thanhToan.mutate(p.maPhieu)}>
+              <Button
+                type="primary"
+                icon={<CreditCardOutlined />}
+                loading={thanhToan.isPending}
+                onClick={() => thanhToan.mutate(p.maPhieu)}
+              >
                 Thanh toán online
               </Button>
             )}
@@ -93,7 +108,11 @@ export default function PhieuChiTietPage() {
       />
       <Flex vertical gap={16}>
         {p.duocThanhToan && (
-          <Alert type="info" showIcon title="Bạn có thể thanh toán online ngay hoặc thanh toán tại quầy khi đến tiêm." />
+          <Alert
+            type="info"
+            showIcon
+            title="Bạn có thể thanh toán online ngay hoặc thanh toán tại quầy khi đến tiêm."
+          />
         )}
         {p.trangThai === 'DA_DAT_LICH' && (
           <Alert
@@ -106,21 +125,22 @@ export default function PhieuChiTietPage() {
           />
         )}
         {p.trangThai === 'QUA_HAN' && (
-          <Alert type="error" showIcon title="Phiếu đã quá hạn do không đến tiêm theo lịch hẹn. Vui lòng đặt lịch mới nếu vẫn có nhu cầu." />
-        )}
-        {p.lyDo && (
           <Alert
-            type="warning"
+            type="error"
             showIcon
-            title={`Lý do: ${p.lyDo}`}
+            title="Phiếu đã quá hạn do không đến tiêm theo lịch hẹn. Vui lòng đặt lịch mới nếu vẫn có nhu cầu."
           />
         )}
+        {p.lyDo && <Alert type="warning" showIcon title={`Lý do: ${p.lyDo}`} />}
         <Card title="Thông tin lịch hẹn">
           <Descriptions
             column={{ xs: 1, md: 2 }}
             items={[
               { label: 'Người tiêm', children: `${p.nguoiTiem.hoTen} (sinh ${formatNgay(p.nguoiTiem.ngaySinh)})` },
-              { label: 'Loại', children: laTcmr ? <Tag color="green">Tiêm chủng mở rộng</Tag> : <Tag color="blue">Dịch vụ</Tag> },
+              {
+                label: 'Loại',
+                children: laTcmr ? <Tag color="green">Tiêm chủng mở rộng</Tag> : <Tag color="blue">Dịch vụ</Tag>,
+              },
               { label: 'Lịch hẹn', children: formatLichHen(p.lichHen) },
               ...(laTcmr ? [{ label: 'Đợt tiêm', children: p.lichHen.tenDot }] : []),
               { label: 'Cơ sở', children: p.coSo.tenCoSo },
@@ -131,7 +151,13 @@ export default function PhieuChiTietPage() {
           />
         </Card>
         <Card title="Các mũi tiêm">
-          <Table rowKey="maChiTiet" columns={chiTietColumns} dataSource={p.dsChiTiet} pagination={false} size="middle" />
+          <Table
+            rowKey="maChiTiet"
+            columns={chiTietColumns}
+            dataSource={p.dsChiTiet}
+            pagination={false}
+            size="middle"
+          />
         </Card>
         {p.khamSangLoc && (
           <Card title="Kết quả khám sàng lọc">
@@ -151,7 +177,13 @@ export default function PhieuChiTietPage() {
         )}
         {p.dsThanhToan.length > 0 && (
           <Card title="Thanh toán">
-            <Table rowKey="maThanhToan" columns={thanhToanColumns} dataSource={p.dsThanhToan} pagination={false} size="middle" />
+            <Table
+              rowKey="maThanhToan"
+              columns={thanhToanColumns}
+              dataSource={p.dsThanhToan}
+              pagination={false}
+              size="middle"
+            />
           </Card>
         )}
       </Flex>

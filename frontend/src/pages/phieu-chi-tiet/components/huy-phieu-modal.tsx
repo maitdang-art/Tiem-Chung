@@ -41,7 +41,11 @@ export function HuyPhieuModal({ open, maPhieu, daThanhToan, onClose }: Props) {
           Chỗ của bạn trong khung giờ sẽ được trả lại.
           {daThanhToan && ' Khoản đã thanh toán online sẽ được ghi nhận hoàn tiền.'}
         </p>
-        <Form.Item name="lyDo" label="Lý do hủy" rules={[{ required: true, whitespace: true, message: 'Nhập lý do hủy' }]}>
+        <Form.Item
+          name="lyDo"
+          label="Lý do hủy"
+          rules={[{ required: true, whitespace: true, message: 'Nhập lý do hủy' }]}
+        >
           <Input.TextArea rows={3} maxLength={500} showCount />
         </Form.Item>
       </Form>

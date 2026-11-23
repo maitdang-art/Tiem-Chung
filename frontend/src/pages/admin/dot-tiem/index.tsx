@@ -1,5 +1,18 @@
 import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, SendOutlined, TeamOutlined } from '@ant-design/icons'
-import { App, Button, Card, Dropdown, Flex, Input, Progress, Select, Table, Typography, type MenuProps, type TableColumnsType } from 'antd'
+import {
+  App,
+  Button,
+  Card,
+  Dropdown,
+  Flex,
+  Input,
+  Progress,
+  Select,
+  Table,
+  Typography,
+  type MenuProps,
+  type TableColumnsType,
+} from 'antd'
 import { useState } from 'react'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -90,7 +103,12 @@ export default function AdminDotTiemPage() {
         </>
       ),
     },
-    { title: 'Độ tuổi', width: 140, responsive: ['lg'], render: (_, d) => formatDoTuoi(d.doTuoiTuThang, d.doTuoiDenThang) },
+    {
+      title: 'Độ tuổi',
+      width: 140,
+      responsive: ['lg'],
+      render: (_, d) => formatDoTuoi(d.doTuoiTuThang, d.doTuoiDenThang),
+    },
     {
       title: 'Vắc xin',
       dataIndex: 'vaccine',

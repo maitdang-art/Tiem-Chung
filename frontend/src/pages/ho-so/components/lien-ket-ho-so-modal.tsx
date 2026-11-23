@@ -73,7 +73,11 @@ export function LienKetHoSoModal({ open, onClose }: Props) {
         >
           <Input maxLength={12} style={{ textTransform: 'uppercase' }} />
         </Form.Item>
-        <Form.Item name="ngaySinh" label="Ngày sinh của người tiêm" rules={[{ required: true, message: 'Chọn ngày sinh' }]}>
+        <Form.Item
+          name="ngaySinh"
+          label="Ngày sinh của người tiêm"
+          rules={[{ required: true, message: 'Chọn ngày sinh' }]}
+        >
           <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => d.isAfter(dayjs())} />
         </Form.Item>
         <Form.Item name="quanHe" label="Quan hệ với chủ tài khoản" rules={[{ required: true }]}>

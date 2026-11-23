@@ -34,7 +34,10 @@ export function useDangKyDot(id: string | null, query: DangKyDotQuery) {
 export function useDotTiemMutations() {
   const invalidateQueries = [DOT_TIEM_ADMIN_KEYS.all]
 
-  const create = useBaseMutation({ mutationFn: (data: LuuDotTiemRequest) => dotTiemService.create(data), invalidateQueries })
+  const create = useBaseMutation({
+    mutationFn: (data: LuuDotTiemRequest) => dotTiemService.create(data),
+    invalidateQueries,
+  })
   const update = useBaseMutation({
     mutationFn: ({ id, data }: { id: string; data: LuuDotTiemRequest }) => dotTiemService.update(id, data),
     invalidateQueries,

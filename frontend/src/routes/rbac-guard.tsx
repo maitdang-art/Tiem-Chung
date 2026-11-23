@@ -18,6 +18,12 @@ export function RbacGuard({ roles, children }: Props) {
 
   if (!user) return <Navigate to={PATHS.DANG_NHAP} replace state={{ from: location.pathname + location.search }} />
   if (roles && !roles.includes(user.vaiTro))
-    return <Result status="403" title="Không có quyền truy cập" subTitle="Tài khoản của bạn không được dùng chức năng này." />
+    return (
+      <Result
+        status="403"
+        title="Không có quyền truy cập"
+        subTitle="Tài khoản của bạn không được dùng chức năng này."
+      />
+    )
   return <>{children}</>
 }

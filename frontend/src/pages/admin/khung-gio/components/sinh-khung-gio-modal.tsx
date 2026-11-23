@@ -68,9 +68,17 @@ export function SinhKhungGioModal({ open, maCoSo, onClose }: Props) {
     >
       <Form form={form} layout="vertical" onFinish={onFinish} initialValues={MAC_DINH}>
         <Form.Item name="khoangNgay" label="Khoảng ngày" rules={[{ required: true, message: 'Chọn khoảng ngày' }]}>
-          <DatePicker.RangePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => d.isBefore(dayjs(), 'day')} />
+          <DatePicker.RangePicker
+            format="DD/MM/YYYY"
+            style={{ width: '100%' }}
+            disabledDate={(d) => d.isBefore(dayjs(), 'day')}
+          />
         </Form.Item>
-        <Form.Item name="dsThu" label="Các ngày trong tuần" rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một ngày' }]}>
+        <Form.Item
+          name="dsThu"
+          label="Các ngày trong tuần"
+          rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một ngày' }]}
+        >
           <Checkbox.Group options={THU_TRONG_TUAN} />
         </Form.Item>
         <Form.Item

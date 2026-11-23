@@ -43,5 +43,15 @@ export function LichTcmrTable({ data = [], loading, extraColumn }: Props) {
     ...(extraColumn ? [extraColumn] : []),
   ]
 
-  return <Table rowKey="maLichCt" columns={columns} dataSource={data} loading={loading} pagination={false} size="middle" bordered />
+  return (
+    <Table
+      rowKey="maLichCt"
+      columns={columns}
+      dataSource={data}
+      loading={loading}
+      pagination={false}
+      size="middle"
+      bordered
+    />
+  )
 }

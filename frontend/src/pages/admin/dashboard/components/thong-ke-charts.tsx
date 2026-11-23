@@ -33,7 +33,10 @@ export function MuiTheoNgayChart({ data }: { data: ThongKe['muiTiemTheoNgay'] })
         <CartesianGrid stroke={LUOI} vertical={false} />
         <XAxis dataKey="ngay" tickFormatter={(v: string) => dayjs(v).format('DD/MM')} tick={truc} minTickGap={24} />
         <YAxis allowDecimals={false} tick={truc} axisLine={false} tickLine={false} />
-        <Tooltip labelFormatter={(v) => dayjs(String(v)).format('DD/MM/YYYY')} formatter={(v) => [`${v} mũi`, 'Số mũi']} />
+        <Tooltip
+          labelFormatter={(v) => dayjs(String(v)).format('DD/MM/YYYY')}
+          formatter={(v) => [`${v} mũi`, 'Số mũi']}
+        />
         <Line type="monotone" dataKey="soMui" stroke={MAU.mot} strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
       </LineChart>
     </ResponsiveContainer>
@@ -61,7 +64,17 @@ export function ChuongTrinhChart({ data }: { data: ThongKe['muiTheoChuongTrinh']
   return (
     <ResponsiveContainer width="100%" height={260}>
       <PieChart>
-        <Pie data={ds} dataKey="soLuong" nameKey="ten" innerRadius={60} outerRadius={95} paddingAngle={2} stroke="#fff" strokeWidth={2} label>
+        <Pie
+          data={ds}
+          dataKey="soLuong"
+          nameKey="ten"
+          innerRadius={60}
+          outerRadius={95}
+          paddingAngle={2}
+          stroke="#fff"
+          strokeWidth={2}
+          label
+        >
           {ds.map((x) => (
             <Cell key={x.nhom} fill={MAU_CHUONG_TRINH[x.nhom] ?? CHU_PHU} />
           ))}

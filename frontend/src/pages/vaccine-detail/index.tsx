@@ -1,5 +1,19 @@
 import { ArrowLeftOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Col, Descriptions, Flex, Result, Row, Spin, Table, Tag, Typography, type TableColumnsType } from 'antd'
+import {
+  Alert,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Flex,
+  Result,
+  Row,
+  Spin,
+  Table,
+  Tag,
+  Typography,
+  type TableColumnsType,
+} from 'antd'
 import { useNavigate, useParams } from 'react-router'
 import { PageHeader } from '@/components/commons/page-header'
 import { StatusTag } from '@/components/commons/status-tag'
@@ -18,7 +32,11 @@ const phacDoColumns: TableColumnsType<PhacDo> = [
     dataIndex: 'khoangCachNgay',
     render: (v: number, p) => (p.muiThu === 1 ? 'Mũi đầu tiên' : `${v} ngày sau mũi ${p.muiThu - 1}`),
   },
-  { title: 'Tuổi tối thiểu', dataIndex: 'doTuoiToiThieu', render: (v: number | null) => (v == null ? '—' : formatTuoi(v)) },
+  {
+    title: 'Tuổi tối thiểu',
+    dataIndex: 'doTuoiToiThieu',
+    render: (v: number | null) => (v == null ? '—' : formatTuoi(v)),
+  },
   { title: 'Ghi chú', dataIndex: 'ghiChu' },
 ]
 
@@ -70,7 +88,10 @@ export default function VaccineDetailPage() {
                       : '—',
                   },
                   { label: 'Liều lượng', children: formatLieuLuong(v.lieuLuong) || '—' },
-                  { label: 'Đường dùng', children: v.duongDung ? <StatusTag map={DUONG_DUNG} value={v.duongDung} /> : '—' },
+                  {
+                    label: 'Đường dùng',
+                    children: v.duongDung ? <StatusTag map={DUONG_DUNG} value={v.duongDung} /> : '—',
+                  },
                   {
                     label: 'Phòng bệnh',
                     span: 'filled',
@@ -86,11 +107,19 @@ export default function VaccineDetailPage() {
                   },
                 ]}
               />
-              {v.moTa && <Typography.Paragraph style={{ marginTop: 16, whiteSpace: 'pre-line' }}>{v.moTa}</Typography.Paragraph>}
+              {v.moTa && (
+                <Typography.Paragraph style={{ marginTop: 16, whiteSpace: 'pre-line' }}>{v.moTa}</Typography.Paragraph>
+              )}
               {v.chongChiDinh && <Alert type="warning" showIcon title="Chống chỉ định" description={v.chongChiDinh} />}
             </Card>
             <Card title="Phác đồ tiêm">
-              <Table rowKey="maPhacDo" columns={phacDoColumns} dataSource={v.dsPhacDo} pagination={false} size="middle" />
+              <Table
+                rowKey="maPhacDo"
+                columns={phacDoColumns}
+                dataSource={v.dsPhacDo}
+                pagination={false}
+                size="middle"
+              />
             </Card>
           </Flex>
         </Col>

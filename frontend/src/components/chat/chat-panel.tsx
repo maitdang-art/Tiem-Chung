@@ -65,8 +65,13 @@ export function ChatPanel({ chat, chieuCaoTinNhan = 380, dangHienThi = true }: P
           </Typography.Text>
         )}
         {!cheDoNhanVien && !daDong && (
-          <Button size="small" icon={<CustomerServiceOutlined />} onClick={chat.gapNhanVien} loading={chat.dangGapNhanVien}
-            disabled={!chat.user}>
+          <Button
+            size="small"
+            icon={<CustomerServiceOutlined />}
+            onClick={chat.gapNhanVien}
+            loading={chat.dangGapNhanVien}
+            disabled={!chat.user}
+          >
             Gặp nhân viên
           </Button>
         )}
@@ -131,12 +136,20 @@ export function ChatPanel({ chat, chieuCaoTinNhan = 380, dangHienThi = true }: P
                 e.preventDefault()
                 gui(noiDung)
               }}
-              placeholder={cheDoNhanVien ? 'Nhắn cho nhân viên tư vấn…' : 'Nhập câu hỏi (Enter để gửi, Shift+Enter xuống dòng)'}
+              placeholder={
+                cheDoNhanVien ? 'Nhắn cho nhân viên tư vấn…' : 'Nhập câu hỏi (Enter để gửi, Shift+Enter xuống dòng)'
+              }
               autoSize={{ minRows: 1, maxRows: 4 }}
               maxLength={DO_DAI_TIN_NHAN_TOI_DA}
             />
-            <Button type="primary" icon={<SendOutlined />} onClick={() => gui(noiDung)} loading={!!chat.dangGui}
-              disabled={!noiDung.trim()} aria-label="Gửi" />
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              onClick={() => gui(noiDung)}
+              loading={!!chat.dangGui}
+              disabled={!noiDung.trim()}
+              aria-label="Gửi"
+            />
           </Flex>
         )}
         <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 6 }}>

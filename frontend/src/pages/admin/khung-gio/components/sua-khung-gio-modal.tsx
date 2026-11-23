@@ -55,7 +55,9 @@ export function SuaKhungGioModal({ khungGio: k, onClose }: Props) {
             initialValues={{ soLuongToiDa: k.soLuongToiDa }}
             layout="vertical"
             style={{ marginTop: 16 }}
-            onFinish={(v: { soLuongToiDa: number }) => updateSucChua.mutate({ id: k.maKhungGio, soLuongToiDa: v.soLuongToiDa }, { onSuccess: onClose })}
+            onFinish={(v: { soLuongToiDa: number }) =>
+              updateSucChua.mutate({ id: k.maKhungGio, soLuongToiDa: v.soLuongToiDa }, { onSuccess: onClose })
+            }
           >
             <Form.Item
               name="soLuongToiDa"

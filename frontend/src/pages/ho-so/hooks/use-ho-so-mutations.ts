@@ -12,7 +12,10 @@ export function useHoSoMutations() {
     invalidateQueries,
   })
   const remove = useBaseMutation({ mutationFn: (id: string) => hoSoService.delete(id), invalidateQueries })
-  const lienKet = useBaseMutation({ mutationFn: (data: LienKetHoSoRequest) => hoSoService.lienKet(data), invalidateQueries })
+  const lienKet = useBaseMutation({
+    mutationFn: (data: LienKetHoSoRequest) => hoSoService.lienKet(data),
+    invalidateQueries,
+  })
 
   return { create, update, remove, lienKet }
 }

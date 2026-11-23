@@ -62,7 +62,11 @@ export default function HoSoDetailPage() {
                 label: 'Lịch tiêm đề xuất',
                 children: <LichDeXuatTable data={lich.data} loading={lich.isLoading} />,
               },
-              { key: 'so-tiem', label: 'Sổ tiêm chủng', children: <SoTiemTable data={soTiem.data} loading={soTiem.isLoading} /> },
+              {
+                key: 'so-tiem',
+                label: 'Sổ tiêm chủng',
+                children: <SoTiemTable data={soTiem.data} loading={soTiem.isLoading} />,
+              },
             ]}
           />
         </Card>

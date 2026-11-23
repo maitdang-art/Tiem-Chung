@@ -1,9 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Descriptions, Drawer, Flex, Form, Input, Modal, Spin, Table, Typography, type TableColumnsType } from 'antd'
+import {
+  Alert,
+  Button,
+  Descriptions,
+  Drawer,
+  Flex,
+  Form,
+  Input,
+  Modal,
+  Spin,
+  Table,
+  Typography,
+  type TableColumnsType,
+} from 'antd'
 import { useState } from 'react'
 import { StatusTag } from '@/components/commons/status-tag'
 import { ChiTietPhieuTable } from '@/components/tai-co-so/chi-tiet-phieu-table'
-import { PHUONG_THUC_THANH_TOAN, TRANG_THAI_PHIEU, TRANG_THAI_THANH_TOAN, TRANG_THAI_THANH_TOAN_PHIEU } from '@/constants/status'
+import {
+  PHUONG_THUC_THANH_TOAN,
+  TRANG_THAI_PHIEU,
+  TRANG_THAI_THANH_TOAN,
+  TRANG_THAI_THANH_TOAN_PHIEU,
+} from '@/constants/status'
 import { LOAI_PHIEU } from '@/constants/tai-co-so'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import { QUAN_LY_PHIEU_KEYS } from '@/pages/admin/phieu/keys'
@@ -15,10 +33,18 @@ const PHIEU_DA_KET_THUC = ['HOAN_THANH', 'DA_HUY', 'QUA_HAN']
 
 const thanhToanColumns: TableColumnsType<ThanhToanPhieu> = [
   { title: 'Thời gian', dataIndex: 'ngayThanhToan', render: formatNgayGio },
-  { title: 'Phương thức', dataIndex: 'phuongThuc', render: (v: string) => <StatusTag map={PHUONG_THUC_THANH_TOAN} value={v} /> },
+  {
+    title: 'Phương thức',
+    dataIndex: 'phuongThuc',
+    render: (v: string) => <StatusTag map={PHUONG_THUC_THANH_TOAN} value={v} />,
+  },
   { title: 'Số tiền', dataIndex: 'soTien', align: 'right', render: formatTien },
   { title: 'Hoàn', dataIndex: 'soTienHoan', align: 'right', render: (v: number | null) => (v ? formatTien(v) : '—') },
-  { title: 'Trạng thái', dataIndex: 'trangThai', render: (v: string) => <StatusTag map={TRANG_THAI_THANH_TOAN} value={v} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'trangThai',
+    render: (v: string) => <StatusTag map={TRANG_THAI_THANH_TOAN} value={v} />,
+  },
 ]
 
 /** Chi tiết một phiếu cho quản trị viên: thông tin, các mũi, toàn bộ giao dịch; cho phép hủy phiếu chưa kết thúc. */
@@ -44,7 +70,8 @@ export function PhieuDrawer({ maPhieu, onClose }: { maPhieu: string | null; onCl
       size="large"
       title={p ? `Phiếu ${p.soDon}` : 'Chi tiết phiếu'}
       extra={
-        p && !PHIEU_DA_KET_THUC.includes(p.trangThai) && (
+        p &&
+        !PHIEU_DA_KET_THUC.includes(p.trangThai) && (
           <Button danger onClick={() => setMoHuy(true)}>
             Hủy phiếu
           </Button>

@@ -30,9 +30,11 @@ const troChuyenService = {
   tao: (maHoSo: string | null) => http.post<CuocTroChuyen>(resource, { maHoSo }, options()),
   getCuaToi: () => http.get<CuocTroChuyen[]>(resource, options()),
   getById: (id: string) => http.get<ChiTietCuocTroChuyen>(`${resource}/${id}`, options()),
-  guiTinNhan: (id: string, noiDung: string) => http.post<GuiTinNhanResponse>(`${resource}/${id}/tin-nhan`, { noiDung }, options()),
+  guiTinNhan: (id: string, noiDung: string) =>
+    http.post<GuiTinNhanResponse>(`${resource}/${id}/tin-nhan`, { noiDung }, options()),
   gapNhanVien: (id: string) => http.post<CuocTroChuyen>(`${resource}/${id}/gap-nhan-vien`, {}, options()),
-  doiHoSo: (id: string, maHoSo: string | null) => http.put<CuocTroChuyen>(`${resource}/${id}/ho-so`, { maHoSo }, options()),
+  doiHoSo: (id: string, maHoSo: string | null) =>
+    http.put<CuocTroChuyen>(`${resource}/${id}/ho-so`, { maHoSo }, options()),
   danhDauDaDoc: (id: string) => http.put<boolean>(`${resource}/${id}/da-doc`, {}, options()),
 }
 

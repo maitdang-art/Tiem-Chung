@@ -14,7 +14,11 @@ export const DANH_MUC_KEYS = {
 const STALE = 5 * 60 * 1000
 
 export function useNhomBenh() {
-  return useQuery({ queryKey: DANH_MUC_KEYS.nhomBenh, queryFn: async () => (await danhMucService.getNhomBenh()).data, staleTime: STALE })
+  return useQuery({
+    queryKey: DANH_MUC_KEYS.nhomBenh,
+    queryFn: async () => (await danhMucService.getNhomBenh()).data,
+    staleTime: STALE,
+  })
 }
 
 export function useHangSanXuat() {
@@ -35,7 +39,11 @@ export function useChuongTrinh() {
 
 /** Cơ sở y tế đang hoạt động (dùng cho mọi chỗ chọn cơ sở phía người dân). */
 export function useCoSo() {
-  return useQuery({ queryKey: DANH_MUC_KEYS.coSo, queryFn: async () => (await coSoService.getDangHoatDong()).data, staleTime: STALE })
+  return useQuery({
+    queryKey: DANH_MUC_KEYS.coSo,
+    queryFn: async () => (await coSoService.getDangHoatDong()).data,
+    staleTime: STALE,
+  })
 }
 
 /** Mọi cơ sở kể cả đã ngừng – chỉ quản trị viên gọi được. */

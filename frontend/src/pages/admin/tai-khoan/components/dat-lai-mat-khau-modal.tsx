@@ -50,7 +50,9 @@ export function DatLaiMatKhauModal({ taiKhoan, onClose }: { taiKhoan: TaiKhoan |
             { required: true, message: 'Nhập lại mật khẩu' },
             ({ getFieldValue }) => ({
               validator: (_, v) =>
-                !v || v === getFieldValue('matKhauMoi') ? Promise.resolve() : Promise.reject(new Error('Mật khẩu nhập lại không khớp')),
+                !v || v === getFieldValue('matKhauMoi')
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('Mật khẩu nhập lại không khớp')),
             }),
           ]}
         >

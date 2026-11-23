@@ -42,7 +42,12 @@ export default function AdminCauHinhAiPage() {
         </>
       ),
     },
-    { title: 'Mô hình', dataIndex: 'moHinhAi', width: 180, render: (v: string) => <Typography.Text code>{v}</Typography.Text> },
+    {
+      title: 'Mô hình',
+      dataIndex: 'moHinhAi',
+      width: 180,
+      render: (v: string) => <Typography.Text code>{v}</Typography.Text>,
+    },
     { title: 'Nhiệt độ', dataIndex: 'nhietDo', width: 90, align: 'center' },
     {
       title: 'Cập nhật',
@@ -58,8 +63,12 @@ export default function AdminCauHinhAiPage() {
       render: (_, r) => (
         <Flex gap={4} justify="flex-end">
           {!r.dangSuDung && (
-            <Button size="small" icon={<CheckCircleOutlined />} loading={kichHoat.isPending && kichHoat.variables === r.maCauHinh}
-              onClick={() => kichHoat.mutate(r.maCauHinh)}>
+            <Button
+              size="small"
+              icon={<CheckCircleOutlined />}
+              loading={kichHoat.isPending && kichHoat.variables === r.maCauHinh}
+              onClick={() => kichHoat.mutate(r.maCauHinh)}
+            >
               Dùng
             </Button>
           )}
@@ -94,7 +103,9 @@ export default function AdminCauHinhAiPage() {
           pagination={false}
           expandable={{
             expandedRowRender: (r) => (
-              <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{r.promptHeThong}</Typography.Paragraph>
+              <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>
+                {r.promptHeThong}
+              </Typography.Paragraph>
             ),
           }}
         />

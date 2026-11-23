@@ -28,7 +28,17 @@ import { PATHS, toPath } from '@/routes/paths'
 import { formatDoTuoi, formatGio, formatNgay, formatTien } from '@/utils/format'
 import { toUploadUrl } from '@/utils/upload'
 
-function SectionHead({ eyebrow, title, lead, left }: { eyebrow: string; title: ReactNode; lead?: string; left?: boolean }) {
+function SectionHead({
+  eyebrow,
+  title,
+  lead,
+  left,
+}: {
+  eyebrow: string
+  title: ReactNode
+  lead?: string
+  left?: boolean
+}) {
   return (
     <div className={`lp-section-head${left ? ' left' : ''}`}>
       <span className="lp-eyebrow">{eyebrow}</span>
@@ -41,12 +51,48 @@ function SectionHead({ eyebrow, title, lead, left }: { eyebrow: string; title: R
 // ---------------- Lối tắt ----------------
 
 const LOI_TAT = [
-  { icon: <ExperimentOutlined />, ten: 'Tôi nên tiêm gì?', mo: 'Gợi ý theo tuổi & sổ tiêm', path: PATHS.HO_SO, nen: 'var(--c-aqua)' },
-  { icon: <MedicineBoxOutlined />, ten: 'Danh mục vaccine', mo: 'Giá, phác đồ, độ tuổi', path: PATHS.VACCINE, nen: 'var(--c-dao)' },
-  { icon: <CalendarOutlined />, ten: 'Đặt lịch tiêm', mo: 'Chọn cơ sở & khung giờ', path: PATHS.GIO_TIEM, nen: 'var(--c-oai-huong)' },
-  { icon: <BookOutlined />, ten: 'Sổ tiêm của tôi', mo: 'Lịch sử & mũi tiếp theo', path: PATHS.HO_SO, nen: 'var(--c-bac-ha)' },
-  { icon: <SafetyCertificateOutlined />, ten: 'Tiêm chủng mở rộng', mo: 'Đợt tiêm miễn phí', path: PATHS.DOT_TIEM, nen: 'var(--c-vang)' },
-  { icon: <EnvironmentOutlined />, ten: 'Cơ sở tiêm chủng', mo: 'Địa chỉ & giờ làm việc', path: '#co-so', nen: 'var(--c-aqua)' },
+  {
+    icon: <ExperimentOutlined />,
+    ten: 'Tôi nên tiêm gì?',
+    mo: 'Gợi ý theo tuổi & sổ tiêm',
+    path: PATHS.HO_SO,
+    nen: 'var(--c-aqua)',
+  },
+  {
+    icon: <MedicineBoxOutlined />,
+    ten: 'Danh mục vaccine',
+    mo: 'Giá, phác đồ, độ tuổi',
+    path: PATHS.VACCINE,
+    nen: 'var(--c-dao)',
+  },
+  {
+    icon: <CalendarOutlined />,
+    ten: 'Đặt lịch tiêm',
+    mo: 'Chọn cơ sở & khung giờ',
+    path: PATHS.GIO_TIEM,
+    nen: 'var(--c-oai-huong)',
+  },
+  {
+    icon: <BookOutlined />,
+    ten: 'Sổ tiêm của tôi',
+    mo: 'Lịch sử & mũi tiếp theo',
+    path: PATHS.HO_SO,
+    nen: 'var(--c-bac-ha)',
+  },
+  {
+    icon: <SafetyCertificateOutlined />,
+    ten: 'Tiêm chủng mở rộng',
+    mo: 'Đợt tiêm miễn phí',
+    path: PATHS.DOT_TIEM,
+    nen: 'var(--c-vang)',
+  },
+  {
+    icon: <EnvironmentOutlined />,
+    ten: 'Cơ sở tiêm chủng',
+    mo: 'Địa chỉ & giờ làm việc',
+    path: '#co-so',
+    nen: 'var(--c-aqua)',
+  },
 ]
 
 function QuickActions() {
@@ -72,7 +118,11 @@ const NEN_ANH = ['var(--c-aqua)', 'var(--c-dao)', 'var(--c-oai-huong)', 'var(--c
 function VaccineTheoBenh() {
   const { data: dsNhomBenh } = useNhomBenh()
   const nhomCoVaccine = useMemo(
-    () => (dsNhomBenh ?? []).filter((n) => n.soVaccine > 0).sort((a, b) => b.soVaccine - a.soVaccine).slice(0, 10),
+    () =>
+      (dsNhomBenh ?? [])
+        .filter((n) => n.soVaccine > 0)
+        .sort((a, b) => b.soVaccine - a.soVaccine)
+        .slice(0, 10),
     [dsNhomBenh],
   )
   const [chon, setChon] = useState<string>()
@@ -108,13 +158,24 @@ function VaccineTheoBenh() {
         <div className="lp-vaccine-grid">
           {(data?.data ?? []).map((v, i) => (
             <Link key={v.maVaccine} to={toPath(PATHS.VACCINE_CHI_TIET, { id: v.maVaccine })} className="lp-vaccine">
-              <div className="lp-vaccine-img" style={v.hinhAnh ? undefined : { background: NEN_ANH[i % NEN_ANH.length] }}>
+              <div
+                className="lp-vaccine-img"
+                style={v.hinhAnh ? undefined : { background: NEN_ANH[i % NEN_ANH.length] }}
+              >
                 {v.hinhAnh ? (
                   <img src={toUploadUrl(v.hinhAnh)} alt="" />
                 ) : (
                   <Flex vertical align="center" gap={6}>
                     <MedicineBoxOutlined />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--c-chinh-dam)', textAlign: 'center', padding: '0 8px' }}>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: 'var(--c-chinh-dam)',
+                        textAlign: 'center',
+                        padding: '0 8px',
+                      }}
+                    >
                       {v.dsNhomBenh.length > 2
                         ? `Phòng ${v.dsNhomBenh.length} bệnh`
                         : v.dsNhomBenh.map((n) => n.tenNhomBenh).join(' · ')}
@@ -133,7 +194,9 @@ function VaccineTheoBenh() {
                 {v.tenHang} · {formatDoTuoi(v.doTuoiTu, v.doTuoiDen)}
               </span>
               <Flex justify="space-between" align="center" style={{ marginTop: 'auto' }}>
-                <strong style={{ color: 'var(--c-chinh)', fontSize: 16 }}>{v.gia > 0 ? formatTien(v.gia) : 'Miễn phí'}</strong>
+                <strong style={{ color: 'var(--c-chinh)', fontSize: 16 }}>
+                  {v.gia > 0 ? formatTien(v.gia) : 'Miễn phí'}
+                </strong>
                 <span className="lp-round-icon" style={{ width: 30, height: 30, fontSize: 12 }}>
                   <ArrowRightOutlined />
                 </span>
@@ -180,7 +243,12 @@ function VaccineTheoTuoi() {
       />
       <div className="lp-age-grid">
         {DO_TUOI.map((d) => (
-          <Link key={d.ten} to={`${PATHS.VACCINE}?tuoiThang=${d.tuoi}`} className="lp-age" style={{ background: d.nen }}>
+          <Link
+            key={d.ten}
+            to={`${PATHS.VACCINE}?tuoiThang=${d.tuoi}`}
+            className="lp-age"
+            style={{ background: d.nen }}
+          >
             <strong>{d.ten}</strong>
             <small style={{ paddingRight: 36 }}>{d.mo}</small>
             <span className="lp-age-arrow">
@@ -235,12 +303,36 @@ const QUY_TRINH_DICH_VU: Buoc[] = [
 ]
 
 const QUY_TRINH_TCMR: Buoc[] = [
-  { ten: 'Khai báo hồ sơ', mo: 'Thêm hồ sơ của trẻ hoặc phụ nữ có thai với ngày sinh và các mũi đã tiêm.', ai: 'Người dân' },
-  { ten: 'Tính mũi đến hạn', mo: 'Hệ thống đối chiếu lịch tiêm chủng quốc gia với sổ tiêm để biết mũi nào đã đến hạn.', ai: 'Hệ thống' },
-  { ten: 'Mở đợt & mời tiêm', mo: 'Trạm y tế phường mở đợt tiêm, gửi lời mời đến những người có mũi đến hạn.', ai: 'Quản trị · Trạm y tế' },
-  { ten: 'Đăng ký tham gia đợt', mo: 'Chọn đợt và mũi cần tiêm. Đăng ký được xác nhận ngay, không cần chờ duyệt, miễn phí.', ai: 'Người dân' },
-  { ten: 'Đến trạm & khám sàng lọc', mo: 'Trong thời gian của đợt, đến trạm check-in và được bác sĩ khám sàng lọc.', ai: 'Lễ tân · Bác sĩ' },
-  { ten: 'Tiêm & cập nhật sổ', mo: 'Tiêm, theo dõi 30 phút sau tiêm và ghi nhận vào sổ tiêm chủng điện tử.', ai: 'Điều dưỡng · Hệ thống' },
+  {
+    ten: 'Khai báo hồ sơ',
+    mo: 'Thêm hồ sơ của trẻ hoặc phụ nữ có thai với ngày sinh và các mũi đã tiêm.',
+    ai: 'Người dân',
+  },
+  {
+    ten: 'Tính mũi đến hạn',
+    mo: 'Hệ thống đối chiếu lịch tiêm chủng quốc gia với sổ tiêm để biết mũi nào đã đến hạn.',
+    ai: 'Hệ thống',
+  },
+  {
+    ten: 'Mở đợt & mời tiêm',
+    mo: 'Trạm y tế phường mở đợt tiêm, gửi lời mời đến những người có mũi đến hạn.',
+    ai: 'Quản trị · Trạm y tế',
+  },
+  {
+    ten: 'Đăng ký tham gia đợt',
+    mo: 'Chọn đợt và mũi cần tiêm. Đăng ký được xác nhận ngay, không cần chờ duyệt, miễn phí.',
+    ai: 'Người dân',
+  },
+  {
+    ten: 'Đến trạm & khám sàng lọc',
+    mo: 'Trong thời gian của đợt, đến trạm check-in và được bác sĩ khám sàng lọc.',
+    ai: 'Lễ tân · Bác sĩ',
+  },
+  {
+    ten: 'Tiêm & cập nhật sổ',
+    mo: 'Tiêm, theo dõi 30 phút sau tiêm và ghi nhận vào sổ tiêm chủng điện tử.',
+    ai: 'Điều dưỡng · Hệ thống',
+  },
 ]
 
 function QuyTrinh() {
@@ -289,11 +381,36 @@ function QuyTrinh() {
 // ---------------- Tính năng + tư vấn ----------------
 
 const TINH_NANG = [
-  { icon: <BookOutlined />, ten: 'Sổ tiêm chủng điện tử', mo: 'Lưu trọn đời lịch sử tiêm của cả gia đình', path: PATHS.HO_SO },
-  { icon: <ScheduleOutlined />, ten: 'Lịch tiêm cá nhân hóa', mo: 'Mũi đến hạn, quá hạn và dự kiến theo từng hồ sơ', path: PATHS.HO_SO },
-  { icon: <CalendarOutlined />, ten: 'Đặt lịch tiêm dịch vụ', mo: 'Chọn vaccine, cơ sở, khung giờ trong vài bước', path: PATHS.GIO_TIEM },
-  { icon: <BellOutlined />, ten: 'Nhắc lịch & thông báo', mo: 'Nhắc mũi sắp đến hạn, thông báo trạng thái phiếu', path: PATHS.THONG_BAO },
-  { icon: <FileProtectOutlined />, ten: 'Phiếu đăng ký của tôi', mo: 'Theo dõi, đổi lịch hoặc hủy phiếu trước khi đến cơ sở', path: PATHS.PHIEU_CUA_TOI },
+  {
+    icon: <BookOutlined />,
+    ten: 'Sổ tiêm chủng điện tử',
+    mo: 'Lưu trọn đời lịch sử tiêm của cả gia đình',
+    path: PATHS.HO_SO,
+  },
+  {
+    icon: <ScheduleOutlined />,
+    ten: 'Lịch tiêm cá nhân hóa',
+    mo: 'Mũi đến hạn, quá hạn và dự kiến theo từng hồ sơ',
+    path: PATHS.HO_SO,
+  },
+  {
+    icon: <CalendarOutlined />,
+    ten: 'Đặt lịch tiêm dịch vụ',
+    mo: 'Chọn vaccine, cơ sở, khung giờ trong vài bước',
+    path: PATHS.GIO_TIEM,
+  },
+  {
+    icon: <BellOutlined />,
+    ten: 'Nhắc lịch & thông báo',
+    mo: 'Nhắc mũi sắp đến hạn, thông báo trạng thái phiếu',
+    path: PATHS.THONG_BAO,
+  },
+  {
+    icon: <FileProtectOutlined />,
+    ten: 'Phiếu đăng ký của tôi',
+    mo: 'Theo dõi, đổi lịch hoặc hủy phiếu trước khi đến cơ sở',
+    path: PATHS.PHIEU_CUA_TOI,
+  },
 ]
 
 function TinhNang() {
@@ -313,7 +430,10 @@ function TinhNang() {
         <div className="lp-feature-list">
           {TINH_NANG.map((t) => (
             <Link key={t.ten} to={t.path} className="lp-feature-row">
-              <span className="lp-quick-icon" style={{ background: 'var(--c-aqua)', width: 42, height: 42, fontSize: 18 }}>
+              <span
+                className="lp-quick-icon"
+                style={{ background: 'var(--c-aqua)', width: 42, height: 42, fontSize: 18 }}
+              >
                 {t.icon}
               </span>
               <div>
@@ -337,7 +457,8 @@ function TinhNang() {
         </Flex>
         <img className="lp-panel-photo" src="/images/tu-van-bac-si.jpg" alt="Bác sĩ tư vấn cho người dân" />
         <p className="lp-lead">
-          Thắc mắc về lịch tiêm, phản ứng sau tiêm hay cách đặt lịch? Nhắn tin để được nhân viên y tế của hệ thống hỗ trợ.
+          Thắc mắc về lịch tiêm, phản ứng sau tiêm hay cách đặt lịch? Nhắn tin để được nhân viên y tế của hệ thống hỗ
+          trợ.
         </p>
         <div style={{ background: '#fff', borderRadius: 20, padding: '6px 18px' }}>
           {[
@@ -351,7 +472,13 @@ function TinhNang() {
             </div>
           ))}
         </div>
-        <Button type="primary" size="large" shape="round" style={{ alignSelf: 'flex-start' }} onClick={() => navigate(PATHS.TU_VAN)}>
+        <Button
+          type="primary"
+          size="large"
+          shape="round"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => navigate(PATHS.TU_VAN)}
+        >
           Bắt đầu trò chuyện
         </Button>
       </div>
@@ -402,10 +529,16 @@ function CamKet() {
         <div className="lp-photo" style={{ backgroundImage: 'url(/images/lo-vaccine.jpg)' }}>
           <span>Quản lý theo lô</span>
         </div>
-        <div className="lp-photo" style={{ backgroundImage: 'url(/images/bac-si-kham-tai-nha.jpg)', gridColumn: 'span 2' }}>
+        <div
+          className="lp-photo"
+          style={{ backgroundImage: 'url(/images/bac-si-kham-tai-nha.jpg)', gridColumn: 'span 2' }}
+        >
           <span>Khám sàng lọc trước tiêm</span>
         </div>
-        <div className="lp-photo" style={{ backgroundImage: 'url(/images/tiem-chung-cong-dong.jpg)', gridColumn: 'span 2' }}>
+        <div
+          className="lp-photo"
+          style={{ backgroundImage: 'url(/images/tiem-chung-cong-dong.jpg)', gridColumn: 'span 2' }}
+        >
           <span>Tiêm chủng mở rộng tại phường</span>
         </div>
         <div className="lp-tile" style={{ background: 'var(--c-vang)' }}>
@@ -493,8 +626,8 @@ function CoSo() {
           Cơ sở <b>tiêm chủng</b> tại Đà Nẵng
         </h2>
         <p className="lp-lead">
-          {data ? `${data.soCoSo} cơ sở đang hoạt động. ` : ''}Trung tâm tiêm chủng phục vụ tiêm dịch vụ; trạm y tế phường tổ
-          chức các đợt tiêm chủng mở rộng.
+          {data ? `${data.soCoSo} cơ sở đang hoạt động. ` : ''}Trung tâm tiêm chủng phục vụ tiêm dịch vụ; trạm y tế
+          phường tổ chức các đợt tiêm chủng mở rộng.
         </p>
       </div>
       {isLoading ? (
@@ -585,7 +718,11 @@ function HoiDap() {
         items={HOI_DAP.map((x, i) => ({
           key: String(i),
           label: <strong>{x.hoi}</strong>,
-          children: <p className="lp-lead" style={{ fontSize: 15 }}>{x.dap}</p>,
+          children: (
+            <p className="lp-lead" style={{ fontSize: 15 }}>
+              {x.dap}
+            </p>
+          ),
           style: { marginBottom: 10, background: '#fff', borderRadius: 16, border: '1px solid var(--c-vien)' },
         }))}
         bordered={false}
@@ -600,21 +737,21 @@ function KeuGoi() {
   return (
     <section className="lp-cta co-anh">
       <div>
-      <span className="lp-eyebrow">Bắt đầu ngay hôm nay</span>
-      <h2 className="lp-h2" style={{ margin: '14px 0 10px' }}>
-        Chủ động lịch tiêm cho <b>cả gia đình</b>
-      </h2>
-      <p className="lp-lead" style={{ marginBottom: 24 }}>
-        Tạo tài khoản miễn phí để có sổ tiêm điện tử, nhận nhắc lịch và đặt lịch tiêm chỉ trong vài phút.
-      </p>
-      <Flex gap={12} wrap>
-        <Button type="primary" size="large" shape="round" onClick={() => navigate(PATHS.DANG_KY)}>
-          Tạo tài khoản
-        </Button>
-        <Button size="large" shape="round" onClick={() => navigate(PATHS.VACCINE)}>
-          Tra cứu vaccine
-        </Button>
-      </Flex>
+        <span className="lp-eyebrow">Bắt đầu ngay hôm nay</span>
+        <h2 className="lp-h2" style={{ margin: '14px 0 10px' }}>
+          Chủ động lịch tiêm cho <b>cả gia đình</b>
+        </h2>
+        <p className="lp-lead" style={{ marginBottom: 24 }}>
+          Tạo tài khoản miễn phí để có sổ tiêm điện tử, nhận nhắc lịch và đặt lịch tiêm chỉ trong vài phút.
+        </p>
+        <Flex gap={12} wrap>
+          <Button type="primary" size="large" shape="round" onClick={() => navigate(PATHS.DANG_KY)}>
+            Tạo tài khoản
+          </Button>
+          <Button size="large" shape="round" onClick={() => navigate(PATHS.VACCINE)}>
+            Tra cứu vaccine
+          </Button>
+        </Flex>
       </div>
       <img className="lp-cta-img" src="/images/cta-me-va-be.jpg" alt="Mẹ đưa bé đi tiêm chủng" />
     </section>

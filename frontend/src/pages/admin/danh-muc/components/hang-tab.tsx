@@ -50,7 +50,13 @@ export function HangTab() {
       render: (_, h) => (
         <Space>
           <Button type="text" icon={<EditOutlined />} onClick={() => setState({ open: true, hang: h })} />
-          <Button type="text" danger icon={<DeleteOutlined />} disabled={h.soVaccine > 0} onClick={() => xacNhanXoa(h)} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            disabled={h.soVaccine > 0}
+            onClick={() => xacNhanXoa(h)}
+          />
         </Space>
       ),
     },

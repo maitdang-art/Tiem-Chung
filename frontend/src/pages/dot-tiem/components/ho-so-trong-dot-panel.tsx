@@ -55,10 +55,10 @@ function HoSoItem({ maDot, hoSo }: { maDot: string; hoSo: HoSoTrongDot }) {
         <Avatar icon={<UserOutlined />} />
         <Flex vertical gap={4} style={{ minWidth: 0 }}>
           <Typography.Text strong>
-            {hoSo.hoTen} <Typography.Text type="secondary">· {formatTuoi(hoSo.tuoiThang)} vào ngày tiêm</Typography.Text>
+            {hoSo.hoTen}{' '}
+            <Typography.Text type="secondary">· {formatTuoi(hoSo.tuoiThang)} vào ngày tiêm</Typography.Text>
           </Typography.Text>
-          {
-          phieu ? (
+          {phieu ? (
             <Flex vertical gap={4}>
               <span>
                 <CheckCircleTwoTone twoToneColor="#52c41a" /> Đã đăng ký – phiếu <strong>{phieu.soDon}</strong>{' '}

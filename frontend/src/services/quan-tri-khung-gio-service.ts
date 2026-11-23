@@ -1,5 +1,11 @@
 import { http } from '@/lib/http'
-import type { KhungGio, KhungGioQuery, SinhKhungGioRequest, SinhKhungGioResponse, TaoKhungGioRequest } from '@/types/danh-muc'
+import type {
+  KhungGio,
+  KhungGioQuery,
+  SinhKhungGioRequest,
+  SinhKhungGioResponse,
+  TaoKhungGioRequest,
+} from '@/types/danh-muc'
 
 const resource = '/api/quan-tri/khung-gio'
 
