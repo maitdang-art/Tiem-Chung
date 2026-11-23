@@ -24,7 +24,7 @@ public record LuuCoSoRequest(
 public class KhungGioQuery
 {
     [Required(ErrorMessage = "Chọn cơ sở y tế.")]
-    public string MaCoSo { get; set; }
+    public string MaCoSo { get; set; } = string.Empty;
 
     public DateOnly? TuNgay { get; set; }
     public DateOnly? DenNgay { get; set; }

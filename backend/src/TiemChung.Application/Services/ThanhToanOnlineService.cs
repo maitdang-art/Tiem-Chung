@@ -82,13 +82,13 @@ public class ThanhToanOnlineService(
     // ---------------- Hỗ trợ ----------------
 
     /// <summary>Kiểm tra chữ ký, đối chiếu giao dịch rồi ghi kết quả đúng một lần (return URL và IPN có thể cùng về).</summary>
-    private async Task<(KetQuaXuLy KetQua, string MaThanhToan)> XuLyKetQuaAsync(
+    private async Task<(KetQuaXuLy KetQua, string? MaThanhToan)> XuLyKetQuaAsync(
         IReadOnlyDictionary<string, string> thamSo, CancellationToken ct)
     {
         var ketQua = gateway.DocKetQua(thamSo);
-        if (!ketQua.ChuKyHopLe) return (KetQuaXuLy.SaiChuKy, default);
+        if (!ketQua.ChuKyHopLe) return (KetQuaXuLy.SaiChuKy, null);
         var maThanhToan = ketQua.MaThamChieu;
-        if (string.IsNullOrWhiteSpace(maThanhToan)) return (KetQuaXuLy.KhongTimThay, default);
+        if (string.IsNullOrWhiteSpace(maThanhToan)) return (KetQuaXuLy.KhongTimThay, null);
 
         var thanhToan = await db.ThanhToan.Where(t => t.MaThanhToan == maThanhToan)
             .Select(t => new { t.MaPhieu, t.SoTien })

@@ -37,7 +37,7 @@ public abstract class DatLichTestBase(TestDatabase database) : ServiceTestBase(d
     {
         Db.DanhSachDangKy.AddRange(dsVaccine.Select(v => new DanhSachDangKy
         {
-            MaHoSo = hoSo.MaHoSo, MaVaccine = v.MaVaccine, MaTaiKhoan = hoSo.MaTaiKhoan, NgayThem = DateTime.UtcNow,
+            MaHoSo = hoSo.MaHoSo, MaVaccine = v.MaVaccine, MaTaiKhoan = hoSo.MaTaiKhoan ?? throw new InvalidOperationException("Hồ sơ test phải gắn tài khoản."), NgayThem = DateTime.UtcNow,
         }));
         await Db.SaveChangesAsync();
     }

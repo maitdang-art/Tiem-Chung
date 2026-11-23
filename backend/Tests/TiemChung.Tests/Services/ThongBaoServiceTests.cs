@@ -54,6 +54,7 @@ public class ThongBaoServiceTests : ServiceTestBase
         var (a, _) = await TaoNguoiDanMoiAsync();
         var (b, _) = await TaoNguoiDanMoiAsync();
         var ma = await _service.TaoAsync(new TaoThongBaoRequest(a.MaTaiKhoan, "A", "a", LoaiThongBao.HeThong));
+        Assert.NotNull(ma);
         DangNhap(b);
 
         await Assert.ThrowsAsync<NotFoundException>(() => _service.DanhDauDaDocAsync(ma));
