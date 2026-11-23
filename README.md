@@ -36,7 +36,19 @@ npm run dev                         # http://localhost:5173
 cd ../backend && dotnet test
 ```
 
-Tài khoản mẫu và quy ước code: xem [docs/QUY_UOC_CODE.md](docs/QUY_UOC_CODE.md).
+Quy ước kiến trúc và code (cho người và AI agent): [AGENTS.md](AGENTS.md). Danh sách service, API, bảng mã khóa chính: [docs/SERVICE_VA_API.md](docs/SERVICE_VA_API.md).
+
+Tài khoản mẫu (mật khẩu chung là `Seed:MatKhauMacDinh` trong cấu hình dev):
+
+| Số điện thoại | Vai trò | Cơ sở |
+|---|---|---|
+| 0900000001 | Quản trị viên | — |
+| 0900000002 / 0900000012 | Lễ tân & Thu ngân | Trung tâm Hải Châu / Trạm Thanh Khê |
+| 0900000003 / 0900000013 | Bác sĩ | Hải Châu / Thanh Khê |
+| 0900000004 / 0900000014 | Điều dưỡng | Hải Châu / Thanh Khê |
+| 0900000005 | Người dân (chị Lan: bản thân, bé An 2 tháng, bé Bình 4 tuổi) | — |
+
+Kiểm tra trước khi commit: `cd backend && dotnet build TiemChung.slnx && dotnet test Tests/TiemChung.Tests` và `cd frontend && npm run check`.
 
 ### Cấu hình
 
@@ -55,10 +67,13 @@ Toàn bộ biến cấu hình kèm giải thích nằm trong [backend/src/TiemCh
 
 ```
 source/
-├── backend/        src/TiemChung.Domain | Application | Infrastructure | Api ; Tests/
-├── frontend/       React + Vite
-├── tools/          sinh_entity.py (sinh entity + DbContext từ ERD StarUML), sua_erd.py
-├── docs/           Quy ước code
+├── AGENTS.md       Quy ước kiến trúc, code, nghiệp vụ đã chốt (CLAUDE.md import file này)
+├── backend/        TiemChung.slnx, Directory.Build.props, Directory.Packages.props, global.json
+│   ├── src/        TiemChung.Domain | Application (Services/<Module>) | Infrastructure | Api
+│   └── Tests/      TiemChung.Tests (xUnit trên PostgreSQL thật)
+├── frontend/       React + Vite: src/app, src/features/<tên>, src/components/ui, src/lib…
+├── tools/          sinh_entity.py (sinh entity + DbContext từ ERD StarUML), script sửa ERD
+├── docs/           SERVICE_VA_API.md
 └── docker-compose.yml
 ```
 

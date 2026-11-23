@@ -12,7 +12,7 @@ Stack: **Backend** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql (Postg
 
 - **Trước khi báo xong, chạy và đọc kết quả** (không nói "xong" khi chưa chạy):
   - Backend: `dotnet build backend/TiemChung.slnx` (0 error, không thêm warning mới) rồi `dotnet test backend/Tests/TiemChung.Tests` (cần container `tiemchung-db` đang chạy).
-  - Frontend: `npx tsc -b`, `npm run lint`, đổi UI thì `npm run build`.
+  - Frontend (trong `frontend/`): `npm run check` (typecheck + lint + format + test), đổi UI thì thêm `npm run build`.
   - Thay đổi nhìn thấy trên giao diện: mở trình duyệt kiểm tra; phần nào **chưa** xem được thì nói rõ.
 - Logic nghiệp vụ mới phải có test (mục 9). Sửa đúng phạm vi được yêu cầu; không refactor hay đổi style code không liên quan. Thấy việc cần làm thêm thì báo, đừng tự làm.
 - Không xóa file, không `git push -f`, không bỏ qua hook khi chưa được yêu cầu. Chỉ commit khi người dùng yêu cầu hoặc đã đồng ý quy trình commit theo từng việc.
@@ -74,7 +74,7 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 - **Thành công:** `ApiResponse<T>` `{ statusCode, success, message, data }`; controller trả `ApiResponse<T>.Ok(data, "câu tiếng Việt")`. Không có dữ liệu thì `ApiResponse<bool>.Ok(true, "...")`.
 - **Lỗi:** `ApiErrorResponse` `{ statusCode, success: false, message, traceId, errors? }` do `ExceptionMiddleware` sinh; lỗi validate model trả `errors` theo tên trường camelCase. Lỗi 500 luôn là câu chung, không lộ chi tiết. Không tự dựng body lỗi ở nơi khác.
 - Frontend dựa vào **mã trạng thái**: 401 → tự làm mới token một lần rồi về trang đăng nhập; 409 có `errors.canhBao` → hộp xác nhận. Đừng đổi ý nghĩa mã trạng thái.
-- **Route tiếng Việt không dấu, kebab-case**: `api/phieu-dang-ky`, `api/quan-tri/vaccine`, `api/moi-tiem/dot/{maDot}`. Khu quản trị có tiền tố `api/quan-tri/...`. Tên endpoint và tên trường DTO là hợp đồng: đổi thì sửa `frontend/src/types` + `services` cùng lúc.
+- **Route tiếng Việt không dấu, kebab-case**: `api/phieu-dang-ky`, `api/quan-tri/vaccine`, `api/moi-tiem/dot/{maDot}`. Khu quản trị có tiền tố `api/quan-tri/...`. Tên endpoint và tên trường DTO là hợp đồng: đổi thì sửa `types/` + `api/` của feature tương ứng ở frontend cùng lúc.
 - Khóa chính là **chuỗi có ý nghĩa** (`PDK-DV-261113-003`), xuất hiện trên URL: luôn `encodeURIComponent` ở frontend (`toPath`).
 
 ## 5. Controller
@@ -109,30 +109,43 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 - Service tạo bằng `new` với fake ở `Infrastructure/Fakes.cs` (`FakeCurrentUser`, `FakeEmailSender`, `FakeRealtimeNotifier`). Test API end-to-end dùng `ApiTestFactory` (môi trường `Testing`).
 - Tên test: `HanhDong_DieuKien_KetQua` (ví dụ `Gui_HoSoDaDangKy_KhongMoi`); đường lỗi dùng `Assert.ThrowsAsync<...>` và kiểm `Errors` khi là lỗi theo trường.
 
-## 10. Kiến trúc frontend
+## 10. Kiến trúc frontend: theo tính năng
 
 ```
 frontend/src/
+  main.tsx, styles.css
+  app/          app.tsx (providers, router), routes/ (paths.ts PATHS + toPath, index.tsx bảng route lazy, rbac-guard), not-found/
+  features/<tên>/   api/ (*-service.ts) · hooks/ · components/ · pages/<trang>/ (+ components/, hooks/ riêng của trang)
+                    types/ · constants.ts · utils/ · index.ts (API công khai của feature)
+  layouts/      public-layout (người dân), dashboard-layout (nhân viên/quản trị; menu ở menu-config.tsx), user-menu
+  components/ui/    component dùng chung KHÔNG chứa nghiệp vụ: PageHeader, StatusTag, ListRow, LogoMark, NoiDungTinNhan
   lib/          http.ts (gọi API, tự gắn/làm mới token, ném ApiError), auth-session, query-client, realtime (SignalR)
-  contexts/     AuthProvider        hooks/  hook dùng chung (use-auth, use-base-mutation, use-realtime-event...)
-  types/        <module>.ts – kiểu khớp DTO backend (camelCase)
-  services/     <module>-service.ts – object các hàm gọi API, export default
-  constants/    roles.ts, status.ts (nhãn + màu mọi trạng thái)
-  routes/       paths.ts (PATHS), index.tsx (bảng route, lazy), rbac-guard.tsx
-  layouts/      public-layout (người dân), dashboard-layout (nhân viên/quản trị; menu ở menu-config.tsx)
-  components/   commons/ (PageHeader, StatusTag...) và component dùng chung theo module (ho-so/, tcmr/, phuong-xa/...)
-  pages/<trang>/index.tsx (+ components/, hooks/ riêng của trang); khu quản trị pages/admin/*, nhân viên pages/staff/*
-  utils/        format.ts (tiền, ngày, tuổi, khongDau), error.ts, print.ts
+  hooks/        hook dùng chung: use-base-mutation, use-realtime-event, use-xac-nhan-canh-bao
+  types/        common.ts (ApiRes, phân trang), phien.ts (người đăng nhập, token)
+  constants/    roles.ts, status.ts (nhãn + màu mọi trạng thái), ai.ts
+  config/       theme.ts (antd, cssVar key `tc`)
+  utils/        format.ts (tiền, ngày, tuổi, khongDau), error.ts, print.ts, upload.ts
 ```
 
-- Gọi API qua `services/*-service.ts` → `http.get/post/put/del<T>()`; **không** gọi `fetch` trực tiếp.
-- Đọc dữ liệu: `useQuery`, query key là hằng `XXX_KEYS`. Ghi dữ liệu: `useBaseMutation` (tự báo thành công/lỗi + làm mới query). Cảnh báo 409 cần xác nhận: `useXacNhanCanhBao`.
+**Feature khớp module backend** (`Services/<Module>`): `nguoi-dung` (đăng nhập/OTP, tài khoản, quản trị tài khoản) · `ho-so` (hồ sơ, sổ tiêm, lịch đề xuất, AI giải thích lịch, tra cứu) · `danh-muc` (quản trị vaccine, hãng/nhóm bệnh, cơ sở, khung giờ; dữ liệu danh mục, ô chọn phường/xã) · `kho` · `dat-lich` (danh mục vaccine công khai, giỏ, đặt lịch, phiếu của tôi, thanh toán, quản trị phiếu) · `tai-co-so` (tiếp nhận, khám, tiêm) · `tcmr` · `thong-bao` · `tro-chuyen` (chat, tư vấn, tài liệu/cấu hình AI) · `thong-ke` · `trang-chu`.
+
+**Quy tắc phụ thuộc** (luật `no-restricted-imports` trong `.oxlintrc.json` chặn khi vi phạm):
+- `app` → `features` / `layouts` → `components/ui`, `lib`, `hooks`, `types`, `constants`, `utils`, `config`. Thư mục dùng chung **không** import `features`.
+- Ngoài feature chỉ import qua `@/features/<tên>` (`index.ts`); trong feature import đường dẫn đầy đủ `@/features/<tên>/...`, cùng thư mục dùng `./x`. Riêng trang được `app/routes` lazy-load theo đường dẫn `@/features/<tên>/pages/<trang>`.
+- Phụ thuộc giữa feature **một chiều, không vòng** (`import/no-cycle`). Hiện tại: `dat-lich` → `ho-so`, `tai-co-so`, `danh-muc`, `nguoi-dung`; `tai-co-so` → `ho-so`, `danh-muc`; `tro-chuyen` → `ho-so`, `nguoi-dung`; `tcmr` → `danh-muc`, `nguoi-dung`; `trang-chu` → `tcmr`, `danh-muc`; các feature còn lại chỉ → `danh-muc`. Hai feature cần nhau thì chuyển phần dùng chung về feature "chủ" hoặc lên `components/ui`/`types` nếu không có nghiệp vụ.
+- Thêm thứ cần dùng ở feature khác: export trong `index.ts` của feature đó (`export *` cho module, `export { default as xxxService }` cho service).
+
+**Thêm trang:** `features/<tên>/pages/<trang>/index.tsx` (export default) → đường dẫn trong `app/routes/paths.ts` → một dòng trong `app/routes/index.tsx` (kèm vai trò) → menu `layouts/menu-config.tsx` nếu là trang dashboard. Mỗi trang bắt đầu bằng `<PageHeader />`.
+
+**Cách viết:**
+- Gọi API qua `features/<tên>/api/*-service.ts` → `http.get/post/put/del<T>()`; **không** gọi `fetch` trực tiếp. Kiểu khớp DTO backend (camelCase) ở `features/<tên>/types/`.
+- Đọc dữ liệu: `useQuery`, query key là hằng `XXX_KEYS` trong hook của feature. Ghi dữ liệu: `useBaseMutation` (tự báo thành công/lỗi + làm mới query). Cảnh báo 409 cần xác nhận: `useXacNhanCanhBao`.
 - Form: `Form` của antd; lỗi theo trường từ backend gắn bằng `applyFormErrors(form, error)`.
 - Trạng thái hiển thị bằng `<StatusTag map={...} value={...} />`; tiền/ngày/tuổi bằng `utils/format.ts`; in giấy tờ bằng `utils/print.ts` (`inNoiDung`).
-- Đường dẫn dùng `PATHS` + `toPath()`; trang mới: thêm vào `paths.ts`, `routes/index.tsx` (kèm vai trò), menu `menu-config.tsx` nếu là trang dashboard. Mỗi trang bắt đầu bằng `<PageHeader />`.
-- Hook không được gọi sau `return` sớm (kiểm tra kỹ khi thêm hook vào component có `if (...) return`).
-- **Ant Design 6**: `Space orientation` (không `direction`), `destroyOnHidden`, `Card variant`, `Descriptions items`, `Alert/notification title` (không `message`), `Dropdown popupRender`, `Steps content`, `Statistic styles={{ content }}`, `Select showSearch={{ ... }}`. Ưu tiên `Flex`. Theme ở `configs/theme.ts` (cssVar key `tc`), CSS trang chủ `lp-*`/`pl-*` ở `styles.css`.
+- TypeScript `strict`; `import type` cho kiểu (`consistent-type-imports`); so sánh `===` (`eqeqeq`); hook không gọi sau `return` sớm. Prettier: không `;`, nháy đơn, rộng 120, `trailingComma: all`.
+- **Ant Design 6**: `Space orientation` (không `direction`), `destroyOnHidden`, `Card variant`, `Descriptions items`, `Alert/notification title` (không `message`), `Dropdown popupRender`, `Steps content`, `Statistic styles={{ content }}`, `Select showSearch={{ ... }}`. Ưu tiên `Flex`.
 - Bảng có thể rộng: `scroll={{ x: 'max-content' }}`; giao diện phải dùng được ở màn hẹp.
+- Test (Vitest) đặt cạnh code trong `__tests__/` (`*.test.ts`); hàm thuần có logic mới thì viết test.
 
 ## 11. Nội dung giao diện
 
@@ -149,7 +162,8 @@ frontend/src/
 - Cảnh báo lệch độ tuổi chỉ **cảnh báo**, không chặn. Cho đặt lịch trong ngày với khung giờ chưa kết thúc.
 - Không làm: vaccine sống (`laVaccineSong`), danh sách người đã tiêm theo số lô, sửa Rule Engine thay mũi theo bệnh (ví dụ 5in1 → Hexaxim) – **chỉ làm khi người dùng yêu cầu**.
 - Test chạy trên PostgreSQL thật, không dùng EF InMemory (cần ràng buộc unique, filter index thật).
+- **Hệ thống chạy một instance API.** Tác vụ nền (nhắc lịch, tự mời TCMR, đóng phiếu quá hạn) chạy trong process API, gửi email bằng `Task.Run`: là cố ý, không thêm khóa phân tán / hàng đợi. Giới hạn: email đang gửi dở có thể mất nếu API khởi động lại (thông báo web vẫn còn).
 
 ## 13. Khoảng trống đã biết (đừng giả định đã có)
 
-Chưa có: số thứ tự (STT) xếp hàng khi check-in; báo cho người đã được mời (chưa đăng ký) khi đợt bị hủy; gửi SMS; đồng bộ Hệ thống thông tin tiêm chủng quốc gia; test frontend; CI/CD; ràng buộc CHECK trong CSDL. Danh mục phường/xã lấy từ nguồn tra cứu không chính thức, cần đối chiếu danh mục của Cục Thống kê.
+Chưa có: số thứ tự (STT) xếp hàng khi check-in; báo cho người đã được mời (chưa đăng ký) khi đợt bị hủy; gửi SMS; đồng bộ Hệ thống thông tin tiêm chủng quốc gia; test component/hook frontend (mới có test hàm thuần); CI/CD; ràng buộc CHECK trong CSDL. Danh mục phường/xã lấy từ nguồn tra cứu không chính thức, cần đối chiếu danh mục của Cục Thống kê.
