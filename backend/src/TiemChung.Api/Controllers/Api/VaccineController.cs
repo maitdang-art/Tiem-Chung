@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.Vaccine.Requests;
@@ -8,6 +9,7 @@ namespace TiemChung.Api.Controllers.Api;
 
 /// <summary>Tra cứu vaccine công khai (không cần đăng nhập).</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/vaccine")]
 public class VaccineController(IVaccineService vaccineService) : ControllerBase
 {

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -71,7 +72,9 @@ public static class ServiceCollectionExtensions
                 },
             };
         });
-        services.AddAuthorization();
+        // Mặc định mọi endpoint phải đăng nhập: endpoint công khai phải ghi rõ [AllowAnonymous],
+        // quên gắn [Authorize] không làm lộ API
+        services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         return services;
     }
 

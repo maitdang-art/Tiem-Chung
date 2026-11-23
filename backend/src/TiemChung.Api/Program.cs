@@ -28,8 +28,8 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference(); // tài liệu API: /scalar
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous(); // tài liệu API: /scalar
 }
 
 if (app.Configuration.GetValue("Database:TuDongMigrate", app.Environment.IsDevelopment()))

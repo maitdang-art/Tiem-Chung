@@ -12,14 +12,17 @@ namespace TiemChung.Api.Controllers.Api;
 [Route("api/auth")]
 public class AuthController(IAuthService authService, ICurrentUser currentUser) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost("dang-nhap")]
     public async Task<ApiResponse<TokenResponse>> DangNhap(DangNhapRequest request, CancellationToken ct) =>
         ApiResponse<TokenResponse>.Ok(await authService.DangNhapAsync(request, ct), "Đăng nhập thành công");
 
+    [AllowAnonymous]
     [HttpPost("lam-moi-token")]
     public async Task<ApiResponse<TokenResponse>> LamMoiToken(RefreshTokenRequest request, CancellationToken ct) =>
         ApiResponse<TokenResponse>.Ok(await authService.LamMoiTokenAsync(request.RefreshToken, ct));
 
+    [AllowAnonymous]
     [HttpPost("dang-xuat")]
     public async Task<ApiResponse<bool>> DangXuat(RefreshTokenRequest request, CancellationToken ct)
     {
@@ -27,6 +30,7 @@ public class AuthController(IAuthService authService, ICurrentUser currentUser) 
         return ApiResponse<bool>.Ok(true, "Đã đăng xuất");
     }
 
+    [AllowAnonymous]
     [HttpPost("dang-ky")]
     public async Task<ApiResponse<bool>> DangKy(DangKyRequest request, CancellationToken ct)
     {
@@ -34,6 +38,7 @@ public class AuthController(IAuthService authService, ICurrentUser currentUser) 
         return ApiResponse<bool>.Ok(true, "Đăng ký thành công. Vui lòng nhập mã OTP đã gửi qua email.");
     }
 
+    [AllowAnonymous]
     [HttpPost("gui-lai-otp")]
     public async Task<ApiResponse<bool>> GuiLaiOtp(EmailRequest request, CancellationToken ct)
     {
@@ -41,10 +46,12 @@ public class AuthController(IAuthService authService, ICurrentUser currentUser) 
         return ApiResponse<bool>.Ok(true, "Đã gửi lại mã OTP");
     }
 
+    [AllowAnonymous]
     [HttpPost("xac-thuc-otp")]
     public async Task<ApiResponse<TokenResponse>> XacThucOtp(XacThucOtpRequest request, CancellationToken ct) =>
         ApiResponse<TokenResponse>.Ok(await authService.XacThucOtpAsync(request, ct), "Kích hoạt tài khoản thành công");
 
+    [AllowAnonymous]
     [HttpPost("quen-mat-khau")]
     public async Task<ApiResponse<bool>> QuenMatKhau(EmailRequest request, CancellationToken ct)
     {
@@ -52,6 +59,7 @@ public class AuthController(IAuthService authService, ICurrentUser currentUser) 
         return ApiResponse<bool>.Ok(true, "Đã gửi mã OTP đặt lại mật khẩu");
     }
 
+    [AllowAnonymous]
     [HttpPost("dat-lai-mat-khau")]
     public async Task<ApiResponse<bool>> DatLaiMatKhau(DatLaiMatKhauRequest request, CancellationToken ct)
     {

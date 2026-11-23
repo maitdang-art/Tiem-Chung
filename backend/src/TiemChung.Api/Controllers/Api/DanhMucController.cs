@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiemChung.Application.Common.Models;
 using TiemChung.Application.Dtos.DanhMuc.Responses;
@@ -7,6 +8,7 @@ namespace TiemChung.Api.Controllers.Api;
 
 /// <summary>Danh mục công khai dùng cho bộ lọc, ô chọn.</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/danh-muc")]
 public class DanhMucController(IDanhMucService danhMucService) : ControllerBase
 {

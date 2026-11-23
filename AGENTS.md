@@ -81,7 +81,7 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 
 - Mỏng: nhận DTO, gọi service, trả `ApiResponse`. Không viết nghiệp vụ, không dùng `DbContext` trong controller.
 - `[ApiController]`, `[Route("api/...")]`, truyền `CancellationToken`.
-- **Mỗi controller khai báo rõ** `[Authorize(Roles = VaiTros.XXX)]` hoặc `[AllowAnonymous]`. Lễ tân/bác sĩ/điều dưỡng chỉ thao tác dữ liệu **của cơ sở mình** (`ICurrentUser.CoSoBatBuoc`), kiểm tra trong service.
+- **Mặc định mọi endpoint phải đăng nhập** (`FallbackPolicy` trong `AddJwtAuthentication`); endpoint công khai phải ghi rõ `[AllowAnonymous]`. Mỗi controller (hoặc từng action) khai báo rõ `[Authorize(Roles = VaiTros.XXX)]` hoặc `[AllowAnonymous]`; test `PhanQuyenApiTests` báo lỗi nếu thiếu. Chú ý `[AllowAnonymous]` ở lớp sẽ thắng `[Authorize]` ở action, nên controller trộn công khai/cần đăng nhập thì gắn theo từng action (như `AuthController`). Lễ tân/bác sĩ/điều dưỡng chỉ thao tác dữ liệu **của cơ sở mình** (`ICurrentUser.CoSoBatBuoc`), kiểm tra trong service.
 
 ## 6. Xác thực
 
