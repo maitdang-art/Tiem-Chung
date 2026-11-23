@@ -5,10 +5,9 @@ import type {
   DangNhapRequest,
   DatLaiMatKhauRequest,
   DoiMatKhauRequest,
-  NguoiDung,
-  TokenResponse,
   XacThucOtpRequest,
 } from '@/features/nguoi-dung/types/auth'
+import type { NguoiDung, TokenResponse } from '@/types/phien'
 
 const resource = '/api/auth'
 

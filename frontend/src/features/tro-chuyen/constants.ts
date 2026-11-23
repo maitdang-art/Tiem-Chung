@@ -38,9 +38,6 @@ export const TEN_LOAI_NGUOI_GUI: StatusMap = {
 /** Khớp GioiHanChat.DoDaiTinNhan ở backend. */
 export const DO_DAI_TIN_NHAN_TOI_DA = 1000
 
-export const LOI_NHAC_THAM_KHAO =
-  'Thông tin AI chỉ mang tính tham khảo, không thay thế khám sàng lọc và tư vấn của cán bộ y tế.'
-
 export const LOI_CHAO =
   'Xin chào! Tôi là trợ lý tư vấn tiêm chủng của thành phố Đà Nẵng. Bạn có thể hỏi về vaccine, lịch tiêm, ' +
   'phản ứng sau tiêm… Khi cần, bấm **Gặp nhân viên** để được tư vấn trực tiếp.'

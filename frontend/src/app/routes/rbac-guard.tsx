@@ -2,7 +2,7 @@ import { Result } from 'antd'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { VaiTro } from '@/constants/roles'
-import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { useAuth } from '@/features/nguoi-dung'
 import { PATHS } from './paths'
 
 interface Props {

@@ -4,7 +4,7 @@ import { queryClient } from '@/lib/query-client'
 import { startRealtime, stopRealtime } from '@/lib/realtime'
 import authService from '@/features/nguoi-dung/api/auth-service'
 import { AuthContext } from './auth-context-value'
-import type { NguoiDung, TokenResponse } from '@/features/nguoi-dung/types/auth'
+import type { NguoiDung, TokenResponse } from '@/types/phien'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<NguoiDung | null>(() => getSession()?.nguoiDung ?? null)

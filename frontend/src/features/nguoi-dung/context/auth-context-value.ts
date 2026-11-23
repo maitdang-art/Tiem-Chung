@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { NguoiDung, TokenResponse } from '@/features/nguoi-dung/types/auth'
+import type { NguoiDung, TokenResponse } from '@/types/phien'
 
 export interface AuthContextValue {
   user: NguoiDung | null

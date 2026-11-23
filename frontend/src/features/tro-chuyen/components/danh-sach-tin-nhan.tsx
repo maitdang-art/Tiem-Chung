@@ -1,7 +1,7 @@
 import { CustomerServiceOutlined, LoadingOutlined, RobotOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Flex, Typography } from 'antd'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { NoiDungTinNhan } from './noi-dung-tin-nhan'
+import { NoiDungTinNhan } from '@/components/ui/noi-dung-tin-nhan'
 import { LOAI_NGUOI_GUI } from '@/features/tro-chuyen/constants'
 import type { TinNhan } from '@/features/tro-chuyen/types/chat-ai'
 import { formatNgayGio } from '@/utils/format'

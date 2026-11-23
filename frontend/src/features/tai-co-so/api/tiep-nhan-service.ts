@@ -1,6 +1,6 @@
 import { http } from '@/lib/http'
 import type { PaginationResponse } from '@/types/common'
-import type { HoSo } from '@/features/ho-so/types/ho-so'
+import type { HoSo } from '@/features/ho-so'
 import type {
   DangKyTaiQuayRequest,
   DangKyTaiQuayResponse,

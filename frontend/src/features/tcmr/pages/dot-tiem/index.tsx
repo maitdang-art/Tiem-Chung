@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { LichTcmrTable } from '@/features/tcmr/components/lich-tcmr-table'
 import { VAI_TRO } from '@/constants/roles'
-import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { useAuth } from '@/features/nguoi-dung'
 import { DotCard } from '@/features/tcmr/pages/dot-tiem/components/dot-card'
-import { useDotDangMo, useLichQuocGia } from '@/features/tcmr/pages/dot-tiem/hooks/use-dot-tiem'
+import { useDotDangMo, useLichQuocGia } from '@/features/tcmr/hooks/use-dot-tiem'
 import { PATHS } from '@/app/routes/paths'
 
 export default function DotTiemPage() {

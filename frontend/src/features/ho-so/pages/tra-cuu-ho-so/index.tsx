@@ -6,8 +6,8 @@ import { StatusTag } from '@/components/ui/status-tag'
 import { QUAN_HE } from '@/constants/status'
 import { HoSoChiTiet } from '@/features/ho-so/pages/tra-cuu-ho-so/components/ho-so-chi-tiet'
 import traCuuHoSoService from '@/features/ho-so/api/tra-cuu-ho-so-service'
-import type { HoSoTraCuu } from '@/features/tai-co-so/types/tai-co-so'
 import { formatNgay } from '@/utils/format'
+import type { HoSoTraCuu } from '@/features/ho-so/types/ho-so'
 
 const TRA_CUU_KEYS = {
   timKiem: (tuKhoa: string, trang: number) => ['tra-cuu-ho-so', tuKhoa, trang] as const,

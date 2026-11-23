@@ -1,5 +1,5 @@
 import { http } from '@/lib/http'
-import type { GiaiThichLich } from '@/features/tro-chuyen/types/chat-ai'
+import type { GiaiThichLich } from '@/features/ho-so/types/giai-thich-lich'
 
 const url = (maHoSo: string) => `/api/ho-so/${maHoSo}/giai-thich-lich`
 

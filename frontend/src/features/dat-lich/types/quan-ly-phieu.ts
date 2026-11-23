@@ -1,6 +1,6 @@
 import type { BaseQuery } from '@/types/common'
 import type { ThanhToanPhieu } from './phieu-cua-toi'
-import type { PhieuTaiCoSo } from '@/features/tai-co-so/types/tai-co-so'
+import type { PhieuTaiCoSo } from '@/features/tai-co-so'
 
 export interface QuanLyPhieuQuery extends BaseQuery {
   maCoSo?: string

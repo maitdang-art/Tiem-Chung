@@ -53,3 +53,17 @@ export interface MuiDaTiem {
   ngayHenMuiTiep: string | null
   trangThai: string
 }
+
+export interface HoSoTraCuu {
+  maHoSo: string
+  hoTen: string
+  ngaySinh: string
+  tuoiThang: number
+  gioiTinh: string
+  quanHe: string
+  soDinhDanh: string | null
+  /** Chủ tài khoản, hoặc người liên hệ ghi tại quầy khi hồ sơ chưa có tài khoản. */
+  tenLienHe: string | null
+  sdtLienHe: string | null
+  coTaiKhoan: boolean
+}

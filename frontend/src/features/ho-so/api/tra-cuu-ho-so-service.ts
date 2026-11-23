@@ -1,6 +1,6 @@
 import { http } from '@/lib/http'
 import type { BaseQuery, PaginationResponse } from '@/types/common'
-import type { HoSoTraCuu } from '@/features/tai-co-so/types/tai-co-so'
+import type { HoSoTraCuu } from '@/features/ho-so/types/ho-so'
 
 const traCuuHoSoService = {
   timKiem: (params: BaseQuery) =>

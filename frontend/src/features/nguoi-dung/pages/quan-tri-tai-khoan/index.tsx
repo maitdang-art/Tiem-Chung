@@ -4,10 +4,9 @@ import { App, Button, Flex, Input, Select, Space, Table, Tooltip, type TableColu
 import { useState } from 'react'
 import { PageHeader } from '@/components/ui/page-header'
 import { StatusTag } from '@/components/ui/status-tag'
-import { VAI_TRO_TAG } from '@/features/danh-muc/constants'
+import { VAI_TRO_TAG, useCoSoQuanTri } from '@/features/danh-muc'
 import { TRANG_THAI_TAI_KHOAN, toOptions } from '@/constants/status'
 import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
-import { useCoSoQuanTri } from '@/features/danh-muc/hooks/use-danh-muc'
 import { DatLaiMatKhauModal } from '@/features/nguoi-dung/pages/quan-tri-tai-khoan/components/dat-lai-mat-khau-modal'
 import { TaiKhoanFormModal } from '@/features/nguoi-dung/pages/quan-tri-tai-khoan/components/tai-khoan-form-modal'
 import {

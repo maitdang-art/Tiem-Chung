@@ -1,5 +1,5 @@
 import type { BaseQuery } from '@/types/common'
-import type { PhuongXa } from '@/features/danh-muc/types/phuong-xa'
+import type { PhuongXa } from '@/features/danh-muc'
 
 // ---------------- Chương trình & lịch TCMR quốc gia ----------------
 

@@ -1,12 +1,9 @@
 import { Col, Empty, Flex, Input, Pagination, Row, Select, Spin } from 'antd'
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/ui/page-header'
-import { MOC_TUOI } from '@/features/danh-muc/constants'
+import { MOC_TUOI, useNhomBenh, useVaccineSearch, type VaccineQuery } from '@/features/danh-muc'
 import { LOAI_CHUONG_TRINH, toOptions } from '@/constants/status'
-import { useNhomBenh } from '@/features/danh-muc/hooks/use-danh-muc'
-import { useVaccineSearch } from '@/features/danh-muc/hooks/use-vaccine'
-import { VaccineCard } from '@/features/danh-muc/pages/vaccine/components/vaccine-card'
-import type { VaccineQuery } from '@/features/danh-muc/types/vaccine'
+import { VaccineCard } from '@/features/dat-lich/pages/vaccine/components/vaccine-card'
 
 const PER_PAGE = 12
 

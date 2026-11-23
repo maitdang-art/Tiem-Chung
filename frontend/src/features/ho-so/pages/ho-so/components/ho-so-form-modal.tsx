@@ -1,7 +1,7 @@
 import { DatePicker, Form, Input, Modal, Radio, Select } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect } from 'react'
-import { PhuongXaSelect } from '@/features/danh-muc/components/phuong-xa-select'
+import { PhuongXaSelect } from '@/features/danh-muc'
 import { QUAN_HE, toOptions } from '@/constants/status'
 import { useHoSoMutations } from '@/features/ho-so/pages/ho-so/hooks/use-ho-so-mutations'
 import type { HoSo, LuuHoSoRequest } from '@/features/ho-so/types/ho-so'

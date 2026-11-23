@@ -19,10 +19,9 @@ import { PageHeader } from '@/components/ui/page-header'
 import { StatusTag } from '@/components/ui/status-tag'
 import { ThemVaoGioButton } from '@/features/dat-lich/components/them-vao-gio-button'
 import { DON_VI_TINH, DUONG_DUNG, LOAI_CHUONG_TRINH } from '@/constants/status'
-import { useVaccine } from '@/features/danh-muc/hooks/use-vaccine'
-import { VaccineImage } from '@/features/danh-muc/pages/vaccine/components/vaccine-card'
+import { useVaccine, type PhacDo } from '@/features/danh-muc'
+import { VaccineImage } from '@/features/dat-lich/pages/vaccine/components/vaccine-card'
 import { PATHS } from '@/app/routes/paths'
-import type { PhacDo } from '@/features/danh-muc/types/vaccine'
 import { formatDoTuoi, formatLieuLuong, formatTien, formatTuoi } from '@/utils/format'
 
 const phacDoColumns: TableColumnsType<PhacDo> = [

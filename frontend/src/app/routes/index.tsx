@@ -2,8 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { NHAN_VIEN, VAI_TRO } from '@/constants/roles'
 import { DashboardLayout } from '@/layouts/dashboard-layout'
 import { PublicLayout } from '@/layouts/public-layout'
-import { PATHS } from './paths'
-import { guard, page } from './lazy-page'
+import { PATHS } from '@/app/routes/paths'
+import { guard, page } from '@/app/routes/lazy-page'
 
 const { NGUOI_DAN, LE_TAN_THU_NGAN, BAC_SI, DIEU_DUONG, QUAN_TRI_VIEN } = VAI_TRO
 
@@ -12,8 +12,8 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: PATHS.HOME, element: page(() => import('@/features/trang-chu/pages/trang-chu')) },
-      { path: PATHS.VACCINE, element: page(() => import('@/features/danh-muc/pages/vaccine')) },
-      { path: PATHS.VACCINE_CHI_TIET, element: page(() => import('@/features/danh-muc/pages/vaccine-chi-tiet')) },
+      { path: PATHS.VACCINE, element: page(() => import('@/features/dat-lich/pages/vaccine')) },
+      { path: PATHS.VACCINE_CHI_TIET, element: page(() => import('@/features/dat-lich/pages/vaccine-chi-tiet')) },
       { path: PATHS.DOT_TIEM, element: page(() => import('@/features/tcmr/pages/dot-tiem')) },
       { path: PATHS.TU_VAN, element: page(() => import('@/features/tro-chuyen/pages/tu-van')) },
       { path: PATHS.DANG_NHAP, element: page(() => import('@/features/nguoi-dung/pages/login')) },

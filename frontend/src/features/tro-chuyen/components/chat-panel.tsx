@@ -10,11 +10,11 @@ import {
   GOI_Y_CO_HO_SO,
   LOAI_NGUOI_GUI,
   LOI_CHAO,
-  LOI_NHAC_THAM_KHAO,
   TRANG_THAI_CUOC,
 } from '@/features/tro-chuyen/constants'
 import type { TroChuyenState } from '@/features/tro-chuyen/hooks/use-tro-chuyen'
 import { PATHS } from '@/app/routes/paths'
+import { LOI_NHAC_THAM_KHAO } from '@/constants/ai'
 
 interface Props {
   /** Trạng thái từ useTroChuyen() của component cha (để cha đọc được số tin chưa đọc…). */

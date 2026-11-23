@@ -1,4 +1,4 @@
-import type { NguoiDung, TokenResponse } from '@/features/nguoi-dung/types/auth'
+import type { NguoiDung, TokenResponse } from '@/types/phien'
 
 // Lưu phiên đăng nhập ở localStorage để giữ đăng nhập khi tải lại trang.
 const KEY = 'tiemchung.session'

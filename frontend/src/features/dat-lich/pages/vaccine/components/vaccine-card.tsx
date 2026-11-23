@@ -5,7 +5,7 @@ import { StatusTag } from '@/components/ui/status-tag'
 import { ThemVaoGioButton } from '@/features/dat-lich/components/them-vao-gio-button'
 import { LOAI_CHUONG_TRINH } from '@/constants/status'
 import { PATHS, toPath } from '@/app/routes/paths'
-import type { VaccineTomTat } from '@/features/danh-muc/types/vaccine'
+import type { VaccineTomTat } from '@/features/danh-muc'
 import { formatDoTuoi, formatTien } from '@/utils/format'
 import { toUploadUrl } from '@/utils/upload'
 

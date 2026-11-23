@@ -1,5 +1,5 @@
 import type { BaseQuery } from '@/types/common'
-import type { HoSo, MuiDaTiem } from '@/features/ho-so/types/ho-so'
+import type { HoSo, MuiDaTiem } from '@/features/ho-so'
 
 /** Một mũi trong phiếu đăng ký. */
 export interface ChiTietPhieu {
@@ -171,20 +171,6 @@ export interface KetThucTheoDoiRequest {
   moTaPhanUng?: string | null
   xuLy?: string | null
   ketLuan: string
-}
-
-export interface HoSoTraCuu {
-  maHoSo: string
-  hoTen: string
-  ngaySinh: string
-  tuoiThang: number
-  gioiTinh: string
-  quanHe: string
-  soDinhDanh: string | null
-  /** Chủ tài khoản, hoặc người liên hệ ghi tại quầy khi hồ sơ chưa có tài khoản. */
-  tenLienHe: string | null
-  sdtLienHe: string | null
-  coTaiKhoan: boolean
 }
 
 /** Khung giờ hôm nay của cơ sở – lễ tân chọn khi đăng ký tại quầy. */

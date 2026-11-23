@@ -1,5 +1,5 @@
 import { Alert, Drawer, Flex, Spin, Tabs } from 'antd'
-import { SoTiemTable } from '@/features/ho-so/components/so-tiem-table'
+import { SoTiemTable } from '@/features/ho-so'
 import { PhieuThongTin } from '@/features/tai-co-so/components/phieu-thong-tin'
 import { KhamForm } from './kham-form'
 import { usePhieuKham } from '@/features/tai-co-so/pages/kham-sang-loc/hooks/use-kham-sang-loc'

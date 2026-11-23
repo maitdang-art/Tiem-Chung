@@ -1,7 +1,7 @@
 import { Form, Input, Modal, Select } from 'antd'
 import { useEffect } from 'react'
 import { NHAN_VIEN, TEN_VAI_TRO, VAI_TRO, type VaiTro } from '@/constants/roles'
-import { useCoSoQuanTri } from '@/features/danh-muc/hooks/use-danh-muc'
+import { useCoSoQuanTri } from '@/features/danh-muc'
 import { useTaiKhoanMutations } from '@/features/nguoi-dung/pages/quan-tri-tai-khoan/hooks/use-tai-khoan-mutations'
 import type { TaiKhoan, TaoTaiKhoanRequest } from '@/features/nguoi-dung/types/quan-ly-tai-khoan'
 import { applyFormErrors } from '@/utils/error'

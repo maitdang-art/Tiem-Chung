@@ -2,7 +2,7 @@ import { DownOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Button, Dropdown, Flex, Typography, type MenuProps } from 'antd'
 import { useNavigate } from 'react-router'
 import { NHAN_VIEN, TEN_VAI_TRO, VAI_TRO } from '@/constants/roles'
-import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { useAuth } from '@/features/nguoi-dung'
 import { trangChuTheoVaiTro } from './menu-config'
 import { PATHS } from '@/app/routes/paths'
 

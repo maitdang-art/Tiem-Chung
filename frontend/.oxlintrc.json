@@ -1,16 +1,324 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc", "import"],
-  "categories": { "correctness": "error" },
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "eqeqeq": ["error", "always", { "null": "ignore" }],
-    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-console": [
+      "warn",
+      {
+        "allow": [
+          "warn",
+          "error"
+        ]
+      }
+    ],
     "typescript/no-explicit-any": "warn",
     "typescript/consistent-type-imports": "error",
     "import/no-cycle": "error",
     "import/no-duplicates": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/features/danh-muc/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/danh-muc/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/dat-lich/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/dat-lich/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/ho-so/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/ho-so/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/kho/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/kho/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/nguoi-dung/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/nguoi-dung/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/tai-co-so/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/tai-co-so/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/tcmr/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/tcmr/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/thong-bao/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/thong-bao/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/thong-ke/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/thong-ke/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/trang-chu/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/trang-chu/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/tro-chuyen/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/tro-chuyen/**"
+                ],
+                "message": "Chỉ import feature khác qua '@/features/<tên>' (index.ts); không import file nội bộ của feature khác."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/**",
+        "src/components/**",
+        "src/hooks/**",
+        "src/utils/**",
+        "src/constants/**",
+        "src/types/**",
+        "src/config/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features",
+                  "@/features/**"
+                ],
+                "message": "Code dùng chung (lib, components/ui, hooks, utils, constants, types, config) không được import feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/**",
+        "src/layouts/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**",
+                  "!@/features/*/pages/**"
+                ],
+                "message": "app/ và layouts/ chỉ import feature qua index.ts, riêng trang (pages/) được lazy-load theo đường dẫn."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

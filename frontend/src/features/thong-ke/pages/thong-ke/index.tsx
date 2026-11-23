@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { StatusTag } from '@/components/ui/status-tag'
 import { MUC_DO_PHAN_UNG } from '@/constants/status'
-import { useCoSoQuanTri } from '@/features/danh-muc/hooks/use-danh-muc'
+import { useCoSoQuanTri } from '@/features/danh-muc'
 import {
   ChuongTrinhChart,
   MuiTheoNgayChart,

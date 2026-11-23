@@ -15,14 +15,14 @@ import {
   type TableColumnsType,
 } from 'antd'
 import { useState } from 'react'
-import { NoiDungTinNhan } from './noi-dung-tin-nhan'
+import { NoiDungTinNhan } from '@/components/ui/noi-dung-tin-nhan'
 import { StatusTag } from '@/components/ui/status-tag'
-import { LOI_NHAC_THAM_KHAO } from '@/features/tro-chuyen/constants'
 import { TRANG_THAI_MUI_DE_XUAT } from '@/constants/status'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
-import giaiThichLichService from '@/features/tro-chuyen/api/giai-thich-lich-service'
-import type { GiaiThichLich, MuiGoiY } from '@/features/tro-chuyen/types/chat-ai'
+import giaiThichLichService from '@/features/ho-so/api/giai-thich-lich-service'
 import { formatNgay, formatNgayGio } from '@/utils/format'
+import { LOI_NHAC_THAM_KHAO } from '@/constants/ai'
+import type { GiaiThichLich, MuiGoiY } from '@/features/ho-so/types/giai-thich-lich'
 
 const GIAI_THICH_LICH_KEYS = { lichSu: (maHoSo: string) => ['giai-thich-lich', maHoSo] as const }
 

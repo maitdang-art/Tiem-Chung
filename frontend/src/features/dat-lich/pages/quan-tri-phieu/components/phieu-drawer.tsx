@@ -15,14 +15,13 @@ import {
 } from 'antd'
 import { useState } from 'react'
 import { StatusTag } from '@/components/ui/status-tag'
-import { ChiTietPhieuTable } from '@/features/tai-co-so/components/chi-tiet-phieu-table'
+import { ChiTietPhieuTable, LOAI_PHIEU } from '@/features/tai-co-so'
 import {
   PHUONG_THUC_THANH_TOAN,
   TRANG_THAI_PHIEU,
   TRANG_THAI_THANH_TOAN,
   TRANG_THAI_THANH_TOAN_PHIEU,
 } from '@/constants/status'
-import { LOAI_PHIEU } from '@/features/tai-co-so/constants'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import { QUAN_LY_PHIEU_KEYS } from '@/features/dat-lich/pages/quan-tri-phieu/keys'
 import quanLyPhieuService from '@/features/dat-lich/api/quan-ly-phieu-service'

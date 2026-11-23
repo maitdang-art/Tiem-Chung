@@ -5,7 +5,7 @@ import { LichDeXuatTable } from '@/features/ho-so/components/lich-de-xuat-table'
 import { SoTiemTable } from '@/features/ho-so/components/so-tiem-table'
 import { GIOI_TINH, QUAN_HE } from '@/constants/status'
 import { useHoSo, useLichDeXuat, useSoTiem } from '@/features/ho-so/hooks/use-ho-so'
-import { usePhuongXa } from '@/features/danh-muc/hooks/use-phuong-xa'
+import { usePhuongXa } from '@/features/danh-muc'
 import { formatNgay, formatTuoi } from '@/utils/format'
 
 /** Hồ sơ + sổ tiêm + lịch đề xuất của một người (dùng lại API /api/ho-so/{id}). */

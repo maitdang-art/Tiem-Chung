@@ -6,7 +6,7 @@ import { StatusTag } from '@/components/ui/status-tag'
 import { DO_DAI_TIN_NHAN_TOI_DA, LOAI_NGUOI_GUI, TRANG_THAI_CUOC } from '@/features/tro-chuyen/constants'
 import { VAI_TRO } from '@/constants/roles'
 import { TRANG_THAI_CHAT } from '@/constants/status'
-import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { useAuth } from '@/features/nguoi-dung'
 import { useCuocTuVan } from '@/features/tro-chuyen/pages/ban-tu-van/hooks/use-tu-van'
 import { formatNgayGio } from '@/utils/format'
 
