@@ -31,12 +31,18 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
         // ---------- Danh mục: mã viết tắt ----------
         VaiTro x => x.TenVaiTro switch
         {
-            VaiTros.QuanTriVien => "QTV", VaiTros.LeTanThuNgan => "LT", VaiTros.BacSi => "BS",
-            VaiTros.DieuDuong => "DD", VaiTros.NguoiDan => "ND", _ => await DuyNhatAsync(e, VietTat.MaNgan(x.TenVaiTro)),
+            VaiTros.QuanTriVien => "QTV",
+            VaiTros.LeTanThuNgan => "LT",
+            VaiTros.BacSi => "BS",
+            VaiTros.DieuDuong => "DD",
+            VaiTros.NguoiDan => "ND",
+            _ => await DuyNhatAsync(e, VietTat.MaNgan(x.TenVaiTro)),
         },
         ChuongTrinhTiemChung x => await DuyNhatAsync(e, x.LoaiChuongTrinh switch
         {
-            LoaiChuongTrinh.Tcmr => "MR", LoaiChuongTrinh.DichVu => "DV", _ => VietTat.MaNgan(x.TenChuongTrinh),
+            LoaiChuongTrinh.Tcmr => "MR",
+            LoaiChuongTrinh.DichVu => "DV",
+            _ => VietTat.MaNgan(x.TenChuongTrinh),
         }),
         NhomBenh x => await DuyNhatAsync(e, VietTat.MaNgan(x.TenNhomBenh)),         // VGB, BH, SOI, SXH…
         HangSanXuat x => await DuyNhatAsync(e, VietTat.MaHang(x.TenHang)),          // SAN, GSK, MSD, PFI…
@@ -147,25 +153,37 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
 
     private static string MaPhuongThuc(string phuongThuc) => phuongThuc switch
     {
-        PhuongThucThanhToan.VnPay => "VNP", PhuongThucThanhToan.TienMat => "TM",
-        PhuongThucThanhToan.ChuyenKhoan => "CK", PhuongThucThanhToan.The => "THE", _ => VietTat.MaNgan(phuongThuc),
+        PhuongThucThanhToan.VnPay => "VNP",
+        PhuongThucThanhToan.TienMat => "TM",
+        PhuongThucThanhToan.ChuyenKhoan => "CK",
+        PhuongThucThanhToan.The => "THE",
+        _ => VietTat.MaNgan(phuongThuc),
     };
 
     private static string MaLoaiThongBao(string loai) => loai switch
     {
-        LoaiThongBao.NhacLichTiem => "NHAC", LoaiThongBao.MoiTiemTcmr => "MOI", LoaiThongBao.KetQuaDuyet => "DUYET",
-        LoaiThongBao.DanDoSauTiem => "DANDO", LoaiThongBao.PhieuMoi => "PHIEU", LoaiThongBao.YeuCauHoTroChat => "HOTRO",
+        LoaiThongBao.NhacLichTiem => "NHAC",
+        LoaiThongBao.MoiTiemTcmr => "MOI",
+        LoaiThongBao.KetQuaDuyet => "DUYET",
+        LoaiThongBao.DanDoSauTiem => "DANDO",
+        LoaiThongBao.PhieuMoi => "PHIEU",
+        LoaiThongBao.YeuCauHoTroChat => "HOTRO",
         _ => "HT",
     };
 
     private static string MaNguoiGui(string loai) => loai switch
     {
-        LoaiNguoiGui.Ai => "AI", LoaiNguoiGui.NhanVien => "NV", _ => "ND",
+        LoaiNguoiGui.Ai => "AI",
+        LoaiNguoiGui.NhanVien => "NV",
+        _ => "ND",
     };
 
     private static string MaLoaiTaiLieu(string loai) => loai switch
     {
-        "VAN_BAN_PHAP_LUAT" => "PL", "HUONG_DAN_Y_KHOA" => "YK", "THONG_TIN_VACCINE" => "VC", "CAU_HOI_THUONG_GAP" => "FAQ",
+        "VAN_BAN_PHAP_LUAT" => "PL",
+        "HUONG_DAN_Y_KHOA" => "YK",
+        "THONG_TIN_VACCINE" => "VC",
+        "CAU_HOI_THUONG_GAP" => "FAQ",
         _ => VietTat.MaNgan(loai),
     };
 

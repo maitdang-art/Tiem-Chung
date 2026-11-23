@@ -54,7 +54,7 @@ public class ThuNganService(IAppDbContext db, ICurrentUser currentUser) : IThuNg
         var (truocThue, tienThue) = ThueHoaDon.TachThue(tongThanhToan, request.ThueSuat);
         db.HoaDon.Add(new HoaDon
         {
-            MaPhieu = maPhieu, MaNguoiLap = currentUser.Id, 
+            MaPhieu = maPhieu, MaNguoiLap = currentUser.Id,
             TongTienTruocThue = truocThue, ThueSuat = request.ThueSuat, TienThue = tienThue, TongThanhToan = tongThanhToan,
             NgayLap = DateTime.UtcNow,
         });

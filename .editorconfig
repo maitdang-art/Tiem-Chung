@@ -32,6 +32,9 @@ dotnet_style_namespace_match_folder = true:suggestion
 # Ngoặc nhọn xuống dòng (Allman) như code hiện tại
 csharp_new_line_before_open_brace = all
 csharp_prefer_braces = when_multiline:suggestion
+# Code dùng initializer gọn (nhiều thuộc tính trên một dòng): không bắt mỗi thuộc tính một dòng
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_members_in_anonymous_types = false
 
 # var khi kiểu đã rõ; ưu tiên primary constructor, collection expression, pattern matching
 csharp_style_var_for_built_in_types = true:suggestion

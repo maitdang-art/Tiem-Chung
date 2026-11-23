@@ -51,11 +51,11 @@ internal static class DieuKienDatLich
     public static CapTrung? TimTrung(IEnumerable<VaccineVaBenh> dsMoi, IReadOnlyCollection<VaccineVaBenh> dsDaCo)
     {
         foreach (var moi in dsMoi)
-        foreach (var daCo in dsDaCo)
-        {
-            var benhChung = moi.Benh.Intersect(daCo.Benh).ToList();
-            if (moi.MaVaccine == daCo.MaVaccine || benhChung.Count > 0) return new CapTrung(moi, daCo, benhChung);
-        }
+            foreach (var daCo in dsDaCo)
+            {
+                var benhChung = moi.Benh.Intersect(daCo.Benh).ToList();
+                if (moi.MaVaccine == daCo.MaVaccine || benhChung.Count > 0) return new CapTrung(moi, daCo, benhChung);
+            }
         return null;
     }
 
