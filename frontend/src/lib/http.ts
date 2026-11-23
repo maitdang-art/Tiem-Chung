@@ -1,6 +1,6 @@
-import { clearSession, getSession, saveSession } from '@/lib/auth-session'
+import { clearSession, getSession, saveSession } from './auth-session'
 import { ApiError, type ApiRes } from '@/types/common'
-import type { TokenResponse } from '@/types/auth'
+import type { TokenResponse } from '@/features/nguoi-dung/types/auth'
 
 type Params = Record<string, string | number | boolean | null | undefined>
 

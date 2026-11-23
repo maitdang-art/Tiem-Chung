@@ -18,7 +18,7 @@ import {
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 import { VAI_TRO, type VaiTro } from '@/constants/roles'
-import { PATHS } from '@/routes/paths'
+import { PATHS } from '@/app/routes/paths'
 
 export interface MenuItem {
   path: string

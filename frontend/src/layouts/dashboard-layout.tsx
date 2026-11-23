@@ -1,12 +1,12 @@
 import { Flex, Layout, Menu, Typography } from 'antd'
 import { useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
-import { LogoMark } from '@/components/logo-mark'
-import { NotificationBell } from '@/components/thong-bao/notification-bell'
-import { useAuth } from '@/hooks/use-auth'
-import { DASHBOARD_MENU } from '@/layouts/menu-config'
-import { UserMenu } from '@/layouts/user-menu'
-import { PATHS } from '@/routes/paths'
+import { LogoMark } from '@/components/ui/logo-mark'
+import { NotificationBell } from '@/features/thong-bao/components/notification-bell'
+import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { DASHBOARD_MENU } from './menu-config'
+import { UserMenu } from './user-menu'
+import { PATHS } from '@/app/routes/paths'
 
 /** Layout khu vực nhân viên (/nhan-vien) và quản trị (/quan-tri): menu trái lọc theo vai trò. */
 export function DashboardLayout() {

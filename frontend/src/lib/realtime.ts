@@ -1,6 +1,6 @@
 import { HubConnectionBuilder, HubConnectionState, LogLevel, type HubConnection } from '@microsoft/signalr'
-import { getSession } from '@/lib/auth-session'
-import { http } from '@/lib/http'
+import { getSession } from './auth-session'
+import { http } from './http'
 
 /**
  * Một kết nối SignalR duy nhất tới /hubs/app cho cả ứng dụng (thông báo, chat).

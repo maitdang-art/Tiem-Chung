@@ -2,9 +2,9 @@ import { DownOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Button, Dropdown, Flex, Typography, type MenuProps } from 'antd'
 import { useNavigate } from 'react-router'
 import { NHAN_VIEN, TEN_VAI_TRO, VAI_TRO } from '@/constants/roles'
-import { useAuth } from '@/hooks/use-auth'
-import { trangChuTheoVaiTro } from '@/layouts/menu-config'
-import { PATHS } from '@/routes/paths'
+import { useAuth } from '@/features/nguoi-dung/hooks/use-auth'
+import { trangChuTheoVaiTro } from './menu-config'
+import { PATHS } from '@/app/routes/paths'
 
 /** Avatar + menu tài khoản trên header (dùng chung cho mọi layout). */
 export function UserMenu() {
