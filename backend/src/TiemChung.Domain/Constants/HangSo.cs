@@ -213,6 +213,33 @@ public static class LoaiThongBao
     public const string HeThong = "HE_THONG";
 }
 
+/// <summary>Trạng thái email trong hàng đợi gửi (bảng NhatKyEmail).</summary>
+public static class TrangThaiEmail
+{
+    public const string ChoGui = "CHO_GUI";
+    public const string DangGui = "DANG_GUI";
+    public const string DaGui = "DA_GUI";
+    public const string ThatBai = "THAT_BAI";
+    /// <summary>Máy chủ chưa cấu hình SMTP: nội dung được ghi ra log thay vì gửi (môi trường phát triển).</summary>
+    public const string ChuaCauHinh = "CHUA_CAU_HINH";
+}
+
+/// <summary>Loại email: OTP hoặc loại thông báo được gửi kèm email. Số ưu tiên lớn gửi trước.</summary>
+public static class LoaiEmail
+{
+    public const string Otp = "OTP";
+
+    public static int UuTien(string loai) => loai switch
+    {
+        Otp => 100,                       // người dùng đang chờ nhập mã
+        LoaiThongBao.DanDoSauTiem => 60,
+        LoaiThongBao.NhacLichTiem => 50,
+        LoaiThongBao.KetQuaDuyet => 40,
+        LoaiThongBao.MoiTiemTcmr => 30,
+        _ => 20,
+    };
+}
+
 public static class KenhGui
 {
     public const string Web = "WEB";

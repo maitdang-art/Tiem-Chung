@@ -18,7 +18,7 @@ public class AuthServiceTests : ServiceTestBase
     public AuthServiceTests(TestDatabase database) : base(database)
     {
         var opt = MsOptions.Create(new JwtOptions { Secret = new string('k', 48) });
-        _service = new AuthService(Db, new BCryptPasswordHasher(), new JwtTokenService(opt), Email, opt);
+        _service = new AuthService(Db, new BCryptPasswordHasher(), new JwtTokenService(opt), TaoHangDoiEmail(), opt);
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public class AuthServiceTests : ServiceTestBase
         // Chưa nhập OTP thì chưa đăng nhập được
         await Assert.ThrowsAsync<ForbiddenException>(() => _service.DangNhapAsync(new DangNhapRequest(email, "123456")));
 
-        var otp = Email.DaGui.Single(x => x.Den == email).NoiDung.Split(": ")[1][..6];
+        var otp = (await EmailMoiNhatAsync(email)).NoiDung.Split(": ")[1][..6];
         var res = await _service.XacThucOtpAsync(new XacThucOtpRequest(email, otp));
 
         Assert.Equal(VaiTros.NguoiDan, res.NguoiDung.VaiTro);
@@ -88,7 +88,7 @@ public class AuthServiceTests : ServiceTestBase
     {
         var (tk, _) = await TaoNguoiDanMoiAsync();
         await _service.QuenMatKhauAsync(tk.Email!);
-        var otp = Email.DaGui.Single(x => x.Den == tk.Email).NoiDung.Split(": ")[1][..6];
+        var otp = (await EmailMoiNhatAsync(tk.Email!)).NoiDung.Split(": ")[1][..6];
 
         await _service.DatLaiMatKhauAsync(new DatLaiMatKhauRequest(tk.Email!, otp, "matkhaumoi"));
 

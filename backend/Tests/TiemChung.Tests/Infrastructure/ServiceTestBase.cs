@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TiemChung.Application.Services.ThongBaoNhacLich;
 using TiemChung.Domain.Constants;
 using TiemChung.Domain.Entities;
 using TiemChung.Infrastructure.Data;
@@ -16,6 +17,15 @@ public abstract class ServiceTestBase : IClassFixture<TestDatabase>, IDisposable
     protected readonly FakeCurrentUser CurrentUser = new();
     protected readonly FakeRealtimeNotifier Realtime = new();
     protected readonly FakeEmailSender Email = new();
+    protected readonly FakeTinHieuGuiEmail TinHieuEmail = new();
+
+    /// <summary>Hàng đợi email thật trên CSDL test, gửi qua <see cref="Email"/> giả.</summary>
+    protected HangDoiEmailService TaoHangDoiEmail() =>
+        new(Db, Email, TinHieuEmail, Microsoft.Extensions.Logging.Abstractions.NullLogger<HangDoiEmailService>.Instance);
+
+    /// <summary>Email mới nhất xếp hàng cho địa chỉ này (đọc mã OTP trong test).</summary>
+    protected Task<NhatKyEmail> EmailMoiNhatAsync(string nguoiNhan) =>
+        Db.NhatKyEmail.AsNoTracking().Where(e => e.NguoiNhan == nguoiNhan).OrderByDescending(e => e.NgayTao).FirstAsync();
 
     protected ServiceTestBase(TestDatabase database)
     {

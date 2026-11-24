@@ -26,6 +26,7 @@ public partial class AppDbContext : IAppDbContext
     public DbSet<LichTiemChuongTrinh> LichTiemChuongTrinh => Set<LichTiemChuongTrinh>();
     public DbSet<LoVaccine> LoVaccine => Set<LoVaccine>();
     public DbSet<MoiTiem> MoiTiem => Set<MoiTiem>();
+    public DbSet<NhatKyEmail> NhatKyEmail => Set<NhatKyEmail>();
     public DbSet<NhomBenh> NhomBenh => Set<NhomBenh>();
     public DbSet<PhacDoTiem> PhacDoTiem => Set<PhacDoTiem>();
     public DbSet<PhieuDangKy> PhieuDangKy => Set<PhieuDangKy>();
@@ -335,6 +336,25 @@ public partial class AppDbContext : IAppDbContext
             b.HasOne(x => x.Dot).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaDot).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.HoSo).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaHoSo).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.NguoiThucHien).WithMany(p => p.DsMoiTiem).HasForeignKey(x => x.MaNguoiThucHien).OnDelete(DeleteBehavior.Restrict);
+        });
+        mb.Entity<NhatKyEmail>(b =>
+        {
+            b.ToTable("NhatKyEmail");
+            b.HasKey(x => x.MaEmail);
+            b.Property(x => x.MaEmail).HasColumnName("maEmail").HasMaxLength(50);
+            b.Property(x => x.MaThongBao).HasColumnName("maThongBao").HasMaxLength(50);
+            b.Property(x => x.NguoiNhan).HasColumnName("nguoiNhan").HasMaxLength(100);
+            b.Property(x => x.TieuDe).HasColumnName("tieuDe").HasMaxLength(200);
+            b.Property(x => x.NoiDung).HasColumnName("noiDung").HasColumnType("text");
+            b.Property(x => x.LoaiEmail).HasColumnName("loaiEmail").HasMaxLength(30);
+            b.Property(x => x.UuTien).HasColumnName("uuTien");
+            b.Property(x => x.TrangThai).HasColumnName("trangThai").HasMaxLength(20);
+            b.Property(x => x.SoLanThu).HasColumnName("soLanThu");
+            b.Property(x => x.LoiGanNhat).HasColumnName("loiGanNhat").HasColumnType("text");
+            b.Property(x => x.NgayTao).HasColumnName("ngayTao");
+            b.Property(x => x.LanThuCuoi).HasColumnName("lanThuCuoi");
+            b.Property(x => x.NgayGui).HasColumnName("ngayGui");
+            b.HasOne(x => x.ThongBao).WithMany(p => p.DsNhatKyEmail).HasForeignKey(x => x.MaThongBao).OnDelete(DeleteBehavior.Restrict);
         });
         mb.Entity<NhomBenh>(b =>
         {

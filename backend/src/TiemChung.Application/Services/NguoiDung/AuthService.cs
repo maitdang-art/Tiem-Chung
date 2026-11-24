@@ -7,13 +7,14 @@ using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Dtos.Auth.Requests;
 using TiemChung.Application.Dtos.Auth.Responses;
 using TiemChung.Application.Options;
+using TiemChung.Application.Services.ThongBaoNhacLich;
 using TiemChung.Domain.Constants;
 using TiemChung.Domain.Entities;
 
 namespace TiemChung.Application.Services.NguoiDung;
 
 public class AuthService(
-    IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IEmailSender email, IOptions<JwtOptions> options)
+    IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IHangDoiEmailService hangDoiEmail, IOptions<JwtOptions> options)
     : IAuthService
 {
     private static readonly TimeSpan HanOtp = TimeSpan.FromMinutes(5);
@@ -170,11 +171,12 @@ public class AuthService(
         {
             MaTaiKhoan = tk.MaTaiKhoan, MaCode = ma, LoaiOtp = loai, DaSuDung = false, NgayTao = now, NgayHetHan = now + HanOtp,
         });
-        await db.SaveChangesAsync(ct);
-
+        // Mã OTP và email chứa mã lưu cùng một lần; tác vụ nền gửi ngay khi được đánh thức
         var mucDich = loai == LoaiOtp.KichHoat ? "kích hoạt tài khoản" : "đặt lại mật khẩu";
-        await email.GuiAsync(tk.Email!, $"Mã OTP {mucDich}",
-            $"Xin chào {tk.HoTen},\n\nMã OTP để {mucDich} của bạn là: {ma}\nMã có hiệu lực trong 5 phút.", ct);
+        hangDoiEmail.Them(tk.Email!, $"Mã OTP {mucDich}",
+            $"Xin chào {tk.HoTen},\n\nMã OTP để {mucDich} của bạn là: {ma}\nMã có hiệu lực trong 5 phút.", LoaiEmail.Otp);
+        await db.SaveChangesAsync(ct);
+        hangDoiEmail.DanhThuc();
     }
 
     private async Task DungOtpAsync(TaiKhoan tk, int loai, string ma, CancellationToken ct)

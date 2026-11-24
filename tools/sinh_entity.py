@@ -6,6 +6,7 @@ import json, os, re, sys
 MDJ, MD, BACKEND = sys.argv[1:4]
 SRC = os.path.join(BACKEND, "src")
 NS = "TiemChung"
+NL = chr(10)  # luôn ghi xuống dòng LF (repo chuẩn hóa LF), kể cả trên Windows
 d = json.load(open(MDJ, encoding="utf-8"))
 
 idx = {}
@@ -101,7 +102,7 @@ for e in entities:
     for child, _ in sorted(inverse.get(n, [])):
         out.append(f"    public ICollection<{child}> Ds{child} {{ get; set; }} = new List<{child}>();")
     out.append("}")
-    open(os.path.join(ent_dir, f"{n}.cs"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+    open(os.path.join(ent_dir, f"{n}.cs"), "w", encoding="utf-8", newline=NL).write("\n".join(out) + "\n")
 
 # ---- DbContext (phần sinh tự động) ----
 lines = [
@@ -151,7 +152,7 @@ for e in entities:
 lines += ["    }", "}"]
 data_dir = os.path.join(SRC, f"{NS}.Infrastructure", "Data")
 os.makedirs(data_dir, exist_ok=True)
-open(os.path.join(data_dir, "AppDbContext.Generated.cs"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+open(os.path.join(data_dir, "AppDbContext.Generated.cs"), "w", encoding="utf-8", newline=NL).write("\n".join(lines) + "\n")
 
 # ---- Interface cho tầng Application (không phụ thuộc Infrastructure) ----
 iface = ["using Microsoft.EntityFrameworkCore;", f"using {NS}.Domain.Entities;", "",
@@ -161,7 +162,7 @@ iface += [f"    DbSet<{e['name']}> {e['name']} {{ get; }}" for e in entities]
 iface += ["}"]
 common_dir = os.path.join(SRC, f"{NS}.Application", "Common", "Interfaces")
 os.makedirs(common_dir, exist_ok=True)
-open(os.path.join(common_dir, "IAppDbContext.Generated.cs"), "w", encoding="utf-8").write("\n".join(iface) + "\n")
+open(os.path.join(common_dir, "IAppDbContext.Generated.cs"), "w", encoding="utf-8", newline=NL).write("\n".join(iface) + "\n")
 
 missing = [(e["name"], c["name"]) for e in entities for c in e["columns"]
            if not (c.get("primaryKey") or c.get("foreignKey")) and (e["name"], c["name"]) not in required]

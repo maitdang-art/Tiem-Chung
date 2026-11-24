@@ -71,6 +71,7 @@ Mọi `{id}` trên đường dẫn API là mã có ý nghĩa (không còn UUID),
 | lichSuTiem | `{mã hồ sơ}-{mã vaccine}-M{mũi}` | `ND-00001-H01-DV-TH-SAN-01-M1` | Hồ sơ đó đã tiêm mũi 1 Typhim Vi |
 | theoDoiSauTiem | `{mã lịch sử}-TD` | `ND-00001-H01-DV-TH-SAN-01-M1-TD` | Theo dõi sau mũi tiêm đó |
 | thongBao | `TB-{loại}-{yyMMdd}-{STT}` | `TB-DUYET-261113-0001` | Loại: NHAC, MOI, DUYET, DANDO, PHIEU, HOTRO, HT |
+| nhatKyEmail | `EM-{yyMMdd}-{STT 4 số}` | `EM-261124-0042` | Email thứ 42 xếp vào hàng đợi trong ngày |
 | cuocTroChuyen / tinNhan | `CHAT-{yyMMdd}-{STT}` / `{mã cuộc}-{ND/AI/NV}-{STT}` | `CHAT-261113-002-AI-005` | Tin thứ 5 trong cuộc, do AI gửi |
 | ketQuaGoiYLich | `{mã hồ sơ}-GY-{yyMMdd}-{STT}` | `ND-00001-H02-GY-261113-01` | Lần gợi ý lịch đầu tiên trong ngày cho hồ sơ |
 | taiLieuAi / cauHinhAi | `TL-{PL/YK/VC/FAQ}-{STT}` / `AI-{STT}` | `TL-FAQ-004`, `AI-01` | Tài liệu AI loại FAQ thứ 4; cấu hình AI số 1 |
@@ -567,7 +568,7 @@ TCMR quản lý đối tượng **theo địa bàn**: trạm y tế phường/x�
 ### ThongBaoService
 | Hàm | Chức năng / quy tắc |
 |---|---|
-| `TaoAsync` / `TaoNhieuAsync` | Lưu thông báo và **đẩy ngay tới trình duyệt** (SignalR `thongBaoMoi`). Các loại quan trọng (nhắc lịch, dặn dò sau tiêm, thay đổi lịch hẹn, mời tiêm TCMR) **gửi thêm email chạy nền** – lỗi email chỉ ghi log. |
+| `TaoAsync` / `TaoNhieuAsync` | Lưu thông báo và **đẩy ngay tới trình duyệt** (SignalR `thongBaoMoi`). Các loại quan trọng (nhắc lịch, dặn dò sau tiêm, thay đổi lịch hẹn, mời tiêm TCMR) **xếp thêm email vào hàng đợi trong cùng lần lưu** với thông báo (xem `HangDoiEmailService`). |
 | `GuiChoLeTanCoSoAsync` | Báo cho **mọi lễ tân đang hoạt động của một cơ sở** (phiếu mới, người dân đổi lịch). |
 | `LayCuaToiAsync` / `DemChuaDocAsync` | Thông báo của tôi (lọc chưa đọc), số chưa đọc cho chuông. |
 | `DanhDauDaDocAsync` / `DanhDauTatCaDaDocAsync` | Đánh dấu đã đọc (thông báo người khác → 404). |
@@ -578,6 +579,15 @@ TCMR quản lý đối tượng **theo địa bàn**: trạm y tế phường/x�
 | `GET /api/thong-bao/chua-doc` | Đăng nhập | Số chưa đọc |
 | `PUT /api/thong-bao/{id}/da-doc` | Đăng nhập | Đánh dấu đã đọc |
 | `PUT /api/thong-bao/da-doc-tat-ca` | Đăng nhập | Đọc tất cả |
+
+### HangDoiEmailService – hàng đợi email (tác vụ nền `GuiEmailHostedService`, không có API)
+Mẫu *transactional outbox* (theo LLV): nghiệp vụ không gửi SMTP trực tiếp mà ghi email vào bảng `NhatKyEmail`, tác vụ nền gửi sau.
+
+| Hàm | Chức năng / quy tắc |
+|---|---|
+| `Them` | Thêm email vào hàng đợi (`CHO_GUI`), **chưa lưu**: người gọi lưu cùng dữ liệu của mình (OTP + email chứa mã; thông báo + email kèm theo). Ưu tiên theo loại: OTP 100, dặn dò 60, nhắc lịch 50, kết quả 40, mời tiêm 30. |
+| `DanhThuc` | Báo tác vụ nền chạy ngay (mã OTP đến gần như tức thì), không chờ chu kỳ quét 5 giây. |
+| `GuiLoAsync` | Lấy tối đa 20 email đến lượt theo ưu tiên → `DANG_GUI` → gửi SMTP → `DA_GUI` (ghi `ngayGui`). Lỗi: tăng `soLanThu`, ghi `loiGanNhat` (gồm cả lỗi bên trong), về `CHO_GUI` chờ 30 giây × số lần lỗi; lỗi lần 3 → `THAT_BAI`. Email kẹt `DANG_GUI` quá 5 phút (máy chủ tắt giữa chừng) được đưa lại hàng đợi. Chưa cấu hình SMTP: ghi nội dung ra log, trạng thái `CHUA_CAU_HINH`. |
 
 ### PhieuQuaHanService (tác vụ nền, không có API)
 Chạy cùng tác vụ nhắc lịch, và khi quản trị **kết thúc đợt TCMR**: phiếu DA_DAT_LICH quá ngày hẹn (khung giờ đã qua, đợt đã kết thúc) → **QUA_HAN**, hủy các mũi, **ghi nhận hoàn tiền** nếu đã trả online, báo người đặt. Phiếu quá hạn không còn chặn việc đặt lại vaccine đó.

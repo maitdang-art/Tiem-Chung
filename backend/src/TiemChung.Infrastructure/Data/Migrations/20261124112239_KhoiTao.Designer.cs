@@ -12,7 +12,7 @@ using TiemChung.Infrastructure.Data;
 namespace TiemChung.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261121113558_KhoiTao")]
+    [Migration("20261124112239_KhoiTao")]
     partial class KhoiTao
     {
         /// <inheritdoc />
@@ -1036,6 +1036,81 @@ namespace TiemChung.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("MoiTiem", (string)null);
+                });
+
+            modelBuilder.Entity("TiemChung.Domain.Entities.NhatKyEmail", b =>
+                {
+                    b.Property<string>("MaEmail")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maEmail");
+
+                    b.Property<DateTime?>("LanThuCuoi")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lanThuCuoi");
+
+                    b.Property<string>("LoaiEmail")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("loaiEmail");
+
+                    b.Property<string>("LoiGanNhat")
+                        .HasColumnType("text")
+                        .HasColumnName("loiGanNhat");
+
+                    b.Property<string>("MaThongBao")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("maThongBao");
+
+                    b.Property<DateTime?>("NgayGui")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngayGui");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngayTao");
+
+                    b.Property<string>("NguoiNhan")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nguoiNhan");
+
+                    b.Property<string>("NoiDung")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("noiDung");
+
+                    b.Property<int>("SoLanThu")
+                        .HasColumnType("integer")
+                        .HasColumnName("soLanThu");
+
+                    b.Property<string>("TieuDe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("tieuDe");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("trangThai");
+
+                    b.Property<int>("UuTien")
+                        .HasColumnType("integer")
+                        .HasColumnName("uuTien");
+
+                    b.HasKey("MaEmail");
+
+                    b.HasIndex("MaThongBao");
+
+                    b.HasIndex("TrangThai", "UuTien");
+
+                    b.ToTable("NhatKyEmail", (string)null);
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.NhomBenh", b =>
@@ -2180,6 +2255,16 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("NguoiThucHien");
                 });
 
+            modelBuilder.Entity("TiemChung.Domain.Entities.NhatKyEmail", b =>
+                {
+                    b.HasOne("TiemChung.Domain.Entities.ThongBao", "ThongBao")
+                        .WithMany("DsNhatKyEmail")
+                        .HasForeignKey("MaThongBao")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ThongBao");
+                });
+
             modelBuilder.Entity("TiemChung.Domain.Entities.PhacDoTiem", b =>
                 {
                     b.HasOne("TiemChung.Domain.Entities.Vaccine", "Vaccine")
@@ -2537,6 +2622,11 @@ namespace TiemChung.Infrastructure.Data.Migrations
                     b.Navigation("DsTinNhan");
 
                     b.Navigation("DsXacThucOtp");
+                });
+
+            modelBuilder.Entity("TiemChung.Domain.Entities.ThongBao", b =>
+                {
+                    b.Navigation("DsNhatKyEmail");
                 });
 
             modelBuilder.Entity("TiemChung.Domain.Entities.Vaccine", b =>

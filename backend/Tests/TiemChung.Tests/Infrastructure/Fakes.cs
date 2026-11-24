@@ -37,11 +37,26 @@ public class FakeEmailSender : IEmailSender
 {
     public List<(string Den, string TieuDe, string NoiDung)> DaGui { get; } = [];
 
+    public bool DaCauHinh { get; set; } = true;
+
+    /// <summary>Đặt để giả lập SMTP lỗi: mọi lần gửi ném exception này.</summary>
+    public Exception? LoiKhiGui { get; set; }
+
     public Task GuiAsync(string den, string tieuDe, string noiDung, CancellationToken ct = default)
     {
+        if (LoiKhiGui is not null) throw LoiKhiGui;
         DaGui.Add((den, tieuDe, noiDung));
         return Task.CompletedTask;
     }
+}
+
+public class FakeTinHieuGuiEmail : ITinHieuGuiEmail
+{
+    public int SoLanBao { get; private set; }
+
+    public void BaoCoEmailMoi() => SoLanBao++;
+
+    public Task ChoAsync(TimeSpan toiDa, CancellationToken ct) => Task.CompletedTask;
 }
 
 public class FakeFileStorage : IFileStorage

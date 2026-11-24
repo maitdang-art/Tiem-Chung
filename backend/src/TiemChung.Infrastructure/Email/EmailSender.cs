@@ -26,6 +26,8 @@ public class EmailSender(IOptions<SmtpOptions> options, ILogger<EmailSender> log
 {
     private readonly SmtpOptions _opt = options.Value;
 
+    public bool DaCauHinh => _opt.DaCauHinh;
+
     public async Task GuiAsync(string den, string tieuDe, string noiDung, CancellationToken ct = default)
     {
         if (!_opt.DaCauHinh)

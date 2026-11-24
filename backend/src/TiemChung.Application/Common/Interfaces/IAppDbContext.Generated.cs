@@ -25,6 +25,7 @@ public partial interface IAppDbContext
     DbSet<LichTiemChuongTrinh> LichTiemChuongTrinh { get; }
     DbSet<LoVaccine> LoVaccine { get; }
     DbSet<MoiTiem> MoiTiem { get; }
+    DbSet<NhatKyEmail> NhatKyEmail { get; }
     DbSet<NhomBenh> NhomBenh { get; }
     DbSet<PhacDoTiem> PhacDoTiem { get; }
     DbSet<PhieuDangKy> PhieuDangKy { get; }

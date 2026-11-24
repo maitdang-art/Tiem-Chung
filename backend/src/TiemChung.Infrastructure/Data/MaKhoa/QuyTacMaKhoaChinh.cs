@@ -20,7 +20,7 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
         typeof(TaiKhoan), typeof(HoSoBenhNhan), typeof(Vaccine), typeof(PhacDoTiem), typeof(LichTiemChuongTrinh),
         typeof(LoVaccine), typeof(KhungGio), typeof(DotTiemChung), typeof(MoiTiem), typeof(PhieuDangKy), typeof(ChiTietPhieuDangKy),
         typeof(ThanhToan), typeof(HoaDon), typeof(KhamSangLoc), typeof(LichSuTiem), typeof(TheoDoiSauTiem),
-        typeof(ThongBao), typeof(CuocTroChuyen), typeof(TinNhan), typeof(KetQuaGoiYLich), typeof(TaiLieuAi),
+        typeof(ThongBao), typeof(NhatKyEmail), typeof(CuocTroChuyen), typeof(TinNhan), typeof(KetQuaGoiYLich), typeof(TaiLieuAi),
         typeof(CauHinhAi), typeof(XacThucOtp), typeof(RefreshToken),
     ];
 
@@ -106,6 +106,9 @@ internal sealed class QuyTacMaKhoaChinh(DbContext db, CancellationToken ct)
 
         // TB-NHAC-261105-0015: thông báo nhắc lịch thứ 15 trong ngày
         ThongBao x => await DemAsync($"TB-{MaLoaiThongBao(x.LoaiThongBao)}-{Ngay(x.NgayTao)}", 4),
+
+        // EM-261105-0042: email thứ 42 xếp vào hàng đợi trong ngày
+        NhatKyEmail x => await DemAsync($"EM-{Ngay(x.NgayTao)}", 4),
 
         // CHAT-261105-002 ; tin nhắn CHAT-261105-002-AI-007 (ND người dân, AI, NV nhân viên)
         CuocTroChuyen x => await DemAsync($"CHAT-{Ngay(x.NgayTao)}", 3),

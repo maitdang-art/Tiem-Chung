@@ -41,6 +41,8 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         modelBuilder.Entity<HoaDon>().HasIndex(x => x.SoHoaDon).IsUnique();
         modelBuilder.Entity<KhungGio>().HasIndex(x => new { x.MaCoSo, x.Ngay });
         modelBuilder.Entity<ThongBao>().HasIndex(x => new { x.MaNguoiNhan, x.DaDoc });
+        // Tác vụ gửi email lấy theo trạng thái + ưu tiên
+        modelBuilder.Entity<NhatKyEmail>().HasIndex(x => new { x.TrangThai, x.UuTien });
         modelBuilder.Entity<LichSuTiem>().HasIndex(x => new { x.MaHoSo, x.MaVaccine });
         modelBuilder.Entity<TinNhan>().HasIndex(x => new { x.MaCuocTroChuyen, x.ThoiGianGui });
         // Mỗi phiếu chỉ gắn với khung giờ (dịch vụ) HOẶC đợt tiêm (TCMR)

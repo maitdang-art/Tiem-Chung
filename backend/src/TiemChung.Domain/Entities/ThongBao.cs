@@ -17,4 +17,6 @@ public partial class ThongBao
     public TaiKhoan NguoiNhan { get; set; } = null!;
     public PhieuDangKy? Phieu { get; set; }
     public DotTiemChung? Dot { get; set; }
+
+    public ICollection<NhatKyEmail> DsNhatKyEmail { get; set; } = new List<NhatKyEmail>();
 }

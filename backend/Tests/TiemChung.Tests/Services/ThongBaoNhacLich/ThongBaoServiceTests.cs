@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TiemChung.Application.Common.Exceptions;
 using TiemChung.Application.Common.Interfaces;
 using TiemChung.Application.Dtos.ThongBao;
@@ -64,15 +65,20 @@ public class ThongBaoServiceTests : ServiceTestBase
     public async Task Tao_LoaiNhacLich_GuiThemEmail_LoaiHeThongThiKhong()
     {
         var (tk, _) = await TaoNguoiDanMoiAsync();
-        var service = new ThongBaoService(Db, CurrentUser, Realtime, Email);
+        var hangDoi = TaoHangDoiEmail();
+        var service = new ThongBaoService(Db, CurrentUser, Realtime, hangDoi);
 
-        await service.TaoAsync(new TaoThongBaoRequest(tk.MaTaiKhoan, "Nhắc lịch", "Mai tiêm", LoaiThongBao.NhacLichTiem));
+        var ma = await service.TaoAsync(new TaoThongBaoRequest(tk.MaTaiKhoan, "Nhắc lịch", "Mai tiêm", LoaiThongBao.NhacLichTiem));
         await service.TaoAsync(new TaoThongBaoRequest(tk.MaTaiKhoan, "Hệ thống", "Bảo trì", LoaiThongBao.HeThong));
 
-        // Email gửi chạy nền – chờ tối đa 2 giây
-        for (var i = 0; i < 20 && Email.DaGui.Count == 0; i++) await Task.Delay(100);
-        var thu = Assert.Single(Email.DaGui);
-        Assert.Equal(tk.Email, thu.Den);
+        // Email được xếp hàng cùng lần lưu thông báo, chỉ cho loại quan trọng
+        var xepHang = Assert.Single(await Db.NhatKyEmail.AsNoTracking().Where(e => e.NguoiNhan == tk.Email).ToListAsync());
+        Assert.Equal(ma, xepHang.MaThongBao);
+        Assert.Equal(TrangThaiEmail.ChoGui, xepHang.TrangThai);
+        Assert.True(TinHieuEmail.SoLanBao >= 1);
+
+        await hangDoi.GuiLoAsync();
+        var thu = Assert.Single(Email.DaGui, x => x.Den == tk.Email);
         Assert.Equal("Nhắc lịch", thu.TieuDe);
     }
 }

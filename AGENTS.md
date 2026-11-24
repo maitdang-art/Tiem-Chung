@@ -66,7 +66,7 @@ Application **không** tham chiếu Infrastructure: dùng `IAppDbContext` (sinh 
 - **Trạng thái/loại luôn dùng hằng** trong `HangSo.cs`, không gõ chuỗi. Thiếu hằng thì thêm vào đúng class.
 - **Thời gian:** cột `TIMESTAMP` lưu `DateTime.UtcNow`; ngày/giờ địa phương (khung giờ, lịch hẹn, tuổi) dùng `GioVietNam.Today/Now/TuoiThang`.
 - **Truy vấn:** chiếu thẳng sang DTO bằng `.Select(...)`, đọc thuần dùng `AsNoTracking()`, danh sách phân trang bằng `.ToPageAsync(query)`. Không trả entity ra API, không tải cả bảng rồi lọc trong bộ nhớ.
-- **Dùng lại, đừng viết lại:** điều kiện/lịch tiêm → `ILichTiemRuleEngine`; mũi tiêm được trong đợt TCMR → `IDieuKienTcmrService`; tạo thông báo (+ email + realtime) → `IThongBaoService`; quyền trên hồ sơ → `IHoSoService.KiemTraQuyenAsync`; đẩy realtime → `IRealtimeNotifier` + `NhomRealtime`.
+- **Dùng lại, đừng viết lại:** điều kiện/lịch tiêm → `ILichTiemRuleEngine`; mũi tiêm được trong đợt TCMR → `IDieuKienTcmrService`; tạo thông báo (+ email + realtime) → `IThongBaoService`; gửi email → **xếp hàng** bằng `IHangDoiEmailService.Them(...)` rồi `SaveChangesAsync` cùng dữ liệu nghiệp vụ và `DanhThuc()` (không gọi `IEmailSender` trực tiếp); quyền trên hồ sơ → `IHoSoService.KiemTraQuyenAsync`; đẩy realtime → `IRealtimeNotifier` + `NhomRealtime`.
 - Comment tiếng Việt, giải thích **vì sao**; XML `<summary>` cho service và quy tắc nghiệp vụ. Xóa code chết, không để code bị comment.
 
 ## 4. Hợp đồng API với frontend (không phá vỡ khi không báo)
@@ -162,7 +162,8 @@ frontend/src/
 - Cảnh báo lệch độ tuổi chỉ **cảnh báo**, không chặn. Cho đặt lịch trong ngày với khung giờ chưa kết thúc.
 - Không làm: vaccine sống (`laVaccineSong`), danh sách người đã tiêm theo số lô, sửa Rule Engine thay mũi theo bệnh (ví dụ 5in1 → Hexaxim) – **chỉ làm khi người dùng yêu cầu**.
 - Test chạy trên PostgreSQL thật, không dùng EF InMemory (cần ràng buộc unique, filter index thật).
-- **Hệ thống chạy một instance API.** Tác vụ nền (nhắc lịch, tự mời TCMR, đóng phiếu quá hạn) chạy trong process API, gửi email bằng `Task.Run`: là cố ý, không thêm khóa phân tán / hàng đợi. Giới hạn: email đang gửi dở có thể mất nếu API khởi động lại (thông báo web vẫn còn).
+- **Hệ thống chạy một instance API.** Tác vụ nền (nhắc lịch, tự mời TCMR, đóng phiếu quá hạn, gửi email) chạy trong process API: là cố ý, không thêm khóa phân tán. Hàng đợi email lấy lô bằng EF thường, không `FOR UPDATE SKIP LOCKED` như LLV (LLV chạy nhiều instance).
+- **Email gửi qua hàng đợi (mẫu outbox, bảng `NhatKyEmail`)**: xếp hàng cùng giao dịch với dữ liệu nghiệp vụ, `GuiEmailHostedService` gửi theo ưu tiên (OTP trước), thử lại tối đa 3 lần với khoảng chờ tăng dần, đưa lại hàng đợi email kẹt ở `DANG_GUI` quá 5 phút. Không có màn hình xem nhật ký email (người dùng không cần); tra cứu bằng truy vấn bảng.
 
 ## 13. Khoảng trống đã biết (đừng giả định đã có)
 

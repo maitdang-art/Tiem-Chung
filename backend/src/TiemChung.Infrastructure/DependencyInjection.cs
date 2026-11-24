@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IEmailSender, EmailSender>();
+        services.AddSingleton<ITinHieuGuiEmail, TinHieuGuiEmail>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
         // Mỗi module tự đăng ký trong file riêng để tránh sửa chung một chỗ
