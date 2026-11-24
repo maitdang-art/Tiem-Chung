@@ -1,8 +1,0 @@
-{
-  "ConnectionStrings": {
-    "Default": "Host=localhost;Port=5433;Database=tiemchung;Username=tiemchung;Password=tiemchung_dev"
-  },
-  "Seed": {
-    "MatKhauMacDinh": "TiemChung@2026"
-  }
-}
