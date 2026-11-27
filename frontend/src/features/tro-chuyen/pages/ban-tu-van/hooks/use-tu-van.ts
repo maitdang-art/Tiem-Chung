@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { HUB_METHOD, SU_KIEN_CHAT } from '@/features/tro-chuyen/constants'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
 import { useRealtimeEvent } from '@/hooks/use-realtime-event'
-import { getConnection } from '@/lib/realtime'
+import { getConnection, onDaKetNoi } from '@/lib/realtime'
 import tuVanService from '@/features/tro-chuyen/api/tu-van-service'
 import type { CuocTroChuyen, CuocTroChuyenQuery, TinNhan } from '@/features/tro-chuyen/types/chat-ai'
 
@@ -51,12 +51,19 @@ export function useCuocTuVan(id: string | null) {
     enabled: !!id,
   })
 
-  // Vào nhóm SignalR của cuộc trò chuyện để nhận tin nhắn ngay khi người dân gửi
+  // Vào nhóm SignalR của cuộc trò chuyện để nhận tin nhắn ngay khi người dân gửi. Vào lại mỗi khi kết nối sẵn sàng:
+  // mở trang lúc kết nối chưa xong, hoặc nối lại sau khi mất mạng (mã kết nối mới, nhóm cũ không còn)
   useEffect(() => {
     if (!id) return
-    const conn = getConnection()
-    if (conn.state === HubConnectionState.Connected) void conn.invoke(HUB_METHOD.THAM_GIA, id).catch(() => undefined)
+    const thamGia = () => {
+      const conn = getConnection()
+      if (conn.state === HubConnectionState.Connected) void conn.invoke(HUB_METHOD.THAM_GIA, id).catch(() => undefined)
+    }
+    thamGia()
+    const huyNghe = onDaKetNoi(thamGia)
     return () => {
+      huyNghe()
+      const conn = getConnection()
       if (conn.state === HubConnectionState.Connected) void conn.invoke(HUB_METHOD.ROI, id).catch(() => undefined)
     }
   }, [id])

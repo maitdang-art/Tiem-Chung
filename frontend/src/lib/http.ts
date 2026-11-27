@@ -44,6 +44,32 @@ async function refreshToken(): Promise<boolean> {
   }
 }
 
+/** Thời điểm hết hạn (ms) đọc từ claim `exp` của JWT; không đọc được thì coi như đã hết hạn. */
+function hetHanLuc(accessToken: string): number {
+  try {
+    const payload = JSON.parse(atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as {
+      exp?: number
+    }
+    return (payload.exp ?? 0) * 1000
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * Access token còn hạn ít nhất 30 giây, làm mới trước nếu sắp hết. Dùng cho kết nối SignalR: kết nối (và nối lại sau khi
+ * mất mạng) gửi token qua query string, không đi qua `request` nên không được tự làm mới khi gặp 401.
+ */
+export async function accessTokenConHan(): Promise<string> {
+  const session = getSession()
+  if (!session) return ''
+  if (hetHanLuc(session.accessToken) - Date.now() < 30_000) {
+    refreshing ??= refreshToken().finally(() => (refreshing = null))
+    if (!(await refreshing)) return ''
+  }
+  return getSession()?.accessToken ?? ''
+}
+
 async function toApiError(res: Response): Promise<ApiError> {
   try {
     const body = await res.json()
