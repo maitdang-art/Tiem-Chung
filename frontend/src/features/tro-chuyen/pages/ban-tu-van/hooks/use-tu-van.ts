@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { HubConnectionState } from '@microsoft/signalr'
-import { App } from 'antd'
 import { useEffect } from 'react'
 import { HUB_METHOD, SU_KIEN_CHAT } from '@/features/tro-chuyen/constants'
 import { useBaseMutation } from '@/hooks/use-base-mutation'
@@ -18,14 +17,9 @@ export const TU_VAN_KEYS = {
 /** Danh sách yêu cầu tư vấn, tự làm mới khi có yêu cầu mới/thay đổi qua SignalR. */
 export function useDanhSachTuVan(query: CuocTroChuyenQuery) {
   const queryClient = useQueryClient()
-  const { notification } = App.useApp()
 
-  useRealtimeEvent<CuocTroChuyen>(SU_KIEN_CHAT.YEU_CAU_HO_TRO, (c) => {
-    notification.info({
-      title: 'Yêu cầu tư vấn mới',
-      description: `${c.tenNguoiDung ?? 'Người dân'} cần gặp nhân viên tư vấn.`,
-      placement: 'bottomRight',
-    })
+  // Không hiện thêm thông báo nổi: chuông thông báo đã báo "Yêu cầu tư vấn mới" (thông báo lưu cho lễ tân) ở mọi trang
+  useRealtimeEvent<CuocTroChuyen>(SU_KIEN_CHAT.YEU_CAU_HO_TRO, () => {
     void queryClient.invalidateQueries({ queryKey: TU_VAN_KEYS.all })
   })
   useRealtimeEvent<CuocTroChuyen>(SU_KIEN_CHAT.CAP_NHAT_CUOC_TRO_CHUYEN, (c) => {
